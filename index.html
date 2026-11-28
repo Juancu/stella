@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stella</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="titleScreen" class="screen screen--title">
+      <div class="title-panel">
+        <h1>INTO THE STELLAR BELT</h1>
+        <p class="title-panel__tag">Fortune awaits among the stars.</p>
+        <p>Assemble a crew of miners, drillers, and scouts, each bringing unique skills to your expedition. Venture into the Stellar Belt, crack open ancient asteroids, and uncover powerful relics hidden deep within their cores.</p>
+        <p>But beware. Space pirates prowl the belt, and every step into the unknown brings new dangers.</p>
+        <p class="title-panel__hook">The deeper you venture, the greater the risks—and the richer the rewards.</p>
+        <button type="button" id="btnStart" class="btn-primary">Enter the belt</button>
+        <div id="bootProgress" class="boot-progress" hidden>
+          <div class="boot-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="bootProgressFill"></span>
+          </div>
+          <p id="bootProgressLabel">Charting the belt…</p>
+        </div>
+        <p id="bootError" class="boot-error" hidden></p>
+      </div>
+    </div>
+
+    <div id="gameScreen" class="screen screen--game" hidden>
+      <div class="game-layout">
+        <aside class="panel" aria-label="Crew">
+          <div class="crew-head">
+            <h3>Crew</h3>
+            <div id="energy" class="pips" title="Energy"></div>
+          </div>
+          <div id="hand" class="hand"></div>
+          <div id="stores" class="stores"></div>
+          <details class="cargo-drawer">
+            <summary>Cargo</summary>
+            <div id="cargo" class="cargo-grid"></div>
+          </details>
+        </aside>
+
+        <div id="view" class="view">
+          <form id="nebulaTune" class="nebula-tune">
+            <label>Opacity <output id="nebulaOpacityOut"></output>
+              <input id="nebulaOpacity" type="range" min="0" max="100" value="100">
+            </label>
+            <label>Brightness <output id="nebulaBrightnessOut"></output>
+              <input id="nebulaBrightness" type="range" min="0" max="300" value="34">
+            </label>
+          </form>
+          <form id="starTune" class="nebula-tune star-tune" hidden>
+            <label>Color variation <output id="starColorOut"></output>
+              <input id="starColor" type="range" min="0" max="100" value="100">
+            </label>
+          </form>
+          <p id="survey" class="survey" hidden>Shaping the belt…</p>
+          <div id="focusInfo" class="focus-info" hidden></div>
+          <canvas id="rockPebbles" class="rock-pebbles" hidden></canvas>
+          <aside id="rockDeck" class="rock-deck" hidden>
+            <div class="rock-deck__top">
+              <div class="dig-deck" id="rockDeckCard"><b id="rockDeckCount">0</b><span>Deck</span></div>
+            </div>
+            <div class="rock-deck__draw" id="rockDeckDraw"></div>
+            <button type="button" id="rockDeckCollect" class="rock-deck__collect" hidden>Collect</button>
+            <div class="rock-deck__mover dig-card" id="rockDeckMover" hidden></div>
+            <p class="rock-deck__label" id="rockDeckLabel">Crystallized Rewards</p>
+            <div class="rock-deck__piles" id="rockDeckPiles"></div>
+            <button type="button" id="rockDeckExtract" class="rock-deck__extract" hidden>Extract</button>
+            <div id="rockDeckSort"></div>
+          </aside>
+          <div id="focusNav" class="focus-nav" hidden>
+            <button type="button" id="focusBack" aria-label="Zoom out">↓</button>
+          </div>
+          <div id="dialog" class="rock-dialog" hidden></div>
+          <div id="shop" class="shop" hidden></div>
+          <div id="diceBar" class="dice-bar">
+            <div class="dice-zone" data-zone="main">
+              <span class="dice-zone__label">Dice</span>
+              <div id="diceMain" class="dice-row"></div>
+            </div>
+            <div class="round-note">
+              <div class="round-note__title">Round <span id="roundNum">1</span></div>
+              <p id="shopWait" class="round-note__shop">Shop in 2 Rounds</p>
+            </div>
+            <button type="button" id="btnEnd" class="btn-end">End Round</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ghost" hidden></div>
+
+    <script>
+      setTimeout(() => {
+        if (window.__stellaBooted) return;
+        const el = document.getElementById("bootError");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = "The game did not start. Refresh the page.";
+      }, 8000);
+      window.addEventListener("error", (event) => {
+        if (window.__stellaBooted) return;
+        const el = document.getElementById("bootError");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = event.message || "The game failed to start.";
+      });
+    </script>
+    <script src="js/game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Asteroid field</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #d7dbe4;
+      --muted: #8e97a8;
+      --gold: #e4c48a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 58% 42%, #171c2a 0%, #090c14 52%, #04060b 100%);
+      color: var(--text);
+      font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+    }
+
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cell {
+      position: absolute;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cell.inverted {
+      box-shadow: inset 0 0 0 2px rgba(228, 196, 138, 0.9);
+    }
+
+    .cell span {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 5px;
+      text-align: center;
+      color: #c5cad6;
+      font-size: 10px;
+      line-height: 1.15;
+      white-space: pre-line;
+    }
+
+    #panel {
+      position: fixed;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 252px;
+      overflow: auto;
+      background: rgba(8, 10, 16, 0.92);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      padding: 16px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .note, #stats {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .swatch, .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 10px;
+    }
+
+    input[type="color"] {
+      width: 42px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .value {
+      color: var(--gold);
+      font: 12px/1 ui-monospace, Consolas, monospace;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold) var(--p, 50%), #2a3142 var(--p, 50%));
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -5px;
+      border: none;
+      border-radius: 50%;
+      background: #f3e2c2;
+      box-shadow: 0 0 0 2px #1a1f2b;
+    }
+
+    h2 {
+      margin: 16px 0 8px;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 8px;
+      border: 1px solid rgba(228, 196, 138, 0.45);
+      background: rgba(228, 196, 138, 0.16);
+      color: var(--gold);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--gold); }
+
+    #json {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      min-height: 120px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #10141d;
+      color: var(--text);
+      font: 11px/1.45 ui-monospace, Consolas, monospace;
+      padding: 8px;
+    }
+
+    #json[hidden] { display: none; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="overlay"></div>
+  <aside id="panel">
+    <h1>Asteroid field</h1>
+    <p id="boot" class="note">Loading renderer…</p>
+  </aside>
+  <script>
+    setTimeout(() => {
+      const boot = document.getElementById('boot');
+      if (boot && boot.isConnected) {
+        boot.textContent = 'The renderer did not start. Refresh the page.';
+      }
+    }, 12000);
+  </script>
+  <script type="module">
+import * as THREE from 'three';
+import { mergeVertices } from './vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
+import { createNoise3D } from './vendor/simplex-noise.js';
+
+const PANEL_W = 252;
+const COLS = 7;
+const FIELD_DETAIL = 48;
+const WORLD_CELL = 18;
+const FIELD_KEY = 'asteroid-field-v2';
+const LAB_KEY = 'asteroid-lab-v1';
+
+const COLOR_DEFS = [
+  { id: 'white', name: 'White', value: '#fff4cc' },
+  { id: 'black', name: 'Black', value: '#28034f' },
+  { id: 'green', name: 'Green', value: '#006b12' },
+  { id: 'blue', name: 'Blue', value: '#146aff' },
+  { id: 'red', name: 'Red', value: '#ff2424' },
+  { id: 'purple', name: 'Purple', value: '#a061ff' },
+  { id: 'orange', name: 'Orange', value: '#c77e00' }
+];
+
+// Game-look shape from the lab export. Each rock still has its own seed.
+const params = {
+  radius: 1.5,
+  stretchX: 1.16,
+  stretchY: 1.02,
+  stretchZ: 1.14,
+  largeAmp: 0.07,
+  largeFreq: 1.1,
+  mediumAmp: 0.035,
+  mediumFreq: 3,
+  fineAmp: 0.004,
+  fineFreq: 20,
+  octaves: 3,
+  persistence: 0.43,
+  lacunarity: 2.05,
+  craterCount: 22,
+  craterSizeMin: 0.265,
+  craterSizeMax: 0.565,
+  craterDepthMin: 0.04,
+  craterDepthMax: 0.105,
+  rimStrength: 0.28,
+  rimWidth: 0.18,
+  craterReach: 1.4,
+  bowlPower: 1.3,
+  colorFreq: 23,
+  colorVariation: 0,
+  shapeTint: 0.24,
+  baseShade: 0.3,
+  valleyDark: 0.8,
+  cavity: 0.43,
+  roughness: 0.55,
+  metalness: 0.12,
+  sunIntensity: 4.85,
+  sunColor: '#ffffff',
+  fillIntensity: 0.22,
+  fillColor: '#828282',
+  rimIntensity: 1.15,
+  rimColor: '#b7c4ff',
+  exposure: 1.08,
+  filmic: true
+};
+
+const SHAPE_KEYS = Object.keys(params);
+
+const COLOR_WAVES = 3;
+const COLOR_WAVE_AMP = 0.22;
+
+Object.assign(params, {
+  crystalCount: 6,
+  crystalSize: 0.18,
+  crystalLength: 4.3,
+  crystalPoints: 5,
+  crystalTransparency: 0.42,
+  crystalColor: '#d4ff00',
+  crystalRoughness: 0,
+  crystalTilt: 0.51,
+  crystalEmbed: 0.33,
+  crystalSpread: 0.35,
+  crystalHue: 0
+});
+
+try {
+  const savedLab = JSON.parse(localStorage.getItem(LAB_KEY) || 'null');
+  if (savedLab && savedLab.params) {
+    for (const key of SHAPE_KEYS) {
+      const value = Number(savedLab.params[key]);
+      if (Number.isFinite(value)) params[key] = value;
+    }
+  }
+} catch {
+  // Lab settings live on the asteroid page's origin. The baked shape still works.
+}
+
+const palette = Object.fromEntries(COLOR_DEFS.map((color) => [color.id, color.value]));
+let gridPx = 196;
+let lighten = 0;
+let darken = 0;
+let savedInverted = [];
+
+try {
+  const saved = JSON.parse(localStorage.getItem(FIELD_KEY) || 'null');
+  if (saved && saved.colors) {
+    for (const color of COLOR_DEFS) {
+      const savedColor = saved.colors[color.id];
+      const replaced = color.id === 'white' ? '#d9c787'
+        : color.id === 'orange' ? '#ffa200'
+        : color.id === 'black' ? '#3c1565'
+        : '';
+      if (typeof savedColor === 'string' && savedColor.toLowerCase() !== replaced) {
+        palette[color.id] = savedColor;
+      }
+    }
+  }
+  if (Number.isFinite(Number(saved && saved.gridPx))) {
+    gridPx = Math.min(240, Math.max(72, Number(saved.gridPx)));
+  }
+  if (Array.isArray(saved && saved.inverted)) savedInverted = saved.inverted;
+  if (Number.isFinite(Number(saved && saved.lighten))) {
+    lighten = Math.min(1, Math.max(0, Number(saved.lighten)));
+  }
+  if (Number.isFinite(Number(saved && saved.darken))) {
+    darken = Math.min(1, Math.max(0, Number(saved.darken)));
+  }
+} catch {
+  // Keep the default palette and cell size.
+}
+
+const entries = [];
+for (const color of COLOR_DEFS) {
+  entries.push({ ids: [color.id], label: color.name });
+}
+for (let i = 0; i < COLOR_DEFS.length; i++) {
+  for (let j = i + 1; j < COLOR_DEFS.length; j++) {
+    entries.push({
+      ids: [COLOR_DEFS[i].id, COLOR_DEFS[j].id],
+      label: `${COLOR_DEFS[i].name}\n+ ${COLOR_DEFS[j].name}`
+    });
+  }
+}
+
+function createRand(seed) {
+  let a = seed >>> 0;
+  return function rand() {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashSeed(index) {
+  let x = Math.imul(index + 1, 0x9E3779B1) >>> 0;
+  x ^= x >>> 16;
+  x = Math.imul(x, 0x85ebca6b);
+  x ^= x >>> 13;
+  return x >>> 0;
+}
+
+function stretchFromSeed(seed) {
+  const rand = createRand(seed ^ 0x6d2b79f5);
+  const vary = () => 1 + (rand() * 2 - 1) * 0.2;
+  return {
+    x: params.stretchX * vary(),
+    y: params.stretchY * vary(),
+    z: params.stretchZ * vary()
+  };
+}
+
+function motionFromSeed(seed) {
+  const rand = createRand(seed ^ 0xa24baed5);
+  const base = 0.21 * 1.2 * 1.15;
+  const speed = base * (1 + (rand() * 2 - 1) * 0.2);
+  return {
+    spin: speed * (rand() < 0.5 ? -1 : 1),
+    tilt: rand() * 0.4 * (Math.PI / 2),
+    heading: rand() * Math.PI * 2,
+    phase: rand() * Math.PI * 2
+  };
+}
+
+function fbm(noise3D, x, y, z) {
+  let value = 0;
+  let amplitude = 1;
+  let frequency = 1;
+  let total = 0;
+  const octaves = Math.max(1, Math.min(8, params.octaves | 0));
+  for (let i = 0; i < octaves; i++) {
+    value += noise3D(x * frequency, y * frequency, z * frequency) * amplitude;
+    total += amplitude;
+    amplitude *= params.persistence;
+    frequency *= params.lacunarity;
+  }
+  return total > 0 ? value / total : 0;
+}
+
+function makeCraters(rand) {
+  const count = Math.max(0, Math.min(80, params.craterCount | 0));
+  const sizeLo = Math.min(params.craterSizeMin, params.craterSizeMax);
+  const sizeHi = Math.max(params.craterSizeMin, params.craterSizeMax);
+  const depthLo = Math.min(params.craterDepthMin, params.craterDepthMax);
+  const depthHi = Math.max(params.craterDepthMin, params.craterDepthMax);
+  const craters = new Array(count);
+  for (let i = 0; i < count; i++) {
+    const z = rand() * 2 - 1;
+    const angle = rand() * Math.PI * 2;
+    const ring = Math.sqrt(Math.max(0, 1 - z * z));
+    craters[i] = {
+      x: ring * Math.cos(angle),
+      y: ring * Math.sin(angle),
+      z,
+      size: Math.max(0.001, sizeLo + rand() * (sizeHi - sizeLo)),
+      depth: depthLo + rand() * (depthHi - depthLo)
+    };
+  }
+  return craters;
+}
+
+function craterDisplacement(x, y, z, craters) {
+  let displacement = 0;
+  const rimWidth = Math.max(0.001, params.rimWidth);
+  for (let i = 0; i < craters.length; i++) {
+    const crater = craters[i];
+    const dx = x - crater.x;
+    const dy = y - crater.y;
+    const dz = z - crater.z;
+    const t = Math.sqrt(dx * dx + dy * dy + dz * dz) / crater.size;
+    if (t < params.craterReach) {
+      const bowl = -Math.pow(Math.max(0, 1 - t * t), params.bowlPower);
+      const edge = (t - 1) / rimWidth;
+      const rim = Math.exp(-(edge * edge)) * params.rimStrength;
+      displacement += crater.depth * (bowl + rim);
+    }
+  }
+  return displacement;
+}
+
+function createAsteroid(asteroidSeed, stretch) {
+  const rand = createRand(asteroidSeed);
+  const noise3D = createNoise3D(rand);
+  const craters = makeCraters(rand);
+  const source = new THREE.IcosahedronGeometry(params.radius, FIELD_DETAIL);
+  source.deleteAttribute('normal');
+  source.deleteAttribute('uv');
+  const geometry = mergeVertices(source, 1e-4);
+  source.dispose();
+
+  const positions = geometry.attributes.position;
+  const count = positions.count;
+  const shades = new Float32Array(count);
+  const halves = new Uint8Array(count);
+  const direction = new THREE.Vector3();
+
+  for (let i = 0; i < count; i++) {
+    direction.fromBufferAttribute(positions, i).normalize();
+    const x = direction.x;
+    const y = direction.y;
+    const z = direction.z;
+    const large = noise3D(x * params.largeFreq, y * params.largeFreq, z * params.largeFreq) * params.largeAmp;
+    const medium = fbm(noise3D, x * params.mediumFreq, y * params.mediumFreq, z * params.mediumFreq) * params.mediumAmp;
+    const fine = noise3D(x * params.fineFreq, y * params.fineFreq, z * params.fineFreq) * params.fineAmp;
+    const crater = craterDisplacement(x, y, z, craters);
+    const displacement = large + medium + fine + crater;
+    const finalRadius = params.radius * (1 + displacement);
+    positions.setXYZ(
+      i,
+      x * finalRadius * stretch.x,
+      y * finalRadius * stretch.y,
+      z * finalRadius * stretch.z
+    );
+
+    const seam = Math.sin(Math.atan2(z, x) * COLOR_WAVES) * COLOR_WAVE_AMP;
+    halves[i] = y >= seam ? 1 : 0;
+
+    const variation = fbm(noise3D, x * params.colorFreq, y * params.colorFreq, z * params.colorFreq);
+    let shade = THREE.MathUtils.clamp(
+      params.baseShade + variation * params.colorVariation + large * params.shapeTint,
+      0,
+      1
+    );
+    shade = THREE.MathUtils.clamp(
+      shade - Math.max(0, -crater) * params.valleyDark + Math.max(0, crater) * params.valleyDark * 0.4,
+      0,
+      1
+    );
+    shades[i] = shade;
+  }
+
+  positions.needsUpdate = true;
+  geometry.boundingSphere = null;
+  geometry.computeVertexNormals();
+
+  const normals = geometry.attributes.normal;
+  const radial = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  for (let i = 0; i < count; i++) {
+    if (params.cavity > 0) {
+      radial.fromBufferAttribute(positions, i).normalize();
+      normal.fromBufferAttribute(normals, i);
+      const facing = THREE.MathUtils.clamp(radial.dot(normal), 0, 1);
+      const ao = facing ** 2.4;
+      shades[i] *= 1 - params.cavity * (1 - ao);
+    }
+    shades[i] = THREE.MathUtils.clamp(shades[i], 0, 1);
+  }
+
+  geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+  geometry.computeBoundingSphere();
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.userData.shades = shades;
+  mesh.userData.halves = halves;
+  mesh.userData.crystalSeed = asteroidSeed;
+  attachCrystals(mesh);
+  const radius = Math.max(0.001, geometry.boundingSphere.radius);
+  mesh.scale.setScalar((WORLD_CELL * 0.33) / radius);
+  return mesh;
+}
+
+function crystalColor(hueOffset) {
+  const color = new THREE.Color(params.crystalColor);
+  const hsl = { h: 0, s: 0, l: 0 };
+  color.getHSL(hsl);
+  let hue = hsl.h + hueOffset;
+  hue -= Math.floor(hue);
+  color.setHSL(hue, hsl.s, hsl.l);
+  return color;
+}
+
+function createCrystalGeometry(points, embed) {
+  const sides = Math.max(3, Math.min(8, points | 0));
+  const positions = [];
+  const indices = [];
+  const yBuried = -Math.max(0, embed);
+  const yShoulder = 0.58;
+  const yTip = 1;
+  const shoulderRadius = 0.7;
+
+  positions.push(0, yBuried, 0);
+  for (let i = 0; i < sides; i++) {
+    const angle = (i / sides) * Math.PI * 2;
+    positions.push(Math.cos(angle), 0, Math.sin(angle));
+  }
+  for (let i = 0; i < sides; i++) {
+    const angle = (i / sides) * Math.PI * 2;
+    positions.push(Math.cos(angle) * shoulderRadius, yShoulder, Math.sin(angle) * shoulderRadius);
+  }
+  positions.push(0, yTip, 0);
+
+  const base = 1;
+  const shoulder = 1 + sides;
+  const tip = 1 + sides * 2;
+  for (let i = 0; i < sides; i++) {
+    const next = (i + 1) % sides;
+    indices.push(0, base + next, base + i);
+    indices.push(base + i, shoulder + i, base + next);
+    indices.push(base + next, shoulder + i, shoulder + next);
+    indices.push(tip, shoulder + next, shoulder + i);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function crystalRankScale(index) {
+  if (index <= 0) return 1;
+  if (index === 1) return 0.64;
+  if (index === 2) return 0.5;
+  return Math.max(0.22, 0.38 * Math.pow(0.9, index - 3));
+}
+
+function attachCrystals(mesh) {
+  const count = Math.max(0, Math.min(40, params.crystalCount | 0));
+  if (count === 0) return;
+
+  const rand = createRand((mesh.userData.crystalSeed ?? 0) ^ 0x51a7c0de);
+  const position = mesh.geometry.attributes.position;
+  const normalAttr = mesh.geometry.attributes.normal;
+  const up = new THREE.Vector3(0, 1, 0);
+  const point = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  const direction = new THREE.Vector3();
+  const mains = [];
+  const minDot = Math.cos(Math.min(1.05, 0.22 + params.crystalSize * 0.5));
+  let guard = 0;
+
+  while (mains.length < count && guard < count * 40) {
+    guard += 1;
+    const index = Math.floor(rand() * position.count);
+    point.fromBufferAttribute(position, index);
+    direction.copy(point).normalize();
+    const crowded = mains.some((spot) => spot.direction.dot(direction) > minDot);
+    if (crowded && guard < count * 28) continue;
+    normal.fromBufferAttribute(normalAttr, index).normalize();
+    if (normal.lengthSq() < 1e-8) normal.copy(direction);
+    mains.push({
+      point: point.clone(),
+      normal: normal.clone(),
+      direction: direction.clone()
+    });
+  }
+
+  const geometry = createCrystalGeometry(params.crystalPoints, params.crystalEmbed);
+  const root = new THREE.Group();
+  root.name = 'crystals';
+  const spread = Math.min(1, Math.max(0, params.crystalSpread));
+  const local = new THREE.Vector3();
+  const tiltAxis = new THREE.Vector3();
+  const slots = [0, 3, 1, 5, 2, 4, 6];
+
+  function addCrystal(parent, rankScale, tilt, axis) {
+    const jitter = 1 + (rand() * 2 - 1) * spread * 0.16;
+    const scale = Math.max(0.1, rankScale * jitter);
+    const width = Math.max(0.02, params.crystalSize * scale);
+    const length = Math.max(width * 0.45, params.crystalSize * params.crystalLength * scale);
+    const hue = (rand() * 2 - 1) * params.crystalHue;
+    const color = crystalColor(hue);
+    const material = new THREE.MeshPhysicalMaterial({
+      color,
+      roughness: params.crystalRoughness,
+      metalness: 0,
+      transmission: params.crystalTransparency,
+      thickness: length * 0.45,
+      ior: 1.55,
+      attenuationColor: color,
+      attenuationDistance: Math.max(0.08, length * 0.9),
+      transparent: true,
+      opacity: THREE.MathUtils.lerp(1, 0.62, params.crystalTransparency),
+      flatShading: true
+    });
+    const crystal = new THREE.Mesh(geometry, material);
+    crystal.userData.isCrystal = true;
+    crystal.userData.hue = hue;
+    crystal.userData.length = length;
+    crystal.position.copy(local);
+    crystal.scale.set(width, length, width);
+    if (tilt > 0) crystal.rotateOnAxis(axis, tilt);
+    crystal.rotateY(rand() * Math.PI * 2);
+    parent.add(crystal);
+    return width;
+  }
+
+  for (const spot of mains) {
+    const bunch = new THREE.Group();
+    bunch.position.copy(spot.point);
+    bunch.quaternion.setFromUnitVectors(up, spot.normal);
+    bunch.rotateY(rand() * Math.PI * 2);
+    local.set(0, 0, 0);
+    const mainWidth = addCrystal(bunch, 1, 0, tiltAxis);
+
+    for (let n = 0; n < 7; n++) {
+      const rank = crystalRankScale(n + 1);
+      const phi = (slots[n] / 7) * Math.PI * 2 + (rand() - 0.5) * 0.2;
+      const widthGuess = params.crystalSize * rank;
+      const dist = (mainWidth + widthGuess) * 0.8;
+      local.set(Math.cos(phi) * dist, -widthGuess * 0.12, Math.sin(phi) * dist);
+      tiltAxis.set(Math.sin(phi), 0, -Math.cos(phi));
+      const lean = params.crystalTilt * (0.82 + rand() * 0.28);
+      addCrystal(bunch, rank, lean, tiltAxis);
+    }
+
+    root.add(bunch);
+  }
+
+  mesh.add(root);
+}
+
+function luma(color) {
+  return 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+}
+
+function colorsFor(entry) {
+  if (entry.ids.length === 1) {
+    const color = new THREE.Color(palette[entry.ids[0]]);
+    return { dark: color, light: color.clone() };
+  }
+
+  const a = new THREE.Color(palette[entry.ids[0]]);
+  const b = new THREE.Color(palette[entry.ids[1]]);
+  return luma(a) <= luma(b) ? { dark: a, light: b } : { dark: b, light: a };
+}
+
+const inverted = new Set();
+for (const index of savedInverted) {
+  if (Number.isInteger(index) && index >= 0 && index < entries.length) inverted.add(index);
+}
+
+function tuneColor(color, toward) {
+  const next = color.clone();
+  const hsl = { h: 0, s: 0, l: 0 };
+  next.getHSL(hsl);
+  const amount = toward === 'light' ? lighten : darken;
+  hsl.l = toward === 'light'
+    ? hsl.l + (1 - hsl.l) * amount
+    : hsl.l * (1 - amount);
+  next.setHSL(hsl.h, hsl.s, THREE.MathUtils.clamp(hsl.l, 0, 1));
+  return next;
+}
+
+function resolvedPair(index) {
+  const entry = entries[index];
+  const pair = colorsFor(entry);
+  if (entry.ids.length === 1) {
+    const color = pair.light.clone();
+    return { dark: color, light: color.clone() };
+  }
+  const swapped = inverted.has(index) ? { dark: pair.light, light: pair.dark } : pair;
+  return {
+    dark: tuneColor(swapped.dark, 'dark'),
+    light: tuneColor(swapped.light, 'light')
+  };
+}
+
+function rolesFor(entry) {
+  if (entry.ids.length === 1) return { dark: entry.ids[0], light: entry.ids[0] };
+  const a = new THREE.Color(palette[entry.ids[0]]);
+  const b = new THREE.Color(palette[entry.ids[1]]);
+  return luma(a) <= luma(b)
+    ? { dark: entry.ids[0], light: entry.ids[1] }
+    : { dark: entry.ids[1], light: entry.ids[0] };
+}
+
+const colorTmp = new THREE.Color();
+
+function applyColors(mesh, dark, light) {
+  const shades = mesh.userData.shades;
+  const halves = mesh.userData.halves;
+  const colors = mesh.geometry.attributes.color;
+  for (let i = 0; i < shades.length; i++) {
+    const gain = THREE.MathUtils.clamp(0.55 + shades[i], 0.25, 1.35);
+    colorTmp.copy(halves[i] ? light : dark).multiplyScalar(gain);
+    colors.setXYZ(i, colorTmp.r, colorTmp.g, colorTmp.b);
+  }
+  colors.needsUpdate = true;
+}
+
+function repaint() {
+  for (let i = 0; i < rocks.length; i++) paintRock(i);
+  persist();
+}
+
+function paintRock(index) {
+  if (!rocks[index]) return;
+  const pair = resolvedPair(index);
+  applyColors(rocks[index], pair.dark, pair.light);
+}
+
+function persist() {
+  try {
+    localStorage.setItem(FIELD_KEY, JSON.stringify({
+      colors: palette,
+      gridPx,
+      lighten,
+      darken,
+      inverted: [...inverted]
+    }));
+  } catch {
+    // Storage can be blocked for file pages.
+  }
+}
+
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 80);
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  alpha: true,
+  powerPreference: 'high-performance'
+});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = params.filmic ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+renderer.toneMappingExposure = params.filmic ? params.exposure : 1;
+document.body.appendChild(renderer.domElement);
+
+const material = new THREE.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: params.roughness,
+  metalness: params.metalness
+});
+
+const sunlight = new THREE.DirectionalLight(params.sunColor, params.sunIntensity);
+const fill = new THREE.AmbientLight(params.fillColor, params.fillIntensity);
+const rim = new THREE.DirectionalLight(params.rimColor, params.rimIntensity);
+scene.add(sunlight, sunlight.target, fill, rim, rim.target);
+
+const starCount = 500;
+const starPositions = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+  const radius = 40 + Math.random() * 20;
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  starPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+  starPositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+  starPositions[i * 3 + 2] = radius * Math.cos(phi);
+}
+const starGeometry = new THREE.BufferGeometry();
+starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+scene.add(new THREE.Points(starGeometry, new THREE.PointsMaterial({
+  color: 0xc8d0e0,
+  size: 1.4,
+  sizeAttenuation: false
+})));
+
+const rocks = [];
+const overlay = document.getElementById('overlay');
+const panel = document.getElementById('panel');
+let panX = 0;
+let panY = 0;
+
+panel.innerHTML = `
+  <h1>Asteroid field</h1>
+  <p class="note">7 solids, then every pair. A solid uses its color on the whole rock. On a pair, the lighter color is the top half and the darker color is the bottom, meeting on a wavy seam. Click a cell to swap a pair. Crystals grow on the surface. Stretch varies by up to 20% on each axis, and each rock has its own seed. Drag the field to pan.</p>
+  <h2>Colors</h2>
+  <div id="colors"></div>
+  <h2>Contrast</h2>
+  <label class="row-top">
+    <span>Lighten lights</span>
+    <span id="lighten-value" class="value"></span>
+  </label>
+  <input id="lighten" type="range" min="0" max="100" step="1" aria-label="Lighten lights" />
+  <label class="row-top">
+    <span>Darken darks</span>
+    <span id="darken-value" class="value"></span>
+  </label>
+  <input id="darken" type="range" min="0" max="100" step="1" aria-label="Darken darks" />
+  <h2>Grid</h2>
+  <label class="row-top">
+    <span>Cell size</span>
+    <span id="grid-value" class="value"></span>
+  </label>
+  <input id="grid" type="range" min="72" max="240" step="2" aria-label="Cell size" />
+  <button id="copy" type="button">Copy JSON</button>
+  <textarea id="json" hidden spellcheck="false" aria-label="Field JSON"></textarea>
+  <p id="stats"></p>
+`;
+
+const colorRoot = document.getElementById('colors');
+const gridInput = document.getElementById('grid');
+const gridValue = document.getElementById('grid-value');
+const lightenInput = document.getElementById('lighten');
+const lightenValue = document.getElementById('lighten-value');
+const darkenInput = document.getElementById('darken');
+const darkenValue = document.getElementById('darken-value');
+const stats = document.getElementById('stats');
+const jsonBox = document.getElementById('json');
+gridInput.value = String(gridPx);
+lightenInput.value = String(Math.round(lighten * 100));
+darkenInput.value = String(Math.round(darken * 100));
+
+function paintSlider(input, value, min, max) {
+  const t = (value - min) / (max - min || 1);
+  input.style.setProperty('--p', `${Math.min(1, Math.max(0, t)) * 100}%`);
+}
+
+function paintRange() {
+  paintSlider(gridInput, gridPx, 72, 240);
+  gridValue.textContent = `${gridPx} px`;
+  paintSlider(lightenInput, lighten, 0, 1);
+  lightenValue.textContent = `${Math.round(lighten * 100)}%`;
+  paintSlider(darkenInput, darken, 0, 1);
+  darkenValue.textContent = `${Math.round(darken * 100)}%`;
+}
+
+for (const color of COLOR_DEFS) {
+  const row = document.createElement('label');
+  row.className = 'swatch';
+  const name = document.createElement('span');
+  name.textContent = color.name;
+  const input = document.createElement('input');
+  input.type = 'color';
+  input.value = palette[color.id];
+  input.setAttribute('aria-label', color.name);
+  input.addEventListener('input', () => {
+    palette[color.id] = input.value;
+    repaint();
+  });
+  row.append(name, input);
+  colorRoot.append(row);
+}
+
+gridInput.addEventListener('input', () => {
+  gridPx = Number(gridInput.value);
+  paintRange();
+  layout();
+  refreshStatus();
+  persist();
+});
+lightenInput.addEventListener('input', () => {
+  lighten = Number(lightenInput.value) / 100;
+  paintRange();
+  repaint();
+});
+darkenInput.addEventListener('input', () => {
+  darken = Number(darkenInput.value) / 100;
+  paintRange();
+  repaint();
+});
+paintRange();
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const text = JSON.stringify(settingsPayload(), null, 2);
+  jsonBox.hidden = false;
+  jsonBox.value = text;
+  jsonBox.focus();
+  jsonBox.select();
+  try {
+    await navigator.clipboard.writeText(text);
+    stats.textContent = 'Copied field JSON.';
+  } catch {
+    stats.textContent = 'JSON selected. Copy it from the box if the clipboard is blocked.';
+  }
+});
+
+function layout() {
+  const count = entries.length;
+  const rows = Math.ceil(count / COLS);
+  const pxPerUnit = gridPx / WORLD_CELL;
+  const viewW = Math.max(1, innerWidth - PANEL_W);
+  const centerX = PANEL_W + viewW / 2 + panX;
+  const centerY = innerHeight / 2 + panY;
+  const halfW = innerWidth / (2 * pxPerUnit);
+  const halfH = innerHeight / (2 * pxPerUnit);
+  const camX = (innerWidth / 2 - centerX) / pxPerUnit;
+  const camY = (centerY - innerHeight / 2) / pxPerUnit;
+
+  camera.left = -halfW;
+  camera.right = halfW;
+  camera.top = halfH;
+  camera.bottom = -halfH;
+  camera.position.set(camX, camY, 40);
+  camera.lookAt(camX, camY, 0);
+  camera.updateProjectionMatrix();
+
+  sunlight.position.set(camX + 7, camY + 9, 22);
+  sunlight.target.position.set(camX, camY, 0);
+  rim.position.set(camX - 9, camY + 1.5, 14);
+  rim.target.position.set(camX, camY, 0);
+
+  const gridW = COLS * gridPx;
+  const gridH = rows * gridPx;
+  const originX = centerX - gridW / 2;
+  const originY = centerY - gridH / 2;
+  overlay.replaceChildren();
+
+  for (let i = 0; i < count; i++) {
+    const col = i % COLS;
+    const row = Math.floor(i / COLS);
+    if (rocks[i]) {
+      rocks[i].position.set(
+        (col - (COLS - 1) / 2) * WORLD_CELL,
+        ((rows - 1) / 2 - row) * WORLD_CELL + WORLD_CELL * 0.08,
+        0
+      );
+    }
+
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.style.left = `${originX + col * gridPx}px`;
+    cell.style.top = `${originY + row * gridPx}px`;
+    cell.style.width = `${gridPx}px`;
+    cell.style.height = `${gridPx}px`;
+    cell.title = inverted.has(i)
+      ? `${entries[i].label.replace('\n', ' ')} · colors swapped`
+      : entries[i].label.replace('\n', ' ');
+    if (inverted.has(i)) cell.classList.add('inverted');
+    const label = document.createElement('span');
+    label.textContent = entries[i].label;
+    cell.append(label);
+    overlay.append(cell);
+  }
+}
+
+function hexToRgb(hex) {
+  const value = hex.replace('#', '');
+  return [
+    parseInt(value.slice(0, 2), 16),
+    parseInt(value.slice(2, 4), 16),
+    parseInt(value.slice(4, 6), 16)
+  ];
+}
+
+function colorJson(color, id) {
+  const hex = '#' + color.getHexString();
+  return { id, hex, rgb: hexToRgb(hex) };
+}
+
+function settingsPayload() {
+  return {
+    gridPx,
+    lighten,
+    darken,
+    colors: COLOR_DEFS.map((color) => ({
+      id: color.id,
+      name: color.name,
+      hex: palette[color.id],
+      rgb: hexToRgb(palette[color.id])
+    })),
+    asteroids: entries.map((entry, index) => {
+      const rock = rocks[index];
+      const seed = rock ? rock.userData.seed : hashSeed(index);
+      const pair = resolvedPair(index);
+      const roles = rolesFor(entry);
+      const shown = inverted.has(index)
+        ? { dark: roles.light, light: roles.dark }
+        : roles;
+      return {
+        name: entry.label.replace('\n', ' '),
+        seed,
+        colors: entry.ids,
+        inverted: inverted.has(index),
+        dark: colorJson(pair.dark, shown.dark),
+        light: colorJson(pair.light, shown.light)
+      };
+    })
+  };
+}
+
+function createRock(index) {
+  const seed = hashSeed(index);
+  const stretch = stretchFromSeed(seed);
+  const mesh = createAsteroid(seed, stretch);
+  mesh.userData.seed = seed;
+  const motion = motionFromSeed(seed);
+  mesh.userData.spin = motion.spin;
+  const tiltAxis = new THREE.Vector3(Math.cos(motion.heading), 0, Math.sin(motion.heading));
+  mesh.quaternion.setFromAxisAngle(tiltAxis, motion.tilt);
+  mesh.rotateY(motion.phase);
+  return mesh;
+}
+
+function refreshStatus() {
+  if (rocks.length < entries.length) return;
+  stats.textContent = `${entries.length} asteroids · ${gridPx} px`;
+}
+
+function buildNext(index) {
+  if (index >= entries.length) {
+    refreshStatus();
+    layout();
+    return;
+  }
+  stats.textContent = `Building ${index + 1} of ${entries.length}`;
+  const mesh = createRock(index);
+  rocks.push(mesh);
+  scene.add(mesh);
+  paintRock(index);
+  layout();
+  requestAnimationFrame(() => buildNext(index + 1));
+}
+
+let dragging = false;
+let dragMoved = false;
+let lastPointerX = 0;
+let lastPointerY = 0;
+
+function cellIndexAt(x, y) {
+  const count = entries.length;
+  const rows = Math.ceil(count / COLS);
+  const viewW = Math.max(1, innerWidth - PANEL_W);
+  const centerX = PANEL_W + viewW / 2 + panX;
+  const centerY = innerHeight / 2 + panY;
+  const originX = centerX - (COLS * gridPx) / 2;
+  const originY = centerY - (rows * gridPx) / 2;
+  const col = Math.floor((x - originX) / gridPx);
+  const row = Math.floor((y - originY) / gridPx);
+  if (col < 0 || row < 0 || col >= COLS || row >= rows) return -1;
+  const index = row * COLS + col;
+  return index < count ? index : -1;
+}
+
+function toggleInvert(index) {
+  if (inverted.has(index)) inverted.delete(index);
+  else inverted.add(index);
+  paintRock(index);
+  layout();
+  persist();
+}
+
+renderer.domElement.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
+  dragging = true;
+  dragMoved = false;
+  lastPointerX = event.clientX;
+  lastPointerY = event.clientY;
+  renderer.domElement.setPointerCapture(event.pointerId);
+});
+
+renderer.domElement.addEventListener('pointermove', (event) => {
+  if (!dragging) return;
+  const dx = event.clientX - lastPointerX;
+  const dy = event.clientY - lastPointerY;
+  if (!dragMoved && Math.hypot(dx, dy) < 4) return;
+  dragMoved = true;
+  panX += dx;
+  panY += dy;
+  lastPointerX = event.clientX;
+  lastPointerY = event.clientY;
+  layout();
+});
+
+function endDrag(event) {
+  if (!dragging) return;
+  dragging = false;
+  if (!dragMoved && event.type !== 'pointercancel') {
+    const index = cellIndexAt(event.clientX, event.clientY);
+    if (index >= 0) toggleInvert(index);
+  }
+}
+
+renderer.domElement.addEventListener('pointerup', endDrag);
+renderer.domElement.addEventListener('pointercancel', endDrag);
+
+layout();
+requestAnimationFrame(() => buildNext(0));
+
+window.addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  layout();
+});
+
+let lastSpinTime = 0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const time = now * 0.001;
+  const delta = lastSpinTime ? Math.min(0.05, time - lastSpinTime) : 0;
+  lastSpinTime = time;
+  for (const rock of rocks) {
+    rock.rotateY(delta * rock.userData.spin);
+  }
+  renderer.render(scene, camera);
+}
+
+requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+---
+description: Read STELLA.md before changing the game or the labs
+alwaysApply: true
+---
+
+# Stella
+
+Read `STELLA.md` at the project root before planning or editing, and follow it.
+
+`index.html` is the game. `animation.html`, `asteroid.html`, and `field.html` are playtest labs. Leave them separate until a look or a rule is decided. Assume a request is about the game unless it names a lab.
+
+Edit `js/main.js`, `js/belt.js`, `js/catalog.js`, `js/hex.js`, `js/asteroid.js`, and `js/head-sphere.js`. Do not hand-edit `js/game.js` or `js/head-sphere.bundle.js`; those are built bundles the pages load.
+
+Change only the page the task is about. A sprite experiment stays on `animation.html`. Which source file owns a rule is listed in `STELLA.md`.
+
+Implement the change and rebuild `js/game.js` when the game should show it. The user reviews the game. Do not start a preview server, open the game, or study screenshots.

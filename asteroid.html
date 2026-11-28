@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Asteroid lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080a10;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #d7dbe4;
+      --muted: #8e97a8;
+      --gold: #e4c48a;
+      --gold-dim: rgba(228, 196, 138, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 62% 42%, #171c2a 0%, #090c14 52%, #04060b 100%);
+      color: var(--text);
+      font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(ellipse at 62% 42%, transparent 42%, rgba(0, 0, 0, 0.42) 100%);
+    }
+
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      touch-action: none;
+    }
+
+    #panel {
+      position: fixed;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 372px;
+      overflow: auto;
+      overscroll-behavior: contain;
+      background: rgba(8, 10, 16, 0.9);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      user-select: none;
+    }
+
+    #panel input,
+    #panel textarea { user-select: text; }
+
+    .sticky {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      padding: 16px 16px 12px;
+      background: rgba(8, 10, 16, 0.96);
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .note, .help, #stats, .foot {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .note { margin-bottom: 12px; }
+
+    .seed-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .seed-row input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--line);
+      background: #10141d;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: 13px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #141924;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: rgba(228, 196, 138, 0.45); }
+
+    button.primary {
+      background: var(--gold-dim);
+      border-color: rgba(228, 196, 138, 0.45);
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .button-row button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+    kbd {
+      font: 11px/1 ui-monospace, Consolas, monospace;
+      border: 1px solid var(--line);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 0 4px;
+      color: var(--gold);
+    }
+
+    #stats { margin-top: 8px; }
+
+    .help { margin-top: 4px; }
+
+    #json {
+      display: block;
+      width: calc(100% - 32px);
+      margin: 12px 16px 0;
+      min-height: 88px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #10141d;
+      color: var(--text);
+      font: 11px/1.45 ui-monospace, Consolas, monospace;
+      padding: 8px;
+    }
+
+    #json[hidden] { display: none; }
+
+    .group { padding: 14px 16px 6px; }
+
+    .group h2 {
+      margin: 0 0 4px;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .hint {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .row, .check {
+      display: block;
+      margin: 0 0 9px;
+    }
+
+    .row-top, .check {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .value {
+      color: var(--gold);
+      font: 12px/1 ui-monospace, Consolas, monospace;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      margin: 2px 0 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold) var(--p, 0%), #2a3142 var(--p, 0%));
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -5px;
+      border: none;
+      border-radius: 50%;
+      background: #f3e2c2;
+      box-shadow: 0 0 0 2px #1a1f2b;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      border: none;
+      border-radius: 999px;
+      background: #2a3142;
+    }
+
+    input[type="range"]::-moz-range-progress {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--gold);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: none;
+      border-radius: 50%;
+      background: #f3e2c2;
+    }
+
+    .swatch {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 9px;
+    }
+
+    input[type="color"] {
+      width: 42px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #c9a56a;
+    }
+
+    .foot {
+      padding: 4px 16px 18px;
+    }
+
+    @media (max-width: 900px) {
+      #panel {
+        top: auto;
+        width: auto;
+        height: 46vh;
+        right: 0;
+        border-right: none;
+        border-top: 1px solid var(--line);
+      }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <aside id="panel">
+    <p id="boot" class="note" style="padding: 16px;">Loading renderer…</p>
+  </aside>
+  <script>
+    setTimeout(() => {
+      const boot = document.getElementById('boot');
+      if (boot && boot.isConnected) {
+        boot.textContent = 'The renderer did not start. Refresh the page.';
+      }
+    }, 8000);
+    window.addEventListener('error', (event) => {
+      const boot = document.getElementById('boot');
+      if (boot && boot.isConnected) boot.textContent = event.message;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      const boot = document.getElementById('boot');
+      const message = event.reason && event.reason.message ? event.reason.message : String(event.reason);
+      if (boot && boot.isConnected) boot.textContent = message;
+    });
+  </script>
+  <script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/three/examples/jsm/controls/OrbitControls.js';
+import { mergeVertices } from './vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
+import { createNoise3D } from './vendor/simplex-noise.js';
+
+const STORAGE_KEY = 'asteroid-lab-v1';
+
+// Chat sample. Shape numbers match the suggested snippet.
+const SAMPLE = {
+  detail: 6,
+  radius: 3,
+  stretchX: 1,
+  stretchY: 1,
+  stretchZ: 1,
+  largeAmp: 0.23,
+  largeFreq: 1.7,
+  mediumAmp: 0.095,
+  mediumFreq: 7,
+  fineAmp: 0.008,
+  fineFreq: 43,
+  octaves: 5,
+  persistence: 0.5,
+  lacunarity: 2.1,
+  craterCount: 22,
+  craterSizeMin: 0.08,
+  craterSizeMax: 0.27,
+  craterDepthMin: 0.025,
+  craterDepthMax: 0.09,
+  rimStrength: 0.22,
+  rimWidth: 0.16,
+  craterReach: 1.4,
+  bowlPower: 2,
+  colorDark: '#393b40',
+  colorLight: '#96918a',
+  colorWaves: 3,
+  colorWaveAmp: 0.32,
+  colorFreq: 13,
+  colorVariation: 0.28,
+  shapeTint: 0.4,
+  baseShade: 0.48,
+  valleyDark: 0,
+  cavity: 0,
+  roughness: 1,
+  metalness: 0,
+  flatShading: false,
+  wireframe: false,
+  sunIntensity: 3,
+  sunColor: '#ffeedb',
+  sunAngle: 58,
+  fillIntensity: 0.35,
+  fillColor: '#7183a8',
+  rimIntensity: 0,
+  rimColor: '#b7c4ff',
+  exposure: 1,
+  filmic: false,
+  spin: 0.045,
+  autoSpin: true,
+  stars: true,
+  crystalCount: 0,
+  crystalSize: 0.22,
+  crystalLength: 2.4,
+  crystalPoints: 6,
+  crystalTransparency: 0.72,
+  crystalColor: '#8ef6ff',
+  crystalRoughness: 0.06,
+  crystalTilt: 0.35,
+  crystalEmbed: 0.28,
+  crystalSpread: 0.55,
+  crystalHue: 0.08
+};
+
+// Same rock, with shading that makes craters and the silhouette easier to read.
+const TUNED = {
+  ...SAMPLE,
+  detail: 48,
+  largeAmp: 0.26,
+  largeFreq: 1.35,
+  mediumAmp: 0.04,
+  mediumFreq: 3.5,
+  fineAmp: 0.01,
+  fineFreq: 18,
+  octaves: 4,
+  craterCount: 16,
+  craterSizeMin: 0.14,
+  craterSizeMax: 0.42,
+  craterDepthMin: 0.05,
+  craterDepthMax: 0.16,
+  rimStrength: 0.38,
+  rimWidth: 0.18,
+  stretchX: 1.22,
+  stretchY: 0.9,
+  stretchZ: 1.08,
+  valleyDark: 1.15,
+  cavity: 0.62,
+  fillIntensity: 0.2,
+  sunIntensity: 3.6,
+  rimIntensity: 1.15,
+  exposure: 1.08,
+  filmic: true,
+  crystalCount: 12
+};
+
+const GROUPS = [
+  {
+    title: 'Shape',
+    hint: 'Three r180 subdivides in a straight line. 6 is the snippet value and stays coarse. Around 48 gives the craters enough triangles.',
+    controls: [
+      { key: 'detail', label: 'Subdivisions', min: 4, max: 64, step: 1, title: 'Linear subdivision count in Three r180. Higher values rebuild slower.' },
+      { key: 'radius', label: 'Radius', min: 1.5, max: 5, step: 0.05 },
+      { key: 'largeAmp', label: 'Large lumps', min: 0, max: 0.6, step: 0.01, title: 'Big silhouette wobble.' },
+      { key: 'largeFreq', label: 'Lump frequency', min: 0.2, max: 5, step: 0.1 },
+      { key: 'mediumAmp', label: 'Rocky relief', min: 0, max: 0.3, step: 0.005 },
+      { key: 'mediumFreq', label: 'Relief frequency', min: 1, max: 24, step: 0.5 },
+      { key: 'fineAmp', label: 'Fine grit', min: 0, max: 0.05, step: 0.001 },
+      { key: 'fineFreq', label: 'Grit frequency', min: 8, max: 90, step: 1 },
+      { key: 'octaves', label: 'Octaves', min: 1, max: 6, step: 1, title: 'Extra noise layers. Also used by the color mottling.' },
+      { key: 'persistence', label: 'Persistence', min: 0.15, max: 0.85, step: 0.01, title: 'Strength of each finer octave.' },
+      { key: 'lacunarity', label: 'Lacunarity', min: 1.2, max: 3.5, step: 0.05, title: 'How much smaller each finer octave is.' },
+      { key: 'stretchX', label: 'Stretch X', min: 0.45, max: 1.8, step: 0.01 },
+      { key: 'stretchY', label: 'Stretch Y', min: 0.45, max: 1.8, step: 0.01 },
+      { key: 'stretchZ', label: 'Stretch Z', min: 0.45, max: 1.8, step: 0.01 }
+    ]
+  },
+  {
+    title: 'Craters',
+    hint: 'Count, size, and depth are rolled from the seed.',
+    controls: [
+      { key: 'craterCount', label: 'Count', min: 0, max: 80, step: 1 },
+      { key: 'craterSizeMin', label: 'Size min', min: 0.02, max: 0.5, step: 0.005 },
+      { key: 'craterSizeMax', label: 'Size max', min: 0.04, max: 0.9, step: 0.005 },
+      { key: 'craterDepthMin', label: 'Depth min', min: 0, max: 0.2, step: 0.005 },
+      { key: 'craterDepthMax', label: 'Depth max', min: 0, max: 0.3, step: 0.005 },
+      { key: 'rimStrength', label: 'Rim height', min: 0, max: 0.8, step: 0.01 },
+      { key: 'rimWidth', label: 'Rim width', min: 0.04, max: 0.45, step: 0.01 },
+      { key: 'craterReach', label: 'Reach', min: 0.8, max: 2.2, step: 0.05, title: 'How far past the rim the crater still displaces the mesh.' },
+      { key: 'bowlPower', label: 'Bowl sharpness', min: 0.5, max: 4, step: 0.1 }
+    ]
+  },
+  {
+    title: 'Color',
+    hint: 'Top and bottom colors meet on a wavy seam. Mottling only changes brightness inside each half.',
+    controls: [
+      { key: 'colorLight', label: 'Top', type: 'color' },
+      { key: 'colorDark', label: 'Bottom', type: 'color' },
+      { key: 'colorWaves', label: 'Waves', min: 0, max: 12, step: 1, title: 'How many waves run around the seam. Zero is a flat equator.' },
+      { key: 'colorWaveAmp', label: 'Amplitude', min: 0, max: 0.85, step: 0.01, title: 'How far the seam rises and falls, as a fraction of the radius. Zero is a straight cut.' },
+      { key: 'colorFreq', label: 'Mottling frequency', min: 1, max: 40, step: 0.5 },
+      { key: 'colorVariation', label: 'Mottling amount', min: 0, max: 0.8, step: 0.01 },
+      { key: 'shapeTint', label: 'Lump tint', min: 0, max: 1.5, step: 0.01, title: 'Lets the large shape shift the color.' },
+      { key: 'baseShade', label: 'Base brightness', min: 0, max: 1, step: 0.01 },
+      { key: 'valleyDark', label: 'Valley darkening', min: 0, max: 3, step: 0.05, title: 'Darkens crater bowls and lightens rims in the vertex color.' },
+      { key: 'cavity', label: 'Crevice darkening', min: 0, max: 1, step: 0.01, title: 'Darkens slopes whose normals tilt away from the radial direction.' }
+    ]
+  },
+  {
+    title: 'Crystals',
+    hint: 'Each crystal is a main point with seven smaller ones against it: two medium, then smaller. They lean a little away from the main normal.',
+    controls: [
+      { key: 'crystalCount', label: 'Count', min: 0, max: 40, step: 1, title: 'How many crystals grow on the rock. Each one is a main crystal plus seven smaller ones beside it.' },
+      { key: 'crystalSize', label: 'Size', min: 0.04, max: 1.2, step: 0.01, title: 'Width of the main crystal where it meets the rock.' },
+      { key: 'crystalLength', label: 'Length', min: 0.6, max: 5, step: 0.05, title: 'Height of the main crystal compared with its width. The seven smaller ones keep this shape.' },
+      { key: 'crystalPoints', label: 'Points', min: 3, max: 8, step: 1, title: 'Sides on each crystal. 6 is a quartz point.' },
+      { key: 'crystalSpread', label: 'Size spread', min: 0, max: 1, step: 0.01, title: 'Small differences on top of the main, medium, and small sizes.' },
+      { key: 'crystalTilt', label: 'Tilt', min: 0, max: 1.2, step: 0.01, title: 'How far the seven smaller crystals lean away from the main crystal’s normal.' },
+      { key: 'crystalEmbed', label: 'Embed', min: 0, max: 0.8, step: 0.01, title: 'How much of the length is buried in the rock.' },
+      { key: 'crystalHue', label: 'Hue variation', min: 0, max: 0.25, step: 0.01 },
+      { key: 'crystalTransparency', label: 'Transparency', min: 0, max: 1, step: 0.01, live: true },
+      { key: 'crystalColor', label: 'Color', type: 'color', live: true },
+      { key: 'crystalRoughness', label: 'Roughness', min: 0, max: 0.8, step: 0.01, live: true }
+    ]
+  },
+  {
+    title: 'Lighting',
+    hint: 'Viewing controls. They do not change the mesh.',
+    controls: [
+      { key: 'roughness', label: 'Roughness', min: 0, max: 1, step: 0.01, live: true },
+      { key: 'metalness', label: 'Metalness', min: 0, max: 1, step: 0.01, live: true },
+      { key: 'flatShading', label: 'Flat shading', type: 'check', live: true },
+      { key: 'wireframe', label: 'Wireframe', type: 'check', live: true },
+      { key: 'sunIntensity', label: 'Sun intensity', min: 0, max: 8, step: 0.05, live: true },
+      { key: 'sunColor', label: 'Sun color', type: 'color', live: true },
+      { key: 'sunAngle', label: 'Sun angle', min: 0, max: 360, step: 1, live: true },
+      { key: 'fillIntensity', label: 'Fill intensity', min: 0, max: 2, step: 0.01, live: true },
+      { key: 'fillColor', label: 'Fill color', type: 'color', live: true },
+      { key: 'rimIntensity', label: 'Rim intensity', min: 0, max: 6, step: 0.05, live: true, title: 'Light from the shadow side, so the silhouette stays readable.' },
+      { key: 'rimColor', label: 'Rim color', type: 'color', live: true },
+      { key: 'exposure', label: 'Exposure', min: 0.3, max: 2, step: 0.01, live: true },
+      { key: 'filmic', label: 'Filmic tone map', type: 'check', live: true },
+      { key: 'spin', label: 'Spin speed', min: 0, max: 0.4, step: 0.005, live: true },
+      { key: 'autoSpin', label: 'Auto spin', type: 'check', live: true },
+      { key: 'stars', label: 'Starfield', type: 'check', live: true }
+    ]
+  }
+];
+
+function randomSeed() {
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return buf[0];
+}
+
+// mulberry32. Passed to simplex-noise as the rand function, then used for craters.
+function createRand(seed) {
+  let a = seed >>> 0;
+  return function rand() {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+let seed = randomSeed();
+const params = { ...TUNED };
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (saved && typeof saved === 'object') {
+    if (Number.isFinite(Number(saved.seed))) seed = Number(saved.seed) >>> 0;
+    if (saved.params && typeof saved.params === 'object') {
+      for (const key of Object.keys(SAMPLE)) {
+        if (saved.params[key] === undefined) continue;
+        if (typeof SAMPLE[key] === 'number') {
+          const n = Number(saved.params[key]);
+          if (Number.isFinite(n)) params[key] = n;
+        } else if (typeof SAMPLE[key] === 'boolean') {
+          params[key] = Boolean(saved.params[key]);
+        } else {
+          params[key] = String(saved.params[key]);
+        }
+      }
+    }
+  }
+} catch {
+  // Ignore broken storage and keep the game-look defaults.
+}
+
+function fbm(noise3D, x, y, z) {
+  let value = 0;
+  let amplitude = 1;
+  let frequency = 1;
+  let total = 0;
+  const octaves = Math.max(1, Math.min(8, params.octaves | 0));
+
+  for (let i = 0; i < octaves; i++) {
+    value += noise3D(x * frequency, y * frequency, z * frequency) * amplitude;
+    total += amplitude;
+    amplitude *= params.persistence;
+    frequency *= params.lacunarity;
+  }
+
+  return total > 0 ? value / total : 0;
+}
+
+function makeCraters(rand) {
+  const count = Math.max(0, Math.min(80, params.craterCount | 0));
+  const sizeLo = Math.min(params.craterSizeMin, params.craterSizeMax);
+  const sizeHi = Math.max(params.craterSizeMin, params.craterSizeMax);
+  const depthLo = Math.min(params.craterDepthMin, params.craterDepthMax);
+  const depthHi = Math.max(params.craterDepthMin, params.craterDepthMax);
+  const craters = new Array(count);
+
+  for (let i = 0; i < count; i++) {
+    const z = rand() * 2 - 1;
+    const angle = rand() * Math.PI * 2;
+    const ring = Math.sqrt(Math.max(0, 1 - z * z));
+    craters[i] = {
+      x: ring * Math.cos(angle),
+      y: ring * Math.sin(angle),
+      z,
+      size: Math.max(0.001, sizeLo + rand() * (sizeHi - sizeLo)),
+      depth: depthLo + rand() * (depthHi - depthLo)
+    };
+  }
+
+  return craters;
+}
+
+function craterDisplacement(x, y, z, craters) {
+  let displacement = 0;
+  const reach = params.craterReach;
+  const rimWidth = Math.max(0.001, params.rimWidth);
+
+  for (let i = 0; i < craters.length; i++) {
+    const crater = craters[i];
+    const dx = x - crater.x;
+    const dy = y - crater.y;
+    const dz = z - crater.z;
+    const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    const t = distance / crater.size;
+
+    if (t < reach) {
+      const bowl = -Math.pow(Math.max(0, 1 - t * t), params.bowlPower);
+      const edge = (t - 1) / rimWidth;
+      const rim = Math.exp(-(edge * edge)) * params.rimStrength;
+      displacement += crater.depth * (bowl + rim);
+    }
+  }
+
+  return displacement;
+}
+
+function createAsteroid(asteroidSeed) {
+  const rand = createRand(asteroidSeed);
+  const noise3D = createNoise3D(rand);
+  const craters = makeCraters(rand);
+
+  const detailLimit = fastPreview ? 22 : 64;
+  const detail = Math.max(1, Math.min(detailLimit, params.detail | 0));
+  // r180 icosahedrons are non-indexed, so a raw normal rebuild shades each triangle flat.
+  // Weld on position first, then displace the shared vertices.
+  const source = new THREE.IcosahedronGeometry(params.radius, detail);
+  source.deleteAttribute('normal');
+  source.deleteAttribute('uv');
+  const geometry = mergeVertices(source, 1e-4);
+  source.dispose();
+  const positions = geometry.attributes.position;
+  const count = positions.count;
+  const shades = new Float32Array(count);
+  const halves = new Uint8Array(count);
+  const direction = new THREE.Vector3();
+  const dark = new THREE.Color(params.colorDark);
+  const light = new THREE.Color(params.colorLight);
+  const tmp = new THREE.Color();
+  const waves = Math.max(0, params.colorWaves | 0);
+  const waveAmp = Math.max(0, params.colorWaveAmp);
+
+  for (let i = 0; i < count; i++) {
+    direction.fromBufferAttribute(positions, i).normalize();
+    const x = direction.x;
+    const y = direction.y;
+    const z = direction.z;
+
+    const large = noise3D(x * params.largeFreq, y * params.largeFreq, z * params.largeFreq) * params.largeAmp;
+    const medium = fbm(noise3D, x * params.mediumFreq, y * params.mediumFreq, z * params.mediumFreq) * params.mediumAmp;
+    const fine = noise3D(x * params.fineFreq, y * params.fineFreq, z * params.fineFreq) * params.fineAmp;
+    const crater = craterDisplacement(x, y, z, craters);
+    const displacement = large + medium + fine + crater;
+    const finalRadius = params.radius * (1 + displacement);
+
+    positions.setXYZ(
+      i,
+      x * finalRadius * params.stretchX,
+      y * finalRadius * params.stretchY,
+      z * finalRadius * params.stretchZ
+    );
+
+    const seam = Math.sin(Math.atan2(z, x) * waves) * waveAmp;
+    halves[i] = y >= seam ? 1 : 0;
+
+    const variation = fbm(noise3D, x * params.colorFreq, y * params.colorFreq, z * params.colorFreq);
+    let shade = THREE.MathUtils.clamp(
+      params.baseShade + variation * params.colorVariation + large * params.shapeTint,
+      0,
+      1
+    );
+    shade = THREE.MathUtils.clamp(
+      shade - Math.max(0, -crater) * params.valleyDark + Math.max(0, crater) * params.valleyDark * 0.4,
+      0,
+      1
+    );
+    shades[i] = shade;
+  }
+
+  positions.needsUpdate = true;
+  geometry.boundingSphere = null;
+  geometry.boundingBox = null;
+  geometry.computeVertexNormals();
+
+  const colors = new Float32Array(count * 3);
+  const normals = geometry.attributes.normal;
+  const radial = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+
+  for (let i = 0; i < count; i++) {
+    let shade = shades[i];
+    if (params.cavity > 0) {
+      radial.fromBufferAttribute(positions, i).normalize();
+      normal.fromBufferAttribute(normals, i);
+      const facing = THREE.MathUtils.clamp(radial.dot(normal), 0, 1);
+      const ao = facing ** 2.4;
+      shade *= 1 - params.cavity * (1 - ao);
+    }
+    const gain = THREE.MathUtils.clamp(0.55 + shade, 0.25, 1.35);
+    tmp.copy(halves[i] ? light : dark).multiplyScalar(gain);
+    colors[i * 3] = tmp.r;
+    colors[i * 3 + 1] = tmp.g;
+    colors[i * 3 + 2] = tmp.b;
+  }
+
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: params.roughness,
+    metalness: params.metalness,
+    flatShading: params.flatShading,
+    wireframe: params.wireframe
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.userData.crystalSeed = asteroidSeed;
+  attachCrystals(mesh);
+  return mesh;
+}
+
+function crystalColor(hueOffset) {
+  const color = new THREE.Color(params.crystalColor);
+  const hsl = { h: 0, s: 0, l: 0 };
+  color.getHSL(hsl);
+  let hue = hsl.h + hueOffset;
+  hue -= Math.floor(hue);
+  color.setHSL(hue, hsl.s, hsl.l);
+  return color;
+}
+
+function createCrystalGeometry(points, embed) {
+  const sides = Math.max(3, Math.min(8, points | 0));
+  const positions = [];
+  const indices = [];
+  const yBuried = -Math.max(0, embed);
+  const yShoulder = 0.58;
+  const yTip = 1;
+  const shoulderRadius = 0.7;
+
+  positions.push(0, yBuried, 0);
+  for (let i = 0; i < sides; i++) {
+    const angle = (i / sides) * Math.PI * 2;
+    positions.push(Math.cos(angle), 0, Math.sin(angle));
+  }
+  for (let i = 0; i < sides; i++) {
+    const angle = (i / sides) * Math.PI * 2;
+    positions.push(Math.cos(angle) * shoulderRadius, yShoulder, Math.sin(angle) * shoulderRadius);
+  }
+  positions.push(0, yTip, 0);
+
+  const base = 1;
+  const shoulder = 1 + sides;
+  const tip = 1 + sides * 2;
+  for (let i = 0; i < sides; i++) {
+    const next = (i + 1) % sides;
+    indices.push(0, base + next, base + i);
+    indices.push(base + i, shoulder + i, base + next);
+    indices.push(base + next, shoulder + i, shoulder + next);
+    indices.push(tip, shoulder + next, shoulder + i);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function crystalRankScale(index) {
+  if (index <= 0) return 1;
+  if (index === 1) return 0.64;
+  if (index === 2) return 0.5;
+  return Math.max(0.22, 0.38 * Math.pow(0.9, index - 3));
+}
+
+function attachCrystals(mesh) {
+  const count = Math.max(0, Math.min(40, params.crystalCount | 0));
+  if (count === 0) return;
+
+  const rand = createRand((mesh.userData.crystalSeed ?? 0) ^ 0x51a7c0de);
+  const position = mesh.geometry.attributes.position;
+  const normalAttr = mesh.geometry.attributes.normal;
+  const up = new THREE.Vector3(0, 1, 0);
+  const point = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  const direction = new THREE.Vector3();
+  const mains = [];
+  const minDot = Math.cos(Math.min(1.05, 0.22 + params.crystalSize * 0.5));
+  let guard = 0;
+
+  while (mains.length < count && guard < count * 40) {
+    guard += 1;
+    const index = Math.floor(rand() * position.count);
+    point.fromBufferAttribute(position, index);
+    direction.copy(point).normalize();
+    const crowded = mains.some((spot) => spot.direction.dot(direction) > minDot);
+    if (crowded && guard < count * 28) continue;
+    normal.fromBufferAttribute(normalAttr, index).normalize();
+    if (normal.lengthSq() < 1e-8) normal.copy(direction);
+    mains.push({
+      point: point.clone(),
+      normal: normal.clone(),
+      direction: direction.clone()
+    });
+  }
+
+  const geometry = createCrystalGeometry(params.crystalPoints, params.crystalEmbed);
+  const root = new THREE.Group();
+  root.name = 'crystals';
+  const spread = Math.min(1, Math.max(0, params.crystalSpread));
+  const local = new THREE.Vector3();
+  const tiltAxis = new THREE.Vector3();
+  const slots = [0, 3, 1, 5, 2, 4, 6];
+
+  function addCrystal(parent, rankScale, tilt, axis) {
+    const jitter = 1 + (rand() * 2 - 1) * spread * 0.16;
+    const scale = Math.max(0.1, rankScale * jitter);
+    const width = Math.max(0.02, params.crystalSize * scale);
+    const length = Math.max(width * 0.45, params.crystalSize * params.crystalLength * scale);
+    const hue = (rand() * 2 - 1) * params.crystalHue;
+    const color = crystalColor(hue);
+    const material = new THREE.MeshPhysicalMaterial({
+      color,
+      roughness: params.crystalRoughness,
+      metalness: 0,
+      transmission: params.crystalTransparency,
+      thickness: length * 0.45,
+      ior: 1.55,
+      attenuationColor: color,
+      attenuationDistance: Math.max(0.08, length * 0.9),
+      transparent: true,
+      opacity: THREE.MathUtils.lerp(1, 0.62, params.crystalTransparency),
+      flatShading: true
+    });
+    const crystal = new THREE.Mesh(geometry, material);
+    crystal.userData.isCrystal = true;
+    crystal.userData.hue = hue;
+    crystal.userData.length = length;
+    crystal.position.copy(local);
+    crystal.scale.set(width, length, width);
+    if (tilt > 0) crystal.rotateOnAxis(axis, tilt);
+    crystal.rotateY(rand() * Math.PI * 2);
+    parent.add(crystal);
+    return width;
+  }
+
+  for (const spot of mains) {
+    const bunch = new THREE.Group();
+    bunch.position.copy(spot.point);
+    bunch.quaternion.setFromUnitVectors(up, spot.normal);
+    bunch.rotateY(rand() * Math.PI * 2);
+    local.set(0, 0, 0);
+    const mainWidth = addCrystal(bunch, 1, 0, tiltAxis);
+
+    for (let n = 0; n < 7; n++) {
+      const rank = crystalRankScale(n + 1);
+      const phi = (slots[n] / 7) * Math.PI * 2 + (rand() - 0.5) * 0.2;
+      const widthGuess = params.crystalSize * rank;
+      const dist = (mainWidth + widthGuess) * 0.8;
+      local.set(Math.cos(phi) * dist, -widthGuess * 0.12, Math.sin(phi) * dist);
+      tiltAxis.set(Math.sin(phi), 0, -Math.cos(phi));
+      const lean = params.crystalTilt * (0.82 + rand() * 0.28);
+      addCrystal(bunch, rank, lean, tiltAxis);
+    }
+
+    root.add(bunch);
+  }
+
+  mesh.add(root);
+}
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.08, 200);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  alpha: true,
+  powerPreference: 'high-performance'
+});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.rotateSpeed = 0.65;
+controls.zoomSpeed = 0.7;
+controls.panSpeed = 0.6;
+controls.minDistance = 3.2;
+controls.maxDistance = 28;
+
+function frameCamera() {
+  const distance = 13.6;
+  let x = 0;
+  if (innerWidth >= 900) {
+    const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * distance * (innerWidth / innerHeight);
+    x = halfW * (372 / innerWidth);
+  }
+  camera.position.set(x, 1.5, distance);
+  controls.target.set(x, 0.15, 0);
+  controls.update();
+}
+
+frameCamera();
+
+const sunlight = new THREE.DirectionalLight(params.sunColor, params.sunIntensity);
+scene.add(sunlight);
+scene.add(sunlight.target);
+
+const fill = new THREE.AmbientLight(params.fillColor, params.fillIntensity);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight(params.rimColor, params.rimIntensity);
+scene.add(rim);
+scene.add(rim.target);
+
+const starCount = 700;
+const starPositions = new Float32Array(starCount * 3);
+const starColors = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+  const radius = 70 + Math.random() * 40;
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  starPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+  starPositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+  starPositions[i * 3 + 2] = radius * Math.cos(phi);
+  const brightness = Math.random() > 0.94 ? 1 : 0.45 + Math.random() * 0.35;
+  starColors[i * 3] = brightness * (0.85 + Math.random() * 0.15);
+  starColors[i * 3 + 1] = brightness * (0.88 + Math.random() * 0.12);
+  starColors[i * 3 + 2] = brightness;
+}
+const starGeometry = new THREE.BufferGeometry();
+starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({
+  size: 1.5,
+  sizeAttenuation: false,
+  vertexColors: true
+}));
+scene.add(stars);
+
+let asteroid = null;
+const refreshers = [];
+let rebuildTimer = 0;
+let fastPreview = false;
+
+const panel = document.getElementById('panel');
+panel.innerHTML = `
+  <div class="sticky">
+    <h1>Asteroid lab</h1>
+    <p class="note">Vertex colors and displacement only, so each seed is its own rock. A normal map is worth adding later only for grit smaller than the triangles.</p>
+    <div class="seed-row">
+      <input id="seed" type="number" min="0" step="1" aria-label="Seed" />
+      <button id="randomize" class="primary" type="button">New seed <kbd>R</kbd></button>
+    </div>
+    <div class="button-row">
+      <button id="sample" type="button">Chat sample</button>
+      <button id="tuned" type="button">Game look</button>
+      <button id="copy" type="button">Copy JSON</button>
+    </div>
+    <p id="stats"></p>
+    <p class="help">Drag to orbit. Scroll to zoom. Right-drag to pan.</p>
+  </div>
+  <textarea id="json" hidden spellcheck="false" aria-label="Settings JSON"></textarea>
+  <div id="groups"></div>
+  <p class="foot">Three.js 0.180 · simplex-noise 4 · settings stay in this browser</p>
+`;
+
+const seedInput = document.getElementById('seed');
+const stats = document.getElementById('stats');
+const jsonBox = document.getElementById('json');
+const groupsRoot = document.getElementById('groups');
+seedInput.value = String(seed);
+
+function formatValue(value, step) {
+  if (step >= 1) return String(Math.round(Number(value)));
+  const digits = step >= 0.01 ? 2 : 3;
+  return Number(value).toFixed(digits);
+}
+
+function paintRange(input) {
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const t = (Number(input.value) - min) / (max - min || 1);
+  input.style.setProperty('--p', `${Math.min(1, Math.max(0, t)) * 100}%`);
+}
+
+function mountSlider(parent, spec) {
+  const row = document.createElement('label');
+  row.className = 'row';
+  if (spec.title) row.title = spec.title;
+  const top = document.createElement('div');
+  top.className = 'row-top';
+  const name = document.createElement('span');
+  name.textContent = spec.label;
+  const value = document.createElement('span');
+  value.className = 'value';
+  top.append(name, value);
+  const input = document.createElement('input');
+  input.type = 'range';
+  input.min = String(spec.min);
+  input.max = String(spec.max);
+  input.step = String(spec.step);
+  input.value = String(params[spec.key]);
+  input.setAttribute('aria-label', spec.label);
+  const refresh = () => {
+    input.value = String(params[spec.key]);
+    value.textContent = formatValue(params[spec.key], spec.step);
+    paintRange(input);
+  };
+  input.addEventListener('input', () => {
+    params[spec.key] = spec.step >= 1 ? parseInt(input.value, 10) : parseFloat(input.value);
+    value.textContent = formatValue(params[spec.key], spec.step);
+    paintRange(input);
+    if (spec.live) applyLook();
+    else {
+      fastPreview = spec.key !== 'detail';
+      scheduleRebuild();
+    }
+  });
+  refresh();
+  refreshers.push(refresh);
+  row.append(top, input);
+  parent.append(row);
+}
+
+function mountColor(parent, spec) {
+  const row = document.createElement('label');
+  row.className = 'swatch';
+  if (spec.title) row.title = spec.title;
+  const name = document.createElement('span');
+  name.textContent = spec.label;
+  const input = document.createElement('input');
+  input.type = 'color';
+  input.value = params[spec.key];
+  input.setAttribute('aria-label', spec.label);
+  const refresh = () => {
+    input.value = params[spec.key];
+  };
+  input.addEventListener('input', () => {
+    params[spec.key] = input.value;
+    if (spec.live) applyLook();
+    else {
+      fastPreview = true;
+      scheduleRebuild();
+    }
+  });
+  refreshers.push(refresh);
+  row.append(name, input);
+  parent.append(row);
+}
+
+function mountCheck(parent, spec) {
+  const row = document.createElement('label');
+  row.className = 'check';
+  if (spec.title) row.title = spec.title;
+  const name = document.createElement('span');
+  name.textContent = spec.label;
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.checked = Boolean(params[spec.key]);
+  input.setAttribute('aria-label', spec.label);
+  const refresh = () => {
+    input.checked = Boolean(params[spec.key]);
+  };
+  input.addEventListener('change', () => {
+    params[spec.key] = input.checked;
+    if (spec.live) applyLook();
+    else scheduleRebuild();
+  });
+  refreshers.push(refresh);
+  row.append(name, input);
+  parent.append(row);
+}
+
+for (const group of GROUPS) {
+  const section = document.createElement('section');
+  section.className = 'group';
+  const heading = document.createElement('h2');
+  heading.textContent = group.title;
+  section.append(heading);
+  if (group.hint) {
+    const hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = group.hint;
+    section.append(hint);
+  }
+  for (const spec of group.controls) {
+    if (spec.type === 'color') mountColor(section, spec);
+    else if (spec.type === 'check') mountCheck(section, spec);
+    else mountSlider(section, spec);
+  }
+  groupsRoot.append(section);
+}
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ seed, params }));
+  } catch {
+    // Storage can be blocked for file pages. The page still works.
+  }
+}
+
+function applyLook() {
+  const horiz = Math.hypot(5, 8);
+  const angle = THREE.MathUtils.degToRad(params.sunAngle);
+  sunlight.position.set(Math.cos(angle) * horiz, 6, Math.sin(angle) * horiz);
+  rim.position.set(-sunlight.position.x * 0.85, 2.2, -sunlight.position.z * 0.85);
+
+  const lightScale = params.filmic ? 1 : params.exposure;
+  sunlight.intensity = params.sunIntensity * lightScale;
+  fill.intensity = params.fillIntensity * lightScale;
+  rim.intensity = params.rimIntensity * lightScale;
+  sunlight.color.set(params.sunColor);
+  fill.color.set(params.fillColor);
+  rim.color.set(params.rimColor);
+
+  renderer.toneMapping = params.filmic ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+  renderer.toneMappingExposure = params.filmic ? params.exposure : 1;
+  stars.visible = params.stars;
+
+  if (asteroid) {
+    const material = asteroid.material;
+    material.roughness = params.roughness;
+    material.metalness = params.metalness;
+    if (material.wireframe !== params.wireframe || material.flatShading !== params.flatShading) {
+      material.wireframe = params.wireframe;
+      material.flatShading = params.flatShading;
+      material.needsUpdate = true;
+    }
+    asteroid.traverse((obj) => {
+      if (!obj.userData.isCrystal) return;
+      const color = crystalColor(obj.userData.hue || 0);
+      obj.material.color.copy(color);
+      obj.material.attenuationColor.copy(color);
+      obj.material.roughness = params.crystalRoughness;
+      obj.material.transmission = params.crystalTransparency;
+      obj.material.opacity = THREE.MathUtils.lerp(1, 0.62, params.crystalTransparency);
+      obj.material.transparent = true;
+    });
+  }
+
+  persist();
+}
+
+function settingsPayload() {
+  return { seed, params: { ...params } };
+}
+
+function rebuild() {
+  const started = performance.now();
+  try {
+    const mesh = createAsteroid(seed);
+    const yaw = asteroid ? asteroid.rotation.y : 0;
+  if (asteroid) {
+    asteroid.traverse((obj) => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) obj.material.dispose();
+    });
+    scene.remove(asteroid);
+  }
+    asteroid = mesh;
+    asteroid.rotation.y = yaw;
+    scene.add(asteroid);
+    applyLook();
+    const ms = Math.round(performance.now() - started);
+    const verts = mesh.geometry.getAttribute('position').count.toLocaleString();
+    const timing = fastPreview ? 'preview' : `${ms} ms`;
+    stats.textContent = `${verts} vertices · ${timing} · seed ${seed}`;
+    document.title = `Asteroid ${seed}`;
+    if (!jsonBox.hidden) jsonBox.value = JSON.stringify(settingsPayload(), null, 2);
+  } catch (error) {
+    console.error(error);
+    stats.textContent = error.message || String(error);
+  }
+}
+
+function scheduleRebuild() {
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(rebuild, 60);
+}
+
+function applyPreset(next) {
+  for (const key of Object.keys(SAMPLE)) params[key] = next[key];
+  refreshers.forEach((refresh) => refresh());
+  rebuild();
+}
+
+function setSeed(next) {
+  seed = next >>> 0;
+  seedInput.value = String(seed);
+  rebuild();
+}
+
+function applyJsonText(text) {
+  const data = JSON.parse(text);
+  const source = data.params && typeof data.params === 'object'
+    ? { ...data.params, seed: data.seed }
+    : data;
+  if (source.seed != null && Number.isFinite(Number(source.seed))) {
+    seed = Number(source.seed) >>> 0;
+    seedInput.value = String(seed);
+  }
+  for (const key of Object.keys(SAMPLE)) {
+    if (source[key] === undefined) continue;
+    if (typeof SAMPLE[key] === 'number') {
+      const n = Number(source[key]);
+      if (Number.isFinite(n)) params[key] = n;
+    } else if (typeof SAMPLE[key] === 'boolean') {
+      params[key] = Boolean(source[key]);
+    } else {
+      params[key] = String(source[key]);
+    }
+  }
+  refreshers.forEach((refresh) => refresh());
+  rebuild();
+}
+
+document.getElementById('randomize').addEventListener('click', () => setSeed(randomSeed()));
+document.getElementById('sample').addEventListener('click', () => applyPreset(SAMPLE));
+document.getElementById('tuned').addEventListener('click', () => applyPreset(TUNED));
+document.getElementById('copy').addEventListener('click', async () => {
+  const text = JSON.stringify(settingsPayload(), null, 2);
+  jsonBox.hidden = false;
+  jsonBox.value = text;
+  jsonBox.focus();
+  jsonBox.select();
+  try {
+    await navigator.clipboard.writeText(text);
+    stats.textContent = 'Copied settings JSON.';
+  } catch {
+    stats.textContent = 'JSON selected. Copy it from the box if the clipboard is blocked.';
+  }
+});
+
+jsonBox.addEventListener('change', () => {
+  try {
+    applyJsonText(jsonBox.value);
+  } catch (error) {
+    stats.textContent = 'JSON could not be applied. ' + (error.message || '');
+  }
+});
+
+seedInput.addEventListener('change', () => {
+  const n = Number(seedInput.value);
+  if (!Number.isFinite(n)) {
+    seedInput.value = String(seed);
+    return;
+  }
+  setSeed(n);
+});
+
+window.addEventListener('pointerup', () => {
+  if (!fastPreview) return;
+  fastPreview = false;
+  clearTimeout(rebuildTimer);
+  rebuild();
+});
+
+window.addEventListener('keydown', (event) => {
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+  if (event.key.toLowerCase() === 'r' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    event.preventDefault();
+    setSeed(randomSeed());
+  }
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+rebuild();
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const delta = Math.min(clock.getDelta(), 0.05);
+  if (asteroid && params.autoSpin) asteroid.rotation.y += delta * params.spin;
+  sunlight.target.position.copy(controls.target);
+  rim.target.position.copy(controls.target);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+animate();
+  </script>
+</body>
+</html>
