@@ -291,7 +291,7 @@ const CREW_ROWS = [
   ['Base', 'Driller', 3, 'Digs on deploy', 'X-X', 3, 5, { deployDig: true }],
   ['Base', 'Supplier', 2, 'Adjacent allies +1 power', 'A..B', 2, 3, { aura: { kind: 'adjacent', amount: 1, stat: 'power' } }],
   ['Base', 'Engineer', 1, 'On a satellite, draw a card', 'Odd-Odd', 2, 1, { onSatellite: true }],
-  ['Base', 'Scout', 1, 'Scouts lines on deploy', 'Low-Low', 2, 1, { deployLineScan: true }],
+  ['Base', 'Scout', 1, 'Deploy - Scout within range 2.', 'Low-Low', 2, 1, { deployRange: 2 }],
   ['Common', 'Laser Expert', 3, 'Digs a star line', 'High-High', 3, 5, { digMode: 'star' }],
   ['Common', 'Depth Blaster', 3, 'First dig is doubled', 'X-X-X', 3, 5, { doubleFirst: true }],
   ['Common', 'Star Scout', 2, 'Star scan on deploy', 'A..B', 2, 3, { deployStarScan: true }],

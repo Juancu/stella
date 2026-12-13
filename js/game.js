@@ -3004,17 +3004,17 @@
      * @return {Matrix3} A reference to this matrix.
      */
     transpose() {
-      let tmp;
+      let tmp2;
       const m2 = this.elements;
-      tmp = m2[1];
+      tmp2 = m2[1];
       m2[1] = m2[3];
-      m2[3] = tmp;
-      tmp = m2[2];
+      m2[3] = tmp2;
+      tmp2 = m2[2];
       m2[2] = m2[6];
-      m2[6] = tmp;
-      tmp = m2[5];
+      m2[6] = tmp2;
+      tmp2 = m2[5];
       m2[5] = m2[7];
-      m2[7] = tmp;
+      m2[7] = tmp2;
       return this;
     }
     /**
@@ -6048,29 +6048,29 @@
       _edge2.subVectors(c, a);
       _normal$1.crossVectors(_edge1, _edge2);
       let DdN = this.direction.dot(_normal$1);
-      let sign;
+      let sign2;
       if (DdN > 0) {
         if (backfaceCulling) return null;
-        sign = 1;
+        sign2 = 1;
       } else if (DdN < 0) {
-        sign = -1;
+        sign2 = -1;
         DdN = -DdN;
       } else {
         return null;
       }
       _diff.subVectors(this.origin, a);
-      const DdQxE2 = sign * this.direction.dot(_edge2.crossVectors(_diff, _edge2));
+      const DdQxE2 = sign2 * this.direction.dot(_edge2.crossVectors(_diff, _edge2));
       if (DdQxE2 < 0) {
         return null;
       }
-      const DdE1xQ = sign * this.direction.dot(_edge1.cross(_diff));
+      const DdE1xQ = sign2 * this.direction.dot(_edge1.cross(_diff));
       if (DdE1xQ < 0) {
         return null;
       }
       if (DdQxE2 + DdE1xQ > DdN) {
         return null;
       }
-      const QdN = -sign * _diff.dot(_normal$1);
+      const QdN = -sign2 * _diff.dot(_normal$1);
       if (QdN < 0) {
         return null;
       }
@@ -6619,25 +6619,25 @@
      */
     transpose() {
       const te = this.elements;
-      let tmp;
-      tmp = te[1];
+      let tmp2;
+      tmp2 = te[1];
       te[1] = te[4];
-      te[4] = tmp;
-      tmp = te[2];
+      te[4] = tmp2;
+      tmp2 = te[2];
       te[2] = te[8];
-      te[8] = tmp;
-      tmp = te[6];
+      te[8] = tmp2;
+      tmp2 = te[6];
       te[6] = te[9];
-      te[9] = tmp;
-      tmp = te[3];
+      te[9] = tmp2;
+      tmp2 = te[3];
       te[3] = te[12];
-      te[12] = tmp;
-      tmp = te[7];
+      te[12] = tmp2;
+      tmp2 = te[7];
       te[7] = te[13];
-      te[13] = tmp;
-      tmp = te[11];
+      te[13] = tmp2;
+      tmp2 = te[11];
       te[11] = te[14];
-      te[14] = tmp;
+      te[14] = tmp2;
       return this;
     }
     /**
@@ -11011,18 +11011,18 @@
           );
         }
       }
-      const tmp = new Vector3(), tmp2 = new Vector3();
+      const tmp2 = new Vector3(), tmp22 = new Vector3();
       const n = new Vector3(), n2 = new Vector3();
       function handleVertex(v) {
         n.fromBufferAttribute(normalAttribute, v);
         n2.copy(n);
         const t = tan1[v];
-        tmp.copy(t);
-        tmp.sub(n.multiplyScalar(n.dot(t))).normalize();
-        tmp2.crossVectors(n2, t);
-        const test = tmp2.dot(tan2[v]);
+        tmp2.copy(t);
+        tmp2.sub(n.multiplyScalar(n.dot(t))).normalize();
+        tmp22.crossVectors(n2, t);
+        const test = tmp22.dot(tan2[v]);
         const w = test < 0 ? -1 : 1;
-        tangentAttribute.setXYZW(v, tmp.x, tmp.y, tmp.z, w);
+        tangentAttribute.setXYZW(v, tmp2.x, tmp2.y, tmp2.z, w);
       }
       for (let i = 0, il = groups.length; i < il; ++i) {
         const group = groups[i];
@@ -11398,7 +11398,7 @@
      * @param {Raycaster} raycaster - The raycaster.
      * @param {Array<Object>} intersects - The target array that holds the intersection points.
      */
-    raycast(raycaster, intersects) {
+    raycast(raycaster, intersects2) {
       const geometry = this.geometry;
       const material = this.material;
       const matrixWorld = this.matrixWorld;
@@ -11416,9 +11416,9 @@
       if (geometry.boundingBox !== null) {
         if (_ray$3.intersectsBox(geometry.boundingBox) === false) return;
       }
-      this._computeIntersections(raycaster, intersects, _ray$3);
+      this._computeIntersections(raycaster, intersects2, _ray$3);
     }
-    _computeIntersections(raycaster, intersects, rayLocalSpace) {
+    _computeIntersections(raycaster, intersects2, rayLocalSpace) {
       let intersection;
       const geometry = this.geometry;
       const material = this.material;
@@ -11444,7 +11444,7 @@
               if (intersection) {
                 intersection.faceIndex = Math.floor(j / 3);
                 intersection.face.materialIndex = group.materialIndex;
-                intersects.push(intersection);
+                intersects2.push(intersection);
               }
             }
           }
@@ -11458,7 +11458,7 @@
             intersection = checkGeometryIntersection(this, material, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
             if (intersection) {
               intersection.faceIndex = Math.floor(i / 3);
-              intersects.push(intersection);
+              intersects2.push(intersection);
             }
           }
         }
@@ -11477,7 +11477,7 @@
               if (intersection) {
                 intersection.faceIndex = Math.floor(j / 3);
                 intersection.face.materialIndex = group.materialIndex;
-                intersects.push(intersection);
+                intersects2.push(intersection);
               }
             }
           }
@@ -11491,7 +11491,7 @@
             intersection = checkGeometryIntersection(this, material, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
             if (intersection) {
               intersection.faceIndex = Math.floor(i / 3);
-              intersects.push(intersection);
+              intersects2.push(intersection);
             }
           }
         }
@@ -11676,9 +11676,9 @@
   function mergeUniforms(uniforms) {
     const merged = {};
     for (let u = 0; u < uniforms.length; u++) {
-      const tmp = cloneUniforms(uniforms[u]);
-      for (const p in tmp) {
-        merged[p] = tmp[p];
+      const tmp2 = cloneUniforms(uniforms[u]);
+      for (const p in tmp2) {
+        merged[p] = tmp2[p];
       }
     }
     return merged;
@@ -12830,7 +12830,7 @@
         objectInfluences[i] = array[dataIndex + i];
       }
     }
-    raycast(raycaster, intersects) {
+    raycast(raycaster, intersects2) {
       const matrixWorld = this.matrixWorld;
       const raycastTimes = this.count;
       _mesh$1.geometry = this.geometry;
@@ -12849,7 +12849,7 @@
           const intersect = _instanceIntersects[i];
           intersect.instanceId = instanceId;
           intersect.object = this;
-          intersects.push(intersect);
+          intersects2.push(intersect);
         }
         _instanceIntersects.length = 0;
       }
@@ -13410,6 +13410,156 @@
       return this;
     }
   };
+  var CylinderGeometry = class _CylinderGeometry extends BufferGeometry {
+    /**
+     * Constructs a new cylinder geometry.
+     *
+     * @param {number} [radiusTop=1] - Radius of the cylinder at the top.
+     * @param {number} [radiusBottom=1] - Radius of the cylinder at the bottom.
+     * @param {number} [height=1] - Height of the cylinder.
+     * @param {number} [radialSegments=32] - Number of segmented faces around the circumference of the cylinder.
+     * @param {number} [heightSegments=1] - Number of rows of faces along the height of the cylinder.
+     * @param {boolean} [openEnded=false] - Whether the base of the cylinder is open or capped.
+     * @param {number} [thetaStart=0] - Start angle for first segment, in radians.
+     * @param {number} [thetaLength=Math.PI*2] - The central angle, often called theta, of the circular sector, in radians.
+     * The default value results in a complete cylinder.
+     */
+    constructor(radiusTop = 1, radiusBottom = 1, height = 1, radialSegments = 32, heightSegments = 1, openEnded = false, thetaStart = 0, thetaLength = Math.PI * 2) {
+      super();
+      this.type = "CylinderGeometry";
+      this.parameters = {
+        radiusTop,
+        radiusBottom,
+        height,
+        radialSegments,
+        heightSegments,
+        openEnded,
+        thetaStart,
+        thetaLength
+      };
+      const scope = this;
+      radialSegments = Math.floor(radialSegments);
+      heightSegments = Math.floor(heightSegments);
+      const indices = [];
+      const vertices = [];
+      const normals = [];
+      const uvs = [];
+      let index = 0;
+      const indexArray = [];
+      const halfHeight = height / 2;
+      let groupStart = 0;
+      generateTorso();
+      if (openEnded === false) {
+        if (radiusTop > 0) generateCap(true);
+        if (radiusBottom > 0) generateCap(false);
+      }
+      this.setIndex(indices);
+      this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+      this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+      this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+      function generateTorso() {
+        const normal = new Vector3();
+        const vertex3 = new Vector3();
+        let groupCount = 0;
+        const slope = (radiusBottom - radiusTop) / height;
+        for (let y = 0; y <= heightSegments; y++) {
+          const indexRow = [];
+          const v = y / heightSegments;
+          const radius = v * (radiusBottom - radiusTop) + radiusTop;
+          for (let x = 0; x <= radialSegments; x++) {
+            const u = x / radialSegments;
+            const theta = u * thetaLength + thetaStart;
+            const sinTheta = Math.sin(theta);
+            const cosTheta = Math.cos(theta);
+            vertex3.x = radius * sinTheta;
+            vertex3.y = -v * height + halfHeight;
+            vertex3.z = radius * cosTheta;
+            vertices.push(vertex3.x, vertex3.y, vertex3.z);
+            normal.set(sinTheta, slope, cosTheta).normalize();
+            normals.push(normal.x, normal.y, normal.z);
+            uvs.push(u, 1 - v);
+            indexRow.push(index++);
+          }
+          indexArray.push(indexRow);
+        }
+        for (let x = 0; x < radialSegments; x++) {
+          for (let y = 0; y < heightSegments; y++) {
+            const a = indexArray[y][x];
+            const b = indexArray[y + 1][x];
+            const c = indexArray[y + 1][x + 1];
+            const d = indexArray[y][x + 1];
+            if (radiusTop > 0 || y !== 0) {
+              indices.push(a, b, d);
+              groupCount += 3;
+            }
+            if (radiusBottom > 0 || y !== heightSegments - 1) {
+              indices.push(b, c, d);
+              groupCount += 3;
+            }
+          }
+        }
+        scope.addGroup(groupStart, groupCount, 0);
+        groupStart += groupCount;
+      }
+      function generateCap(top) {
+        const centerIndexStart = index;
+        const uv = new Vector2();
+        const vertex3 = new Vector3();
+        let groupCount = 0;
+        const radius = top === true ? radiusTop : radiusBottom;
+        const sign2 = top === true ? 1 : -1;
+        for (let x = 1; x <= radialSegments; x++) {
+          vertices.push(0, halfHeight * sign2, 0);
+          normals.push(0, sign2, 0);
+          uvs.push(0.5, 0.5);
+          index++;
+        }
+        const centerIndexEnd = index;
+        for (let x = 0; x <= radialSegments; x++) {
+          const u = x / radialSegments;
+          const theta = u * thetaLength + thetaStart;
+          const cosTheta = Math.cos(theta);
+          const sinTheta = Math.sin(theta);
+          vertex3.x = radius * sinTheta;
+          vertex3.y = halfHeight * sign2;
+          vertex3.z = radius * cosTheta;
+          vertices.push(vertex3.x, vertex3.y, vertex3.z);
+          normals.push(0, sign2, 0);
+          uv.x = cosTheta * 0.5 + 0.5;
+          uv.y = sinTheta * 0.5 * sign2 + 0.5;
+          uvs.push(uv.x, uv.y);
+          index++;
+        }
+        for (let x = 0; x < radialSegments; x++) {
+          const c = centerIndexStart + x;
+          const i = centerIndexEnd + x;
+          if (top === true) {
+            indices.push(i, i + 1, c);
+          } else {
+            indices.push(i + 1, i, c);
+          }
+          groupCount += 3;
+        }
+        scope.addGroup(groupStart, groupCount, top === true ? 1 : 2);
+        groupStart += groupCount;
+      }
+    }
+    copy(source) {
+      super.copy(source);
+      this.parameters = Object.assign({}, source.parameters);
+      return this;
+    }
+    /**
+     * Factory method for creating an instance of this class from the given
+     * JSON object.
+     *
+     * @param {Object} data - A JSON object representing the serialized geometry.
+     * @return {CylinderGeometry} A new instance.
+     */
+    static fromJSON(data) {
+      return new _CylinderGeometry(data.radiusTop, data.radiusBottom, data.height, data.radialSegments, data.heightSegments, data.openEnded, data.thetaStart, data.thetaLength);
+    }
+  };
   var PolyhedronGeometry = class _PolyhedronGeometry extends BufferGeometry {
     /**
      * Constructs a new polyhedron geometry.
@@ -13584,6 +13734,2389 @@
       return new _PolyhedronGeometry(data.vertices, data.indices, data.radius, data.details);
     }
   };
+  var Curve = class {
+    /**
+     * Constructs a new curve.
+     */
+    constructor() {
+      this.type = "Curve";
+      this.arcLengthDivisions = 200;
+      this.needsUpdate = false;
+      this.cacheArcLengths = null;
+    }
+    /**
+     * This method returns a vector in 2D or 3D space (depending on the curve definition)
+     * for the given interpolation factor.
+     *
+     * @abstract
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {(Vector2|Vector3)} [optionalTarget] - The optional target vector the result is written to.
+     * @return {(Vector2|Vector3)} The position on the curve. It can be a 2D or 3D vector depending on the curve definition.
+     */
+    getPoint() {
+      console.warn("THREE.Curve: .getPoint() not implemented.");
+    }
+    /**
+     * This method returns a vector in 2D or 3D space (depending on the curve definition)
+     * for the given interpolation factor. Unlike {@link Curve#getPoint}, this method honors the length
+     * of the curve which equidistant samples.
+     *
+     * @param {number} u - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {(Vector2|Vector3)} [optionalTarget] - The optional target vector the result is written to.
+     * @return {(Vector2|Vector3)} The position on the curve. It can be a 2D or 3D vector depending on the curve definition.
+     */
+    getPointAt(u, optionalTarget) {
+      const t = this.getUtoTmapping(u);
+      return this.getPoint(t, optionalTarget);
+    }
+    /**
+     * This method samples the curve via {@link Curve#getPoint} and returns an array of points representing
+     * the curve shape.
+     *
+     * @param {number} [divisions=5] - The number of divisions.
+     * @return {Array<(Vector2|Vector3)>} An array holding the sampled curve values. The number of points is `divisions + 1`.
+     */
+    getPoints(divisions = 5) {
+      const points = [];
+      for (let d = 0; d <= divisions; d++) {
+        points.push(this.getPoint(d / divisions));
+      }
+      return points;
+    }
+    // Get sequence of points using getPointAt( u )
+    /**
+     * This method samples the curve via {@link Curve#getPointAt} and returns an array of points representing
+     * the curve shape. Unlike {@link Curve#getPoints}, this method returns equi-spaced points across the entire
+     * curve.
+     *
+     * @param {number} [divisions=5] - The number of divisions.
+     * @return {Array<(Vector2|Vector3)>} An array holding the sampled curve values. The number of points is `divisions + 1`.
+     */
+    getSpacedPoints(divisions = 5) {
+      const points = [];
+      for (let d = 0; d <= divisions; d++) {
+        points.push(this.getPointAt(d / divisions));
+      }
+      return points;
+    }
+    /**
+     * Returns the total arc length of the curve.
+     *
+     * @return {number} The length of the curve.
+     */
+    getLength() {
+      const lengths = this.getLengths();
+      return lengths[lengths.length - 1];
+    }
+    /**
+     * Returns an array of cumulative segment lengths of the curve.
+     *
+     * @param {number} [divisions=this.arcLengthDivisions] - The number of divisions.
+     * @return {Array<number>} An array holding the cumulative segment lengths.
+     */
+    getLengths(divisions = this.arcLengthDivisions) {
+      if (this.cacheArcLengths && this.cacheArcLengths.length === divisions + 1 && !this.needsUpdate) {
+        return this.cacheArcLengths;
+      }
+      this.needsUpdate = false;
+      const cache = [];
+      let current, last = this.getPoint(0);
+      let sum = 0;
+      cache.push(0);
+      for (let p = 1; p <= divisions; p++) {
+        current = this.getPoint(p / divisions);
+        sum += current.distanceTo(last);
+        cache.push(sum);
+        last = current;
+      }
+      this.cacheArcLengths = cache;
+      return cache;
+    }
+    /**
+     * Update the cumulative segment distance cache. The method must be called
+     * every time curve parameters are changed. If an updated curve is part of a
+     * composed curve like {@link CurvePath}, this method must be called on the
+     * composed curve, too.
+     */
+    updateArcLengths() {
+      this.needsUpdate = true;
+      this.getLengths();
+    }
+    /**
+     * Given an interpolation factor in the range `[0,1]`, this method returns an updated
+     * interpolation factor in the same range that can be ued to sample equidistant points
+     * from a curve.
+     *
+     * @param {number} u - The interpolation factor.
+     * @param {?number} distance - An optional distance on the curve.
+     * @return {number} The updated interpolation factor.
+     */
+    getUtoTmapping(u, distance = null) {
+      const arcLengths = this.getLengths();
+      let i = 0;
+      const il = arcLengths.length;
+      let targetArcLength;
+      if (distance) {
+        targetArcLength = distance;
+      } else {
+        targetArcLength = u * arcLengths[il - 1];
+      }
+      let low = 0, high = il - 1, comparison;
+      while (low <= high) {
+        i = Math.floor(low + (high - low) / 2);
+        comparison = arcLengths[i] - targetArcLength;
+        if (comparison < 0) {
+          low = i + 1;
+        } else if (comparison > 0) {
+          high = i - 1;
+        } else {
+          high = i;
+          break;
+        }
+      }
+      i = high;
+      if (arcLengths[i] === targetArcLength) {
+        return i / (il - 1);
+      }
+      const lengthBefore = arcLengths[i];
+      const lengthAfter = arcLengths[i + 1];
+      const segmentLength = lengthAfter - lengthBefore;
+      const segmentFraction = (targetArcLength - lengthBefore) / segmentLength;
+      const t = (i + segmentFraction) / (il - 1);
+      return t;
+    }
+    /**
+     * Returns a unit vector tangent for the given interpolation factor.
+     * If the derived curve does not implement its tangent derivation,
+     * two points a small delta apart will be used to find its gradient
+     * which seems to give a reasonable approximation.
+     *
+     * @param {number} t - The interpolation factor.
+     * @param {(Vector2|Vector3)} [optionalTarget] - The optional target vector the result is written to.
+     * @return {(Vector2|Vector3)} The tangent vector.
+     */
+    getTangent(t, optionalTarget) {
+      const delta = 1e-4;
+      let t1 = t - delta;
+      let t2 = t + delta;
+      if (t1 < 0) t1 = 0;
+      if (t2 > 1) t2 = 1;
+      const pt1 = this.getPoint(t1);
+      const pt2 = this.getPoint(t2);
+      const tangent = optionalTarget || (pt1.isVector2 ? new Vector2() : new Vector3());
+      tangent.copy(pt2).sub(pt1).normalize();
+      return tangent;
+    }
+    /**
+     * Same as {@link Curve#getTangent} but with equidistant samples.
+     *
+     * @param {number} u - The interpolation factor.
+     * @param {(Vector2|Vector3)} [optionalTarget] - The optional target vector the result is written to.
+     * @return {(Vector2|Vector3)} The tangent vector.
+     * @see {@link Curve#getPointAt}
+     */
+    getTangentAt(u, optionalTarget) {
+      const t = this.getUtoTmapping(u);
+      return this.getTangent(t, optionalTarget);
+    }
+    /**
+     * Generates the Frenet Frames. Requires a curve definition in 3D space. Used
+     * in geometries like {@link TubeGeometry} or {@link ExtrudeGeometry}.
+     *
+     * @param {number} segments - The number of segments.
+     * @param {boolean} [closed=false] - Whether the curve is closed or not.
+     * @return {{tangents: Array<Vector3>, normals: Array<Vector3>, binormals: Array<Vector3>}} The Frenet Frames.
+     */
+    computeFrenetFrames(segments, closed = false) {
+      const normal = new Vector3();
+      const tangents = [];
+      const normals = [];
+      const binormals = [];
+      const vec = new Vector3();
+      const mat = new Matrix4();
+      for (let i = 0; i <= segments; i++) {
+        const u = i / segments;
+        tangents[i] = this.getTangentAt(u, new Vector3());
+      }
+      normals[0] = new Vector3();
+      binormals[0] = new Vector3();
+      let min = Number.MAX_VALUE;
+      const tx = Math.abs(tangents[0].x);
+      const ty = Math.abs(tangents[0].y);
+      const tz = Math.abs(tangents[0].z);
+      if (tx <= min) {
+        min = tx;
+        normal.set(1, 0, 0);
+      }
+      if (ty <= min) {
+        min = ty;
+        normal.set(0, 1, 0);
+      }
+      if (tz <= min) {
+        normal.set(0, 0, 1);
+      }
+      vec.crossVectors(tangents[0], normal).normalize();
+      normals[0].crossVectors(tangents[0], vec);
+      binormals[0].crossVectors(tangents[0], normals[0]);
+      for (let i = 1; i <= segments; i++) {
+        normals[i] = normals[i - 1].clone();
+        binormals[i] = binormals[i - 1].clone();
+        vec.crossVectors(tangents[i - 1], tangents[i]);
+        if (vec.length() > Number.EPSILON) {
+          vec.normalize();
+          const theta = Math.acos(clamp(tangents[i - 1].dot(tangents[i]), -1, 1));
+          normals[i].applyMatrix4(mat.makeRotationAxis(vec, theta));
+        }
+        binormals[i].crossVectors(tangents[i], normals[i]);
+      }
+      if (closed === true) {
+        let theta = Math.acos(clamp(normals[0].dot(normals[segments]), -1, 1));
+        theta /= segments;
+        if (tangents[0].dot(vec.crossVectors(normals[0], normals[segments])) > 0) {
+          theta = -theta;
+        }
+        for (let i = 1; i <= segments; i++) {
+          normals[i].applyMatrix4(mat.makeRotationAxis(tangents[i], theta * i));
+          binormals[i].crossVectors(tangents[i], normals[i]);
+        }
+      }
+      return {
+        tangents,
+        normals,
+        binormals
+      };
+    }
+    /**
+     * Returns a new curve with copied values from this instance.
+     *
+     * @return {Curve} A clone of this instance.
+     */
+    clone() {
+      return new this.constructor().copy(this);
+    }
+    /**
+     * Copies the values of the given curve to this instance.
+     *
+     * @param {Curve} source - The curve to copy.
+     * @return {Curve} A reference to this curve.
+     */
+    copy(source) {
+      this.arcLengthDivisions = source.arcLengthDivisions;
+      return this;
+    }
+    /**
+     * Serializes the curve into JSON.
+     *
+     * @return {Object} A JSON object representing the serialized curve.
+     * @see {@link ObjectLoader#parse}
+     */
+    toJSON() {
+      const data = {
+        metadata: {
+          version: 4.7,
+          type: "Curve",
+          generator: "Curve.toJSON"
+        }
+      };
+      data.arcLengthDivisions = this.arcLengthDivisions;
+      data.type = this.type;
+      return data;
+    }
+    /**
+     * Deserializes the curve from the given JSON.
+     *
+     * @param {Object} json - The JSON holding the serialized curve.
+     * @return {Curve} A reference to this curve.
+     */
+    fromJSON(json) {
+      this.arcLengthDivisions = json.arcLengthDivisions;
+      return this;
+    }
+  };
+  var EllipseCurve = class extends Curve {
+    /**
+     * Constructs a new ellipse curve.
+     *
+     * @param {number} [aX=0] - The X center of the ellipse.
+     * @param {number} [aY=0] - The Y center of the ellipse.
+     * @param {number} [xRadius=1] - The radius of the ellipse in the x direction.
+     * @param {number} [yRadius=1] - The radius of the ellipse in the y direction.
+     * @param {number} [aStartAngle=0] - The start angle of the curve in radians starting from the positive X axis.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle of the curve in radians starting from the positive X axis.
+     * @param {boolean} [aClockwise=false] - Whether the ellipse is drawn clockwise or not.
+     * @param {number} [aRotation=0] - The rotation angle of the ellipse in radians, counterclockwise from the positive X axis.
+     */
+    constructor(aX = 0, aY = 0, xRadius = 1, yRadius = 1, aStartAngle = 0, aEndAngle = Math.PI * 2, aClockwise = false, aRotation = 0) {
+      super();
+      this.isEllipseCurve = true;
+      this.type = "EllipseCurve";
+      this.aX = aX;
+      this.aY = aY;
+      this.xRadius = xRadius;
+      this.yRadius = yRadius;
+      this.aStartAngle = aStartAngle;
+      this.aEndAngle = aEndAngle;
+      this.aClockwise = aClockwise;
+      this.aRotation = aRotation;
+    }
+    /**
+     * Returns a point on the curve.
+     *
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {Vector2} [optionalTarget] - The optional target vector the result is written to.
+     * @return {Vector2} The position on the curve.
+     */
+    getPoint(t, optionalTarget = new Vector2()) {
+      const point = optionalTarget;
+      const twoPi = Math.PI * 2;
+      let deltaAngle = this.aEndAngle - this.aStartAngle;
+      const samePoints = Math.abs(deltaAngle) < Number.EPSILON;
+      while (deltaAngle < 0) deltaAngle += twoPi;
+      while (deltaAngle > twoPi) deltaAngle -= twoPi;
+      if (deltaAngle < Number.EPSILON) {
+        if (samePoints) {
+          deltaAngle = 0;
+        } else {
+          deltaAngle = twoPi;
+        }
+      }
+      if (this.aClockwise === true && !samePoints) {
+        if (deltaAngle === twoPi) {
+          deltaAngle = -twoPi;
+        } else {
+          deltaAngle = deltaAngle - twoPi;
+        }
+      }
+      const angle = this.aStartAngle + t * deltaAngle;
+      let x = this.aX + this.xRadius * Math.cos(angle);
+      let y = this.aY + this.yRadius * Math.sin(angle);
+      if (this.aRotation !== 0) {
+        const cos = Math.cos(this.aRotation);
+        const sin = Math.sin(this.aRotation);
+        const tx = x - this.aX;
+        const ty = y - this.aY;
+        x = tx * cos - ty * sin + this.aX;
+        y = tx * sin + ty * cos + this.aY;
+      }
+      return point.set(x, y);
+    }
+    copy(source) {
+      super.copy(source);
+      this.aX = source.aX;
+      this.aY = source.aY;
+      this.xRadius = source.xRadius;
+      this.yRadius = source.yRadius;
+      this.aStartAngle = source.aStartAngle;
+      this.aEndAngle = source.aEndAngle;
+      this.aClockwise = source.aClockwise;
+      this.aRotation = source.aRotation;
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.aX = this.aX;
+      data.aY = this.aY;
+      data.xRadius = this.xRadius;
+      data.yRadius = this.yRadius;
+      data.aStartAngle = this.aStartAngle;
+      data.aEndAngle = this.aEndAngle;
+      data.aClockwise = this.aClockwise;
+      data.aRotation = this.aRotation;
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.aX = json.aX;
+      this.aY = json.aY;
+      this.xRadius = json.xRadius;
+      this.yRadius = json.yRadius;
+      this.aStartAngle = json.aStartAngle;
+      this.aEndAngle = json.aEndAngle;
+      this.aClockwise = json.aClockwise;
+      this.aRotation = json.aRotation;
+      return this;
+    }
+  };
+  var ArcCurve = class extends EllipseCurve {
+    /**
+     * Constructs a new arc curve.
+     *
+     * @param {number} [aX=0] - The X center of the ellipse.
+     * @param {number} [aY=0] - The Y center of the ellipse.
+     * @param {number} [aRadius=1] - The radius of the ellipse in the x direction.
+     * @param {number} [aStartAngle=0] - The start angle of the curve in radians starting from the positive X axis.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle of the curve in radians starting from the positive X axis.
+     * @param {boolean} [aClockwise=false] - Whether the ellipse is drawn clockwise or not.
+     */
+    constructor(aX, aY, aRadius, aStartAngle, aEndAngle, aClockwise) {
+      super(aX, aY, aRadius, aRadius, aStartAngle, aEndAngle, aClockwise);
+      this.isArcCurve = true;
+      this.type = "ArcCurve";
+    }
+  };
+  function CubicPoly() {
+    let c0 = 0, c1 = 0, c2 = 0, c3 = 0;
+    function init(x0, x1, t0, t1) {
+      c0 = x0;
+      c1 = t0;
+      c2 = -3 * x0 + 3 * x1 - 2 * t0 - t1;
+      c3 = 2 * x0 - 2 * x1 + t0 + t1;
+    }
+    return {
+      initCatmullRom: function(x0, x1, x2, x3, tension) {
+        init(x1, x2, tension * (x2 - x0), tension * (x3 - x1));
+      },
+      initNonuniformCatmullRom: function(x0, x1, x2, x3, dt0, dt1, dt2) {
+        let t1 = (x1 - x0) / dt0 - (x2 - x0) / (dt0 + dt1) + (x2 - x1) / dt1;
+        let t2 = (x2 - x1) / dt1 - (x3 - x1) / (dt1 + dt2) + (x3 - x2) / dt2;
+        t1 *= dt1;
+        t2 *= dt1;
+        init(x1, x2, t1, t2);
+      },
+      calc: function(t) {
+        const t2 = t * t;
+        const t3 = t2 * t;
+        return c0 + c1 * t + c2 * t2 + c3 * t3;
+      }
+    };
+  }
+  var tmp = /* @__PURE__ */ new Vector3();
+  var px = /* @__PURE__ */ new CubicPoly();
+  var py = /* @__PURE__ */ new CubicPoly();
+  var pz = /* @__PURE__ */ new CubicPoly();
+  var CatmullRomCurve3 = class extends Curve {
+    /**
+     * Constructs a new Catmull-Rom curve.
+     *
+     * @param {Array<Vector3>} [points] - An array of 3D points defining the curve.
+     * @param {boolean} [closed=false] - Whether the curve is closed or not.
+     * @param {('centripetal'|'chordal'|'catmullrom')} [curveType='centripetal'] - The curve type.
+     * @param {number} [tension=0.5] - Tension of the curve.
+     */
+    constructor(points = [], closed = false, curveType = "centripetal", tension = 0.5) {
+      super();
+      this.isCatmullRomCurve3 = true;
+      this.type = "CatmullRomCurve3";
+      this.points = points;
+      this.closed = closed;
+      this.curveType = curveType;
+      this.tension = tension;
+    }
+    /**
+     * Returns a point on the curve.
+     *
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {Vector3} [optionalTarget] - The optional target vector the result is written to.
+     * @return {Vector3} The position on the curve.
+     */
+    getPoint(t, optionalTarget = new Vector3()) {
+      const point = optionalTarget;
+      const points = this.points;
+      const l = points.length;
+      const p = (l - (this.closed ? 0 : 1)) * t;
+      let intPoint = Math.floor(p);
+      let weight = p - intPoint;
+      if (this.closed) {
+        intPoint += intPoint > 0 ? 0 : (Math.floor(Math.abs(intPoint) / l) + 1) * l;
+      } else if (weight === 0 && intPoint === l - 1) {
+        intPoint = l - 2;
+        weight = 1;
+      }
+      let p0, p3;
+      if (this.closed || intPoint > 0) {
+        p0 = points[(intPoint - 1) % l];
+      } else {
+        tmp.subVectors(points[0], points[1]).add(points[0]);
+        p0 = tmp;
+      }
+      const p1 = points[intPoint % l];
+      const p2 = points[(intPoint + 1) % l];
+      if (this.closed || intPoint + 2 < l) {
+        p3 = points[(intPoint + 2) % l];
+      } else {
+        tmp.subVectors(points[l - 1], points[l - 2]).add(points[l - 1]);
+        p3 = tmp;
+      }
+      if (this.curveType === "centripetal" || this.curveType === "chordal") {
+        const pow = this.curveType === "chordal" ? 0.5 : 0.25;
+        let dt0 = Math.pow(p0.distanceToSquared(p1), pow);
+        let dt1 = Math.pow(p1.distanceToSquared(p2), pow);
+        let dt2 = Math.pow(p2.distanceToSquared(p3), pow);
+        if (dt1 < 1e-4) dt1 = 1;
+        if (dt0 < 1e-4) dt0 = dt1;
+        if (dt2 < 1e-4) dt2 = dt1;
+        px.initNonuniformCatmullRom(p0.x, p1.x, p2.x, p3.x, dt0, dt1, dt2);
+        py.initNonuniformCatmullRom(p0.y, p1.y, p2.y, p3.y, dt0, dt1, dt2);
+        pz.initNonuniformCatmullRom(p0.z, p1.z, p2.z, p3.z, dt0, dt1, dt2);
+      } else if (this.curveType === "catmullrom") {
+        px.initCatmullRom(p0.x, p1.x, p2.x, p3.x, this.tension);
+        py.initCatmullRom(p0.y, p1.y, p2.y, p3.y, this.tension);
+        pz.initCatmullRom(p0.z, p1.z, p2.z, p3.z, this.tension);
+      }
+      point.set(
+        px.calc(weight),
+        py.calc(weight),
+        pz.calc(weight)
+      );
+      return point;
+    }
+    copy(source) {
+      super.copy(source);
+      this.points = [];
+      for (let i = 0, l = source.points.length; i < l; i++) {
+        const point = source.points[i];
+        this.points.push(point.clone());
+      }
+      this.closed = source.closed;
+      this.curveType = source.curveType;
+      this.tension = source.tension;
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.points = [];
+      for (let i = 0, l = this.points.length; i < l; i++) {
+        const point = this.points[i];
+        data.points.push(point.toArray());
+      }
+      data.closed = this.closed;
+      data.curveType = this.curveType;
+      data.tension = this.tension;
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.points = [];
+      for (let i = 0, l = json.points.length; i < l; i++) {
+        const point = json.points[i];
+        this.points.push(new Vector3().fromArray(point));
+      }
+      this.closed = json.closed;
+      this.curveType = json.curveType;
+      this.tension = json.tension;
+      return this;
+    }
+  };
+  function CatmullRom(t, p0, p1, p2, p3) {
+    const v0 = (p2 - p0) * 0.5;
+    const v1 = (p3 - p1) * 0.5;
+    const t2 = t * t;
+    const t3 = t * t2;
+    return (2 * p1 - 2 * p2 + v0 + v1) * t3 + (-3 * p1 + 3 * p2 - 2 * v0 - v1) * t2 + v0 * t + p1;
+  }
+  function QuadraticBezierP0(t, p) {
+    const k = 1 - t;
+    return k * k * p;
+  }
+  function QuadraticBezierP1(t, p) {
+    return 2 * (1 - t) * t * p;
+  }
+  function QuadraticBezierP2(t, p) {
+    return t * t * p;
+  }
+  function QuadraticBezier(t, p0, p1, p2) {
+    return QuadraticBezierP0(t, p0) + QuadraticBezierP1(t, p1) + QuadraticBezierP2(t, p2);
+  }
+  function CubicBezierP0(t, p) {
+    const k = 1 - t;
+    return k * k * k * p;
+  }
+  function CubicBezierP1(t, p) {
+    const k = 1 - t;
+    return 3 * k * k * t * p;
+  }
+  function CubicBezierP2(t, p) {
+    return 3 * (1 - t) * t * t * p;
+  }
+  function CubicBezierP3(t, p) {
+    return t * t * t * p;
+  }
+  function CubicBezier(t, p0, p1, p2, p3) {
+    return CubicBezierP0(t, p0) + CubicBezierP1(t, p1) + CubicBezierP2(t, p2) + CubicBezierP3(t, p3);
+  }
+  var CubicBezierCurve = class extends Curve {
+    /**
+     * Constructs a new Cubic Bezier curve.
+     *
+     * @param {Vector2} [v0] - The start point.
+     * @param {Vector2} [v1] - The first control point.
+     * @param {Vector2} [v2] - The second control point.
+     * @param {Vector2} [v3] - The end point.
+     */
+    constructor(v0 = new Vector2(), v1 = new Vector2(), v2 = new Vector2(), v3 = new Vector2()) {
+      super();
+      this.isCubicBezierCurve = true;
+      this.type = "CubicBezierCurve";
+      this.v0 = v0;
+      this.v1 = v1;
+      this.v2 = v2;
+      this.v3 = v3;
+    }
+    /**
+     * Returns a point on the curve.
+     *
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {Vector2} [optionalTarget] - The optional target vector the result is written to.
+     * @return {Vector2} The position on the curve.
+     */
+    getPoint(t, optionalTarget = new Vector2()) {
+      const point = optionalTarget;
+      const v0 = this.v0, v1 = this.v1, v2 = this.v2, v3 = this.v3;
+      point.set(
+        CubicBezier(t, v0.x, v1.x, v2.x, v3.x),
+        CubicBezier(t, v0.y, v1.y, v2.y, v3.y)
+      );
+      return point;
+    }
+    copy(source) {
+      super.copy(source);
+      this.v0.copy(source.v0);
+      this.v1.copy(source.v1);
+      this.v2.copy(source.v2);
+      this.v3.copy(source.v3);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.v0 = this.v0.toArray();
+      data.v1 = this.v1.toArray();
+      data.v2 = this.v2.toArray();
+      data.v3 = this.v3.toArray();
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.v0.fromArray(json.v0);
+      this.v1.fromArray(json.v1);
+      this.v2.fromArray(json.v2);
+      this.v3.fromArray(json.v3);
+      return this;
+    }
+  };
+  var CubicBezierCurve3 = class extends Curve {
+    /**
+     * Constructs a new Cubic Bezier curve.
+     *
+     * @param {Vector3} [v0] - The start point.
+     * @param {Vector3} [v1] - The first control point.
+     * @param {Vector3} [v2] - The second control point.
+     * @param {Vector3} [v3] - The end point.
+     */
+    constructor(v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3(), v3 = new Vector3()) {
+      super();
+      this.isCubicBezierCurve3 = true;
+      this.type = "CubicBezierCurve3";
+      this.v0 = v0;
+      this.v1 = v1;
+      this.v2 = v2;
+      this.v3 = v3;
+    }
+    /**
+     * Returns a point on the curve.
+     *
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {Vector3} [optionalTarget] - The optional target vector the result is written to.
+     * @return {Vector3} The position on the curve.
+     */
+    getPoint(t, optionalTarget = new Vector3()) {
+      const point = optionalTarget;
+      const v0 = this.v0, v1 = this.v1, v2 = this.v2, v3 = this.v3;
+      point.set(
+        CubicBezier(t, v0.x, v1.x, v2.x, v3.x),
+        CubicBezier(t, v0.y, v1.y, v2.y, v3.y),
+        CubicBezier(t, v0.z, v1.z, v2.z, v3.z)
+      );
+      return point;
+    }
+    copy(source) {
+      super.copy(source);
+      this.v0.copy(source.v0);
+      this.v1.copy(source.v1);
+      this.v2.copy(source.v2);
+      this.v3.copy(source.v3);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.v0 = this.v0.toArray();
+      data.v1 = this.v1.toArray();
+      data.v2 = this.v2.toArray();
+      data.v3 = this.v3.toArray();
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.v0.fromArray(json.v0);
+      this.v1.fromArray(json.v1);
+      this.v2.fromArray(json.v2);
+      this.v3.fromArray(json.v3);
+      return this;
+    }
+  };
+  var LineCurve = class extends Curve {
+    /**
+     * Constructs a new line curve.
+     *
+     * @param {Vector2} [v1] - The start point.
+     * @param {Vector2} [v2] - The end point.
+     */
+    constructor(v1 = new Vector2(), v2 = new Vector2()) {
+      super();
+      this.isLineCurve = true;
+      this.type = "LineCurve";
+      this.v1 = v1;
+      this.v2 = v2;
+    }
+    /**
+     * Returns a point on the line.
+     *
+     * @param {number} t - A interpolation factor representing a position on the line. Must be in the range `[0,1]`.
+     * @param {Vector2} [optionalTarget] - The optional target vector the result is written to.
+     * @return {Vector2} The position on the line.
+     */
+    getPoint(t, optionalTarget = new Vector2()) {
+      const point = optionalTarget;
+      if (t === 1) {
+        point.copy(this.v2);
+      } else {
+        point.copy(this.v2).sub(this.v1);
+        point.multiplyScalar(t).add(this.v1);
+      }
+      return point;
+    }
+    // Line curve is linear, so we can overwrite default getPointAt
+    getPointAt(u, optionalTarget) {
+      return this.getPoint(u, optionalTarget);
+    }
+    getTangent(t, optionalTarget = new Vector2()) {
+      return optionalTarget.subVectors(this.v2, this.v1).normalize();
+    }
+    getTangentAt(u, optionalTarget) {
+      return this.getTangent(u, optionalTarget);
+    }
+    copy(source) {
+      super.copy(source);
+      this.v1.copy(source.v1);
+      this.v2.copy(source.v2);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.v1 = this.v1.toArray();
+      data.v2 = this.v2.toArray();
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.v1.fromArray(json.v1);
+      this.v2.fromArray(json.v2);
+      return this;
+    }
+  };
+  var LineCurve3 = class extends Curve {
+    /**
+     * Constructs a new line curve.
+     *
+     * @param {Vector3} [v1] - The start point.
+     * @param {Vector3} [v2] - The end point.
+     */
+    constructor(v1 = new Vector3(), v2 = new Vector3()) {
+      super();
+      this.isLineCurve3 = true;
+      this.type = "LineCurve3";
+      this.v1 = v1;
+      this.v2 = v2;
+    }
+    /**
+     * Returns a point on the line.
+     *
+     * @param {number} t - A interpolation factor representing a position on the line. Must be in the range `[0,1]`.
+     * @param {Vector3} [optionalTarget] - The optional target vector the result is written to.
+     * @return {Vector3} The position on the line.
+     */
+    getPoint(t, optionalTarget = new Vector3()) {
+      const point = optionalTarget;
+      if (t === 1) {
+        point.copy(this.v2);
+      } else {
+        point.copy(this.v2).sub(this.v1);
+        point.multiplyScalar(t).add(this.v1);
+      }
+      return point;
+    }
+    // Line curve is linear, so we can overwrite default getPointAt
+    getPointAt(u, optionalTarget) {
+      return this.getPoint(u, optionalTarget);
+    }
+    getTangent(t, optionalTarget = new Vector3()) {
+      return optionalTarget.subVectors(this.v2, this.v1).normalize();
+    }
+    getTangentAt(u, optionalTarget) {
+      return this.getTangent(u, optionalTarget);
+    }
+    copy(source) {
+      super.copy(source);
+      this.v1.copy(source.v1);
+      this.v2.copy(source.v2);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.v1 = this.v1.toArray();
+      data.v2 = this.v2.toArray();
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.v1.fromArray(json.v1);
+      this.v2.fromArray(json.v2);
+      return this;
+    }
+  };
+  var QuadraticBezierCurve = class extends Curve {
+    /**
+     * Constructs a new Quadratic Bezier curve.
+     *
+     * @param {Vector2} [v0] - The start point.
+     * @param {Vector2} [v1] - The control point.
+     * @param {Vector2} [v2] - The end point.
+     */
+    constructor(v0 = new Vector2(), v1 = new Vector2(), v2 = new Vector2()) {
+      super();
+      this.isQuadraticBezierCurve = true;
+      this.type = "QuadraticBezierCurve";
+      this.v0 = v0;
+      this.v1 = v1;
+      this.v2 = v2;
+    }
+    /**
+     * Returns a point on the curve.
+     *
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {Vector2} [optionalTarget] - The optional target vector the result is written to.
+     * @return {Vector2} The position on the curve.
+     */
+    getPoint(t, optionalTarget = new Vector2()) {
+      const point = optionalTarget;
+      const v0 = this.v0, v1 = this.v1, v2 = this.v2;
+      point.set(
+        QuadraticBezier(t, v0.x, v1.x, v2.x),
+        QuadraticBezier(t, v0.y, v1.y, v2.y)
+      );
+      return point;
+    }
+    copy(source) {
+      super.copy(source);
+      this.v0.copy(source.v0);
+      this.v1.copy(source.v1);
+      this.v2.copy(source.v2);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.v0 = this.v0.toArray();
+      data.v1 = this.v1.toArray();
+      data.v2 = this.v2.toArray();
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.v0.fromArray(json.v0);
+      this.v1.fromArray(json.v1);
+      this.v2.fromArray(json.v2);
+      return this;
+    }
+  };
+  var QuadraticBezierCurve3 = class extends Curve {
+    /**
+     * Constructs a new Quadratic Bezier curve.
+     *
+     * @param {Vector3} [v0] - The start point.
+     * @param {Vector3} [v1] - The control point.
+     * @param {Vector3} [v2] - The end point.
+     */
+    constructor(v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3()) {
+      super();
+      this.isQuadraticBezierCurve3 = true;
+      this.type = "QuadraticBezierCurve3";
+      this.v0 = v0;
+      this.v1 = v1;
+      this.v2 = v2;
+    }
+    /**
+     * Returns a point on the curve.
+     *
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {Vector3} [optionalTarget] - The optional target vector the result is written to.
+     * @return {Vector3} The position on the curve.
+     */
+    getPoint(t, optionalTarget = new Vector3()) {
+      const point = optionalTarget;
+      const v0 = this.v0, v1 = this.v1, v2 = this.v2;
+      point.set(
+        QuadraticBezier(t, v0.x, v1.x, v2.x),
+        QuadraticBezier(t, v0.y, v1.y, v2.y),
+        QuadraticBezier(t, v0.z, v1.z, v2.z)
+      );
+      return point;
+    }
+    copy(source) {
+      super.copy(source);
+      this.v0.copy(source.v0);
+      this.v1.copy(source.v1);
+      this.v2.copy(source.v2);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.v0 = this.v0.toArray();
+      data.v1 = this.v1.toArray();
+      data.v2 = this.v2.toArray();
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.v0.fromArray(json.v0);
+      this.v1.fromArray(json.v1);
+      this.v2.fromArray(json.v2);
+      return this;
+    }
+  };
+  var SplineCurve = class extends Curve {
+    /**
+     * Constructs a new 2D spline curve.
+     *
+     * @param {Array<Vector2>} [points] -  An array of 2D points defining the curve.
+     */
+    constructor(points = []) {
+      super();
+      this.isSplineCurve = true;
+      this.type = "SplineCurve";
+      this.points = points;
+    }
+    /**
+     * Returns a point on the curve.
+     *
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {Vector2} [optionalTarget] - The optional target vector the result is written to.
+     * @return {Vector2} The position on the curve.
+     */
+    getPoint(t, optionalTarget = new Vector2()) {
+      const point = optionalTarget;
+      const points = this.points;
+      const p = (points.length - 1) * t;
+      const intPoint = Math.floor(p);
+      const weight = p - intPoint;
+      const p0 = points[intPoint === 0 ? intPoint : intPoint - 1];
+      const p1 = points[intPoint];
+      const p2 = points[intPoint > points.length - 2 ? points.length - 1 : intPoint + 1];
+      const p3 = points[intPoint > points.length - 3 ? points.length - 1 : intPoint + 2];
+      point.set(
+        CatmullRom(weight, p0.x, p1.x, p2.x, p3.x),
+        CatmullRom(weight, p0.y, p1.y, p2.y, p3.y)
+      );
+      return point;
+    }
+    copy(source) {
+      super.copy(source);
+      this.points = [];
+      for (let i = 0, l = source.points.length; i < l; i++) {
+        const point = source.points[i];
+        this.points.push(point.clone());
+      }
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.points = [];
+      for (let i = 0, l = this.points.length; i < l; i++) {
+        const point = this.points[i];
+        data.points.push(point.toArray());
+      }
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.points = [];
+      for (let i = 0, l = json.points.length; i < l; i++) {
+        const point = json.points[i];
+        this.points.push(new Vector2().fromArray(point));
+      }
+      return this;
+    }
+  };
+  var Curves = /* @__PURE__ */ Object.freeze({
+    __proto__: null,
+    ArcCurve,
+    CatmullRomCurve3,
+    CubicBezierCurve,
+    CubicBezierCurve3,
+    EllipseCurve,
+    LineCurve,
+    LineCurve3,
+    QuadraticBezierCurve,
+    QuadraticBezierCurve3,
+    SplineCurve
+  });
+  var CurvePath = class extends Curve {
+    /**
+     * Constructs a new curve path.
+     */
+    constructor() {
+      super();
+      this.type = "CurvePath";
+      this.curves = [];
+      this.autoClose = false;
+    }
+    /**
+     * Adds a curve to this curve path.
+     *
+     * @param {Curve} curve - The curve to add.
+     */
+    add(curve) {
+      this.curves.push(curve);
+    }
+    /**
+     * Adds a line curve to close the path.
+     *
+     * @return {CurvePath} A reference to this curve path.
+     */
+    closePath() {
+      const startPoint = this.curves[0].getPoint(0);
+      const endPoint = this.curves[this.curves.length - 1].getPoint(1);
+      if (!startPoint.equals(endPoint)) {
+        const lineType = startPoint.isVector2 === true ? "LineCurve" : "LineCurve3";
+        this.curves.push(new Curves[lineType](endPoint, startPoint));
+      }
+      return this;
+    }
+    /**
+     * This method returns a vector in 2D or 3D space (depending on the curve definitions)
+     * for the given interpolation factor.
+     *
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {(Vector2|Vector3)} [optionalTarget] - The optional target vector the result is written to.
+     * @return {?(Vector2|Vector3)} The position on the curve. It can be a 2D or 3D vector depending on the curve definition.
+     */
+    getPoint(t, optionalTarget) {
+      const d = t * this.getLength();
+      const curveLengths = this.getCurveLengths();
+      let i = 0;
+      while (i < curveLengths.length) {
+        if (curveLengths[i] >= d) {
+          const diff = curveLengths[i] - d;
+          const curve = this.curves[i];
+          const segmentLength = curve.getLength();
+          const u = segmentLength === 0 ? 0 : 1 - diff / segmentLength;
+          return curve.getPointAt(u, optionalTarget);
+        }
+        i++;
+      }
+      return null;
+    }
+    getLength() {
+      const lens = this.getCurveLengths();
+      return lens[lens.length - 1];
+    }
+    updateArcLengths() {
+      this.needsUpdate = true;
+      this.cacheLengths = null;
+      this.getCurveLengths();
+    }
+    /**
+     * Returns list of cumulative curve lengths of the defined curves.
+     *
+     * @return {Array<number>} The curve lengths.
+     */
+    getCurveLengths() {
+      if (this.cacheLengths && this.cacheLengths.length === this.curves.length) {
+        return this.cacheLengths;
+      }
+      const lengths = [];
+      let sums = 0;
+      for (let i = 0, l = this.curves.length; i < l; i++) {
+        sums += this.curves[i].getLength();
+        lengths.push(sums);
+      }
+      this.cacheLengths = lengths;
+      return lengths;
+    }
+    getSpacedPoints(divisions = 40) {
+      const points = [];
+      for (let i = 0; i <= divisions; i++) {
+        points.push(this.getPoint(i / divisions));
+      }
+      if (this.autoClose) {
+        points.push(points[0]);
+      }
+      return points;
+    }
+    getPoints(divisions = 12) {
+      const points = [];
+      let last;
+      for (let i = 0, curves = this.curves; i < curves.length; i++) {
+        const curve = curves[i];
+        const resolution = curve.isEllipseCurve ? divisions * 2 : curve.isLineCurve || curve.isLineCurve3 ? 1 : curve.isSplineCurve ? divisions * curve.points.length : divisions;
+        const pts = curve.getPoints(resolution);
+        for (let j = 0; j < pts.length; j++) {
+          const point = pts[j];
+          if (last && last.equals(point)) continue;
+          points.push(point);
+          last = point;
+        }
+      }
+      if (this.autoClose && points.length > 1 && !points[points.length - 1].equals(points[0])) {
+        points.push(points[0]);
+      }
+      return points;
+    }
+    copy(source) {
+      super.copy(source);
+      this.curves = [];
+      for (let i = 0, l = source.curves.length; i < l; i++) {
+        const curve = source.curves[i];
+        this.curves.push(curve.clone());
+      }
+      this.autoClose = source.autoClose;
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.autoClose = this.autoClose;
+      data.curves = [];
+      for (let i = 0, l = this.curves.length; i < l; i++) {
+        const curve = this.curves[i];
+        data.curves.push(curve.toJSON());
+      }
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.autoClose = json.autoClose;
+      this.curves = [];
+      for (let i = 0, l = json.curves.length; i < l; i++) {
+        const curve = json.curves[i];
+        this.curves.push(new Curves[curve.type]().fromJSON(curve));
+      }
+      return this;
+    }
+  };
+  var Path = class extends CurvePath {
+    /**
+     * Constructs a new path.
+     *
+     * @param {Array<Vector2>} [points] - An array of 2D points defining the path.
+     */
+    constructor(points) {
+      super();
+      this.type = "Path";
+      this.currentPoint = new Vector2();
+      if (points) {
+        this.setFromPoints(points);
+      }
+    }
+    /**
+     * Creates a path from the given list of points. The points are added
+     * to the path as instances of {@link LineCurve}.
+     *
+     * @param {Array<Vector2>} points - An array of 2D points.
+     * @return {Path} A reference to this path.
+     */
+    setFromPoints(points) {
+      this.moveTo(points[0].x, points[0].y);
+      for (let i = 1, l = points.length; i < l; i++) {
+        this.lineTo(points[i].x, points[i].y);
+      }
+      return this;
+    }
+    /**
+     * Moves {@link Path#currentPoint} to the given point.
+     *
+     * @param {number} x - The x coordinate.
+     * @param {number} y - The y coordinate.
+     * @return {Path} A reference to this path.
+     */
+    moveTo(x, y) {
+      this.currentPoint.set(x, y);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link LineCurve} to the path by connecting
+     * the current point with the given one.
+     *
+     * @param {number} x - The x coordinate of the end point.
+     * @param {number} y - The y coordinate of the end point.
+     * @return {Path} A reference to this path.
+     */
+    lineTo(x, y) {
+      const curve = new LineCurve(this.currentPoint.clone(), new Vector2(x, y));
+      this.curves.push(curve);
+      this.currentPoint.set(x, y);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link QuadraticBezierCurve} to the path by connecting
+     * the current point with the given one.
+     *
+     * @param {number} aCPx - The x coordinate of the control point.
+     * @param {number} aCPy - The y coordinate of the control point.
+     * @param {number} aX - The x coordinate of the end point.
+     * @param {number} aY - The y coordinate of the end point.
+     * @return {Path} A reference to this path.
+     */
+    quadraticCurveTo(aCPx, aCPy, aX, aY) {
+      const curve = new QuadraticBezierCurve(
+        this.currentPoint.clone(),
+        new Vector2(aCPx, aCPy),
+        new Vector2(aX, aY)
+      );
+      this.curves.push(curve);
+      this.currentPoint.set(aX, aY);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link CubicBezierCurve} to the path by connecting
+     * the current point with the given one.
+     *
+     * @param {number} aCP1x - The x coordinate of the first control point.
+     * @param {number} aCP1y - The y coordinate of the first control point.
+     * @param {number} aCP2x - The x coordinate of the second control point.
+     * @param {number} aCP2y - The y coordinate of the second control point.
+     * @param {number} aX - The x coordinate of the end point.
+     * @param {number} aY - The y coordinate of the end point.
+     * @return {Path} A reference to this path.
+     */
+    bezierCurveTo(aCP1x, aCP1y, aCP2x, aCP2y, aX, aY) {
+      const curve = new CubicBezierCurve(
+        this.currentPoint.clone(),
+        new Vector2(aCP1x, aCP1y),
+        new Vector2(aCP2x, aCP2y),
+        new Vector2(aX, aY)
+      );
+      this.curves.push(curve);
+      this.currentPoint.set(aX, aY);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link SplineCurve} to the path by connecting
+     * the current point with the given list of points.
+     *
+     * @param {Array<Vector2>} pts - An array of points in 2D space.
+     * @return {Path} A reference to this path.
+     */
+    splineThru(pts) {
+      const npts = [this.currentPoint.clone()].concat(pts);
+      const curve = new SplineCurve(npts);
+      this.curves.push(curve);
+      this.currentPoint.copy(pts[pts.length - 1]);
+      return this;
+    }
+    /**
+     * Adds an arc as an instance of {@link EllipseCurve} to the path, positioned relative
+     * to the current point.
+     *
+     * @param {number} [aX=0] - The x coordinate of the center of the arc offsetted from the previous curve.
+     * @param {number} [aY=0] - The y coordinate of the center of the arc offsetted from the previous curve.
+     * @param {number} [aRadius=1] - The radius of the arc.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the arc clockwise or not.
+     * @return {Path} A reference to this path.
+     */
+    arc(aX, aY, aRadius, aStartAngle, aEndAngle, aClockwise) {
+      const x0 = this.currentPoint.x;
+      const y0 = this.currentPoint.y;
+      this.absarc(
+        aX + x0,
+        aY + y0,
+        aRadius,
+        aStartAngle,
+        aEndAngle,
+        aClockwise
+      );
+      return this;
+    }
+    /**
+     * Adds an absolutely positioned arc as an instance of {@link EllipseCurve} to the path.
+     *
+     * @param {number} [aX=0] - The x coordinate of the center of the arc.
+     * @param {number} [aY=0] - The y coordinate of the center of the arc.
+     * @param {number} [aRadius=1] - The radius of the arc.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the arc clockwise or not.
+     * @return {Path} A reference to this path.
+     */
+    absarc(aX, aY, aRadius, aStartAngle, aEndAngle, aClockwise) {
+      this.absellipse(aX, aY, aRadius, aRadius, aStartAngle, aEndAngle, aClockwise);
+      return this;
+    }
+    /**
+     * Adds an ellipse as an instance of {@link EllipseCurve} to the path, positioned relative
+     * to the current point
+     *
+     * @param {number} [aX=0] - The x coordinate of the center of the ellipse offsetted from the previous curve.
+     * @param {number} [aY=0] - The y coordinate of the center of the ellipse offsetted from the previous curve.
+     * @param {number} [xRadius=1] - The radius of the ellipse in the x axis.
+     * @param {number} [yRadius=1] - The radius of the ellipse in the y axis.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the ellipse clockwise or not.
+     * @param {number} [aRotation=0] - The rotation angle of the ellipse in radians, counterclockwise from the positive X axis.
+     * @return {Path} A reference to this path.
+     */
+    ellipse(aX, aY, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation) {
+      const x0 = this.currentPoint.x;
+      const y0 = this.currentPoint.y;
+      this.absellipse(aX + x0, aY + y0, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation);
+      return this;
+    }
+    /**
+     * Adds an absolutely positioned ellipse as an instance of {@link EllipseCurve} to the path.
+     *
+     * @param {number} [aX=0] - The x coordinate of the absolute center of the ellipse.
+     * @param {number} [aY=0] - The y coordinate of the absolute center of the ellipse.
+     * @param {number} [xRadius=1] - The radius of the ellipse in the x axis.
+     * @param {number} [yRadius=1] - The radius of the ellipse in the y axis.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the ellipse clockwise or not.
+     * @param {number} [aRotation=0] - The rotation angle of the ellipse in radians, counterclockwise from the positive X axis.
+     * @return {Path} A reference to this path.
+     */
+    absellipse(aX, aY, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation) {
+      const curve = new EllipseCurve(aX, aY, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation);
+      if (this.curves.length > 0) {
+        const firstPoint = curve.getPoint(0);
+        if (!firstPoint.equals(this.currentPoint)) {
+          this.lineTo(firstPoint.x, firstPoint.y);
+        }
+      }
+      this.curves.push(curve);
+      const lastPoint = curve.getPoint(1);
+      this.currentPoint.copy(lastPoint);
+      return this;
+    }
+    copy(source) {
+      super.copy(source);
+      this.currentPoint.copy(source.currentPoint);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.currentPoint = this.currentPoint.toArray();
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.currentPoint.fromArray(json.currentPoint);
+      return this;
+    }
+  };
+  var Shape = class extends Path {
+    /**
+     * Constructs a new shape.
+     *
+     * @param {Array<Vector2>} [points] - An array of 2D points defining the shape.
+     */
+    constructor(points) {
+      super(points);
+      this.uuid = generateUUID();
+      this.type = "Shape";
+      this.holes = [];
+    }
+    /**
+     * Returns an array representing each contour of the holes
+     * as a list of 2D points.
+     *
+     * @param {number} divisions - The fineness of the result.
+     * @return {Array<Array<Vector2>>} The holes as a series of 2D points.
+     */
+    getPointsHoles(divisions) {
+      const holesPts = [];
+      for (let i = 0, l = this.holes.length; i < l; i++) {
+        holesPts[i] = this.holes[i].getPoints(divisions);
+      }
+      return holesPts;
+    }
+    // get points of shape and holes (keypoints based on segments parameter)
+    /**
+     * Returns an object that holds contour data for the shape and its holes as
+     * arrays of 2D points.
+     *
+     * @param {number} divisions - The fineness of the result.
+     * @return {{shape:Array<Vector2>,holes:Array<Array<Vector2>>}} An object with contour data.
+     */
+    extractPoints(divisions) {
+      return {
+        shape: this.getPoints(divisions),
+        holes: this.getPointsHoles(divisions)
+      };
+    }
+    copy(source) {
+      super.copy(source);
+      this.holes = [];
+      for (let i = 0, l = source.holes.length; i < l; i++) {
+        const hole = source.holes[i];
+        this.holes.push(hole.clone());
+      }
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.uuid = this.uuid;
+      data.holes = [];
+      for (let i = 0, l = this.holes.length; i < l; i++) {
+        const hole = this.holes[i];
+        data.holes.push(hole.toJSON());
+      }
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.uuid = json.uuid;
+      this.holes = [];
+      for (let i = 0, l = json.holes.length; i < l; i++) {
+        const hole = json.holes[i];
+        this.holes.push(new Path().fromJSON(hole));
+      }
+      return this;
+    }
+  };
+  function earcut(data, holeIndices, dim = 2) {
+    const hasHoles = holeIndices && holeIndices.length;
+    const outerLen = hasHoles ? holeIndices[0] * dim : data.length;
+    let outerNode = linkedList(data, 0, outerLen, dim, true);
+    const triangles = [];
+    if (!outerNode || outerNode.next === outerNode.prev) return triangles;
+    let minX, minY, invSize;
+    if (hasHoles) outerNode = eliminateHoles(data, holeIndices, outerNode, dim);
+    if (data.length > 80 * dim) {
+      minX = Infinity;
+      minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (let i = dim; i < outerLen; i += dim) {
+        const x = data[i];
+        const y = data[i + 1];
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+      invSize = Math.max(maxX - minX, maxY - minY);
+      invSize = invSize !== 0 ? 32767 / invSize : 0;
+    }
+    earcutLinked(outerNode, triangles, dim, minX, minY, invSize, 0);
+    return triangles;
+  }
+  function linkedList(data, start, end, dim, clockwise) {
+    let last;
+    if (clockwise === signedArea(data, start, end, dim) > 0) {
+      for (let i = start; i < end; i += dim) last = insertNode(i / dim | 0, data[i], data[i + 1], last);
+    } else {
+      for (let i = end - dim; i >= start; i -= dim) last = insertNode(i / dim | 0, data[i], data[i + 1], last);
+    }
+    if (last && equals(last, last.next)) {
+      removeNode(last);
+      last = last.next;
+    }
+    return last;
+  }
+  function filterPoints(start, end) {
+    if (!start) return start;
+    if (!end) end = start;
+    let p = start, again;
+    do {
+      again = false;
+      if (!p.steiner && (equals(p, p.next) || area(p.prev, p, p.next) === 0)) {
+        removeNode(p);
+        p = end = p.prev;
+        if (p === p.next) break;
+        again = true;
+      } else {
+        p = p.next;
+      }
+    } while (again || p !== end);
+    return end;
+  }
+  function earcutLinked(ear, triangles, dim, minX, minY, invSize, pass) {
+    if (!ear) return;
+    if (!pass && invSize) indexCurve(ear, minX, minY, invSize);
+    let stop = ear;
+    while (ear.prev !== ear.next) {
+      const prev = ear.prev;
+      const next = ear.next;
+      if (invSize ? isEarHashed(ear, minX, minY, invSize) : isEar(ear)) {
+        triangles.push(prev.i, ear.i, next.i);
+        removeNode(ear);
+        ear = next.next;
+        stop = next.next;
+        continue;
+      }
+      ear = next;
+      if (ear === stop) {
+        if (!pass) {
+          earcutLinked(filterPoints(ear), triangles, dim, minX, minY, invSize, 1);
+        } else if (pass === 1) {
+          ear = cureLocalIntersections(filterPoints(ear), triangles);
+          earcutLinked(ear, triangles, dim, minX, minY, invSize, 2);
+        } else if (pass === 2) {
+          splitEarcut(ear, triangles, dim, minX, minY, invSize);
+        }
+        break;
+      }
+    }
+  }
+  function isEar(ear) {
+    const a = ear.prev, b = ear, c = ear.next;
+    if (area(a, b, c) >= 0) return false;
+    const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
+    const x0 = Math.min(ax, bx, cx), y0 = Math.min(ay, by, cy), x1 = Math.max(ax, bx, cx), y1 = Math.max(ay, by, cy);
+    let p = c.next;
+    while (p !== a) {
+      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+      p = p.next;
+    }
+    return true;
+  }
+  function isEarHashed(ear, minX, minY, invSize) {
+    const a = ear.prev, b = ear, c = ear.next;
+    if (area(a, b, c) >= 0) return false;
+    const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
+    const x0 = Math.min(ax, bx, cx), y0 = Math.min(ay, by, cy), x1 = Math.max(ax, bx, cx), y1 = Math.max(ay, by, cy);
+    const minZ = zOrder(x0, y0, minX, minY, invSize), maxZ = zOrder(x1, y1, minX, minY, invSize);
+    let p = ear.prevZ, n = ear.nextZ;
+    while (p && p.z >= minZ && n && n.z <= maxZ) {
+      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+      p = p.prevZ;
+      if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
+      n = n.nextZ;
+    }
+    while (p && p.z >= minZ) {
+      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+      p = p.prevZ;
+    }
+    while (n && n.z <= maxZ) {
+      if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
+      n = n.nextZ;
+    }
+    return true;
+  }
+  function cureLocalIntersections(start, triangles) {
+    let p = start;
+    do {
+      const a = p.prev, b = p.next.next;
+      if (!equals(a, b) && intersects(a, p, p.next, b) && locallyInside(a, b) && locallyInside(b, a)) {
+        triangles.push(a.i, p.i, b.i);
+        removeNode(p);
+        removeNode(p.next);
+        p = start = b;
+      }
+      p = p.next;
+    } while (p !== start);
+    return filterPoints(p);
+  }
+  function splitEarcut(start, triangles, dim, minX, minY, invSize) {
+    let a = start;
+    do {
+      let b = a.next.next;
+      while (b !== a.prev) {
+        if (a.i !== b.i && isValidDiagonal(a, b)) {
+          let c = splitPolygon(a, b);
+          a = filterPoints(a, a.next);
+          c = filterPoints(c, c.next);
+          earcutLinked(a, triangles, dim, minX, minY, invSize, 0);
+          earcutLinked(c, triangles, dim, minX, minY, invSize, 0);
+          return;
+        }
+        b = b.next;
+      }
+      a = a.next;
+    } while (a !== start);
+  }
+  function eliminateHoles(data, holeIndices, outerNode, dim) {
+    const queue = [];
+    for (let i = 0, len = holeIndices.length; i < len; i++) {
+      const start = holeIndices[i] * dim;
+      const end = i < len - 1 ? holeIndices[i + 1] * dim : data.length;
+      const list = linkedList(data, start, end, dim, false);
+      if (list === list.next) list.steiner = true;
+      queue.push(getLeftmost(list));
+    }
+    queue.sort(compareXYSlope);
+    for (let i = 0; i < queue.length; i++) {
+      outerNode = eliminateHole(queue[i], outerNode);
+    }
+    return outerNode;
+  }
+  function compareXYSlope(a, b) {
+    let result = a.x - b.x;
+    if (result === 0) {
+      result = a.y - b.y;
+      if (result === 0) {
+        const aSlope = (a.next.y - a.y) / (a.next.x - a.x);
+        const bSlope = (b.next.y - b.y) / (b.next.x - b.x);
+        result = aSlope - bSlope;
+      }
+    }
+    return result;
+  }
+  function eliminateHole(hole, outerNode) {
+    const bridge = findHoleBridge(hole, outerNode);
+    if (!bridge) {
+      return outerNode;
+    }
+    const bridgeReverse = splitPolygon(bridge, hole);
+    filterPoints(bridgeReverse, bridgeReverse.next);
+    return filterPoints(bridge, bridge.next);
+  }
+  function findHoleBridge(hole, outerNode) {
+    let p = outerNode;
+    const hx = hole.x;
+    const hy = hole.y;
+    let qx = -Infinity;
+    let m2;
+    if (equals(hole, p)) return p;
+    do {
+      if (equals(hole, p.next)) return p.next;
+      else if (hy <= p.y && hy >= p.next.y && p.next.y !== p.y) {
+        const x = p.x + (hy - p.y) * (p.next.x - p.x) / (p.next.y - p.y);
+        if (x <= hx && x > qx) {
+          qx = x;
+          m2 = p.x < p.next.x ? p : p.next;
+          if (x === hx) return m2;
+        }
+      }
+      p = p.next;
+    } while (p !== outerNode);
+    if (!m2) return null;
+    const stop = m2;
+    const mx = m2.x;
+    const my = m2.y;
+    let tanMin = Infinity;
+    p = m2;
+    do {
+      if (hx >= p.x && p.x >= mx && hx !== p.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p.x, p.y)) {
+        const tan = Math.abs(hy - p.y) / (hx - p.x);
+        if (locallyInside(p, hole) && (tan < tanMin || tan === tanMin && (p.x > m2.x || p.x === m2.x && sectorContainsSector(m2, p)))) {
+          m2 = p;
+          tanMin = tan;
+        }
+      }
+      p = p.next;
+    } while (p !== stop);
+    return m2;
+  }
+  function sectorContainsSector(m2, p) {
+    return area(m2.prev, m2, p.prev) < 0 && area(p.next, m2, m2.next) < 0;
+  }
+  function indexCurve(start, minX, minY, invSize) {
+    let p = start;
+    do {
+      if (p.z === 0) p.z = zOrder(p.x, p.y, minX, minY, invSize);
+      p.prevZ = p.prev;
+      p.nextZ = p.next;
+      p = p.next;
+    } while (p !== start);
+    p.prevZ.nextZ = null;
+    p.prevZ = null;
+    sortLinked(p);
+  }
+  function sortLinked(list) {
+    let numMerges;
+    let inSize = 1;
+    do {
+      let p = list;
+      let e;
+      list = null;
+      let tail = null;
+      numMerges = 0;
+      while (p) {
+        numMerges++;
+        let q = p;
+        let pSize = 0;
+        for (let i = 0; i < inSize; i++) {
+          pSize++;
+          q = q.nextZ;
+          if (!q) break;
+        }
+        let qSize = inSize;
+        while (pSize > 0 || qSize > 0 && q) {
+          if (pSize !== 0 && (qSize === 0 || !q || p.z <= q.z)) {
+            e = p;
+            p = p.nextZ;
+            pSize--;
+          } else {
+            e = q;
+            q = q.nextZ;
+            qSize--;
+          }
+          if (tail) tail.nextZ = e;
+          else list = e;
+          e.prevZ = tail;
+          tail = e;
+        }
+        p = q;
+      }
+      tail.nextZ = null;
+      inSize *= 2;
+    } while (numMerges > 1);
+    return list;
+  }
+  function zOrder(x, y, minX, minY, invSize) {
+    x = (x - minX) * invSize | 0;
+    y = (y - minY) * invSize | 0;
+    x = (x | x << 8) & 16711935;
+    x = (x | x << 4) & 252645135;
+    x = (x | x << 2) & 858993459;
+    x = (x | x << 1) & 1431655765;
+    y = (y | y << 8) & 16711935;
+    y = (y | y << 4) & 252645135;
+    y = (y | y << 2) & 858993459;
+    y = (y | y << 1) & 1431655765;
+    return x | y << 1;
+  }
+  function getLeftmost(start) {
+    let p = start, leftmost = start;
+    do {
+      if (p.x < leftmost.x || p.x === leftmost.x && p.y < leftmost.y) leftmost = p;
+      p = p.next;
+    } while (p !== start);
+    return leftmost;
+  }
+  function pointInTriangle(ax, ay, bx, by, cx, cy, px2, py2) {
+    return (cx - px2) * (ay - py2) >= (ax - px2) * (cy - py2) && (ax - px2) * (by - py2) >= (bx - px2) * (ay - py2) && (bx - px2) * (cy - py2) >= (cx - px2) * (by - py2);
+  }
+  function pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, px2, py2) {
+    return !(ax === px2 && ay === py2) && pointInTriangle(ax, ay, bx, by, cx, cy, px2, py2);
+  }
+  function isValidDiagonal(a, b) {
+    return a.next.i !== b.i && a.prev.i !== b.i && !intersectsPolygon(a, b) && // doesn't intersect other edges
+    (locallyInside(a, b) && locallyInside(b, a) && middleInside(a, b) && // locally visible
+    (area(a.prev, a, b.prev) || area(a, b.prev, b)) || // does not create opposite-facing sectors
+    equals(a, b) && area(a.prev, a, a.next) > 0 && area(b.prev, b, b.next) > 0);
+  }
+  function area(p, q, r) {
+    return (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
+  }
+  function equals(p1, p2) {
+    return p1.x === p2.x && p1.y === p2.y;
+  }
+  function intersects(p1, q1, p2, q2) {
+    const o1 = sign(area(p1, q1, p2));
+    const o2 = sign(area(p1, q1, q2));
+    const o3 = sign(area(p2, q2, p1));
+    const o4 = sign(area(p2, q2, q1));
+    if (o1 !== o2 && o3 !== o4) return true;
+    if (o1 === 0 && onSegment(p1, p2, q1)) return true;
+    if (o2 === 0 && onSegment(p1, q2, q1)) return true;
+    if (o3 === 0 && onSegment(p2, p1, q2)) return true;
+    if (o4 === 0 && onSegment(p2, q1, q2)) return true;
+    return false;
+  }
+  function onSegment(p, q, r) {
+    return q.x <= Math.max(p.x, r.x) && q.x >= Math.min(p.x, r.x) && q.y <= Math.max(p.y, r.y) && q.y >= Math.min(p.y, r.y);
+  }
+  function sign(num) {
+    return num > 0 ? 1 : num < 0 ? -1 : 0;
+  }
+  function intersectsPolygon(a, b) {
+    let p = a;
+    do {
+      if (p.i !== a.i && p.next.i !== a.i && p.i !== b.i && p.next.i !== b.i && intersects(p, p.next, a, b)) return true;
+      p = p.next;
+    } while (p !== a);
+    return false;
+  }
+  function locallyInside(a, b) {
+    return area(a.prev, a, a.next) < 0 ? area(a, b, a.next) >= 0 && area(a, a.prev, b) >= 0 : area(a, b, a.prev) < 0 || area(a, a.next, b) < 0;
+  }
+  function middleInside(a, b) {
+    let p = a;
+    let inside = false;
+    const px2 = (a.x + b.x) / 2;
+    const py2 = (a.y + b.y) / 2;
+    do {
+      if (p.y > py2 !== p.next.y > py2 && p.next.y !== p.y && px2 < (p.next.x - p.x) * (py2 - p.y) / (p.next.y - p.y) + p.x)
+        inside = !inside;
+      p = p.next;
+    } while (p !== a);
+    return inside;
+  }
+  function splitPolygon(a, b) {
+    const a2 = createNode(a.i, a.x, a.y), b2 = createNode(b.i, b.x, b.y), an = a.next, bp = b.prev;
+    a.next = b;
+    b.prev = a;
+    a2.next = an;
+    an.prev = a2;
+    b2.next = a2;
+    a2.prev = b2;
+    bp.next = b2;
+    b2.prev = bp;
+    return b2;
+  }
+  function insertNode(i, x, y, last) {
+    const p = createNode(i, x, y);
+    if (!last) {
+      p.prev = p;
+      p.next = p;
+    } else {
+      p.next = last.next;
+      p.prev = last;
+      last.next.prev = p;
+      last.next = p;
+    }
+    return p;
+  }
+  function removeNode(p) {
+    p.next.prev = p.prev;
+    p.prev.next = p.next;
+    if (p.prevZ) p.prevZ.nextZ = p.nextZ;
+    if (p.nextZ) p.nextZ.prevZ = p.prevZ;
+  }
+  function createNode(i, x, y) {
+    return {
+      i,
+      // vertex index in coordinates array
+      x,
+      y,
+      // vertex coordinates
+      prev: null,
+      // previous and next vertex nodes in a polygon ring
+      next: null,
+      z: 0,
+      // z-order curve value
+      prevZ: null,
+      // previous and next nodes in z-order
+      nextZ: null,
+      steiner: false
+      // indicates whether this is a steiner point
+    };
+  }
+  function signedArea(data, start, end, dim) {
+    let sum = 0;
+    for (let i = start, j = end - dim; i < end; i += dim) {
+      sum += (data[j] - data[i]) * (data[i + 1] + data[j + 1]);
+      j = i;
+    }
+    return sum;
+  }
+  var Earcut = class {
+    /**
+     * Triangulates the given shape definition by returning an array of triangles.
+     *
+     * @param {Array<number>} data - An array with 2D points.
+     * @param {Array<number>} holeIndices - An array with indices defining holes.
+     * @param {number} [dim=2] - The number of coordinates per vertex in the input array.
+     * @return {Array<number>} An array representing the triangulated faces. Each face is defined by three consecutive numbers
+     * representing vertex indices.
+     */
+    static triangulate(data, holeIndices, dim = 2) {
+      return earcut(data, holeIndices, dim);
+    }
+  };
+  var ShapeUtils = class _ShapeUtils {
+    /**
+     * Calculate area of a ( 2D ) contour polygon.
+     *
+     * @param {Array<Vector2>} contour - An array of 2D points.
+     * @return {number} The area.
+     */
+    static area(contour) {
+      const n = contour.length;
+      let a = 0;
+      for (let p = n - 1, q = 0; q < n; p = q++) {
+        a += contour[p].x * contour[q].y - contour[q].x * contour[p].y;
+      }
+      return a * 0.5;
+    }
+    /**
+     * Returns `true` if the given contour uses a clockwise winding order.
+     *
+     * @param {Array<Vector2>} pts - An array of 2D points defining a polygon.
+     * @return {boolean} Whether the given contour uses a clockwise winding order or not.
+     */
+    static isClockWise(pts) {
+      return _ShapeUtils.area(pts) < 0;
+    }
+    /**
+     * Triangulates the given shape definition.
+     *
+     * @param {Array<Vector2>} contour - An array of 2D points defining the contour.
+     * @param {Array<Array<Vector2>>} holes - An array that holds arrays of 2D points defining the holes.
+     * @return {Array<Array<number>>} An array that holds for each face definition an array with three indices.
+     */
+    static triangulateShape(contour, holes) {
+      const vertices = [];
+      const holeIndices = [];
+      const faces = [];
+      removeDupEndPts(contour);
+      addContour(vertices, contour);
+      let holeIndex = contour.length;
+      holes.forEach(removeDupEndPts);
+      for (let i = 0; i < holes.length; i++) {
+        holeIndices.push(holeIndex);
+        holeIndex += holes[i].length;
+        addContour(vertices, holes[i]);
+      }
+      const triangles = Earcut.triangulate(vertices, holeIndices);
+      for (let i = 0; i < triangles.length; i += 3) {
+        faces.push(triangles.slice(i, i + 3));
+      }
+      return faces;
+    }
+  };
+  function removeDupEndPts(points) {
+    const l = points.length;
+    if (l > 2 && points[l - 1].equals(points[0])) {
+      points.pop();
+    }
+  }
+  function addContour(vertices, contour) {
+    for (let i = 0; i < contour.length; i++) {
+      vertices.push(contour[i].x);
+      vertices.push(contour[i].y);
+    }
+  }
+  var ExtrudeGeometry = class _ExtrudeGeometry extends BufferGeometry {
+    /**
+     * Constructs a new extrude geometry.
+     *
+     * @param {Shape|Array<Shape>} [shapes] - A shape or an array of shapes.
+     * @param {ExtrudeGeometry~Options} [options] - The extrude settings.
+     */
+    constructor(shapes = new Shape([new Vector2(0.5, 0.5), new Vector2(-0.5, 0.5), new Vector2(-0.5, -0.5), new Vector2(0.5, -0.5)]), options = {}) {
+      super();
+      this.type = "ExtrudeGeometry";
+      this.parameters = {
+        shapes,
+        options
+      };
+      shapes = Array.isArray(shapes) ? shapes : [shapes];
+      const scope = this;
+      const verticesArray = [];
+      const uvArray = [];
+      for (let i = 0, l = shapes.length; i < l; i++) {
+        const shape = shapes[i];
+        addShape(shape);
+      }
+      this.setAttribute("position", new Float32BufferAttribute(verticesArray, 3));
+      this.setAttribute("uv", new Float32BufferAttribute(uvArray, 2));
+      this.computeVertexNormals();
+      function addShape(shape) {
+        const placeholder = [];
+        const curveSegments = options.curveSegments !== void 0 ? options.curveSegments : 12;
+        const steps = options.steps !== void 0 ? options.steps : 1;
+        const depth = options.depth !== void 0 ? options.depth : 1;
+        let bevelEnabled = options.bevelEnabled !== void 0 ? options.bevelEnabled : true;
+        let bevelThickness = options.bevelThickness !== void 0 ? options.bevelThickness : 0.2;
+        let bevelSize = options.bevelSize !== void 0 ? options.bevelSize : bevelThickness - 0.1;
+        let bevelOffset = options.bevelOffset !== void 0 ? options.bevelOffset : 0;
+        let bevelSegments = options.bevelSegments !== void 0 ? options.bevelSegments : 3;
+        const extrudePath = options.extrudePath;
+        const uvgen = options.UVGenerator !== void 0 ? options.UVGenerator : WorldUVGenerator;
+        let extrudePts, extrudeByPath = false;
+        let splineTube, binormal, normal, position2;
+        if (extrudePath) {
+          extrudePts = extrudePath.getSpacedPoints(steps);
+          extrudeByPath = true;
+          bevelEnabled = false;
+          splineTube = extrudePath.computeFrenetFrames(steps, false);
+          binormal = new Vector3();
+          normal = new Vector3();
+          position2 = new Vector3();
+        }
+        if (!bevelEnabled) {
+          bevelSegments = 0;
+          bevelThickness = 0;
+          bevelSize = 0;
+          bevelOffset = 0;
+        }
+        const shapePoints = shape.extractPoints(curveSegments);
+        let vertices = shapePoints.shape;
+        const holes = shapePoints.holes;
+        const reverse = !ShapeUtils.isClockWise(vertices);
+        if (reverse) {
+          vertices = vertices.reverse();
+          for (let h = 0, hl = holes.length; h < hl; h++) {
+            const ahole = holes[h];
+            if (ShapeUtils.isClockWise(ahole)) {
+              holes[h] = ahole.reverse();
+            }
+          }
+        }
+        function mergeOverlappingPoints(points) {
+          const THRESHOLD = 1e-10;
+          const THRESHOLD_SQ = THRESHOLD * THRESHOLD;
+          let prevPos = points[0];
+          for (let i = 1; i <= points.length; i++) {
+            const currentIndex = i % points.length;
+            const currentPos = points[currentIndex];
+            const dx = currentPos.x - prevPos.x;
+            const dy = currentPos.y - prevPos.y;
+            const distSq = dx * dx + dy * dy;
+            const scalingFactorSqrt = Math.max(
+              Math.abs(currentPos.x),
+              Math.abs(currentPos.y),
+              Math.abs(prevPos.x),
+              Math.abs(prevPos.y)
+            );
+            const thresholdSqScaled = THRESHOLD_SQ * scalingFactorSqrt * scalingFactorSqrt;
+            if (distSq <= thresholdSqScaled) {
+              points.splice(currentIndex, 1);
+              i--;
+              continue;
+            }
+            prevPos = currentPos;
+          }
+        }
+        mergeOverlappingPoints(vertices);
+        holes.forEach(mergeOverlappingPoints);
+        const numHoles = holes.length;
+        const contour = vertices;
+        for (let h = 0; h < numHoles; h++) {
+          const ahole = holes[h];
+          vertices = vertices.concat(ahole);
+        }
+        function scalePt2(pt, vec, size) {
+          if (!vec) console.error("THREE.ExtrudeGeometry: vec does not exist");
+          return pt.clone().addScaledVector(vec, size);
+        }
+        const vlen = vertices.length;
+        function getBevelVec(inPt, inPrev, inNext) {
+          let v_trans_x, v_trans_y, shrink_by;
+          const v_prev_x = inPt.x - inPrev.x, v_prev_y = inPt.y - inPrev.y;
+          const v_next_x = inNext.x - inPt.x, v_next_y = inNext.y - inPt.y;
+          const v_prev_lensq = v_prev_x * v_prev_x + v_prev_y * v_prev_y;
+          const collinear0 = v_prev_x * v_next_y - v_prev_y * v_next_x;
+          if (Math.abs(collinear0) > Number.EPSILON) {
+            const v_prev_len = Math.sqrt(v_prev_lensq);
+            const v_next_len = Math.sqrt(v_next_x * v_next_x + v_next_y * v_next_y);
+            const ptPrevShift_x = inPrev.x - v_prev_y / v_prev_len;
+            const ptPrevShift_y = inPrev.y + v_prev_x / v_prev_len;
+            const ptNextShift_x = inNext.x - v_next_y / v_next_len;
+            const ptNextShift_y = inNext.y + v_next_x / v_next_len;
+            const sf = ((ptNextShift_x - ptPrevShift_x) * v_next_y - (ptNextShift_y - ptPrevShift_y) * v_next_x) / (v_prev_x * v_next_y - v_prev_y * v_next_x);
+            v_trans_x = ptPrevShift_x + v_prev_x * sf - inPt.x;
+            v_trans_y = ptPrevShift_y + v_prev_y * sf - inPt.y;
+            const v_trans_lensq = v_trans_x * v_trans_x + v_trans_y * v_trans_y;
+            if (v_trans_lensq <= 2) {
+              return new Vector2(v_trans_x, v_trans_y);
+            } else {
+              shrink_by = Math.sqrt(v_trans_lensq / 2);
+            }
+          } else {
+            let direction_eq = false;
+            if (v_prev_x > Number.EPSILON) {
+              if (v_next_x > Number.EPSILON) {
+                direction_eq = true;
+              }
+            } else {
+              if (v_prev_x < -Number.EPSILON) {
+                if (v_next_x < -Number.EPSILON) {
+                  direction_eq = true;
+                }
+              } else {
+                if (Math.sign(v_prev_y) === Math.sign(v_next_y)) {
+                  direction_eq = true;
+                }
+              }
+            }
+            if (direction_eq) {
+              v_trans_x = -v_prev_y;
+              v_trans_y = v_prev_x;
+              shrink_by = Math.sqrt(v_prev_lensq);
+            } else {
+              v_trans_x = v_prev_x;
+              v_trans_y = v_prev_y;
+              shrink_by = Math.sqrt(v_prev_lensq / 2);
+            }
+          }
+          return new Vector2(v_trans_x / shrink_by, v_trans_y / shrink_by);
+        }
+        const contourMovements = [];
+        for (let i = 0, il = contour.length, j = il - 1, k = i + 1; i < il; i++, j++, k++) {
+          if (j === il) j = 0;
+          if (k === il) k = 0;
+          contourMovements[i] = getBevelVec(contour[i], contour[j], contour[k]);
+        }
+        const holesMovements = [];
+        let oneHoleMovements, verticesMovements = contourMovements.concat();
+        for (let h = 0, hl = numHoles; h < hl; h++) {
+          const ahole = holes[h];
+          oneHoleMovements = [];
+          for (let i = 0, il = ahole.length, j = il - 1, k = i + 1; i < il; i++, j++, k++) {
+            if (j === il) j = 0;
+            if (k === il) k = 0;
+            oneHoleMovements[i] = getBevelVec(ahole[i], ahole[j], ahole[k]);
+          }
+          holesMovements.push(oneHoleMovements);
+          verticesMovements = verticesMovements.concat(oneHoleMovements);
+        }
+        let faces;
+        if (bevelSegments === 0) {
+          faces = ShapeUtils.triangulateShape(contour, holes);
+        } else {
+          const contractedContourVertices = [];
+          const expandedHoleVertices = [];
+          for (let b = 0; b < bevelSegments; b++) {
+            const t = b / bevelSegments;
+            const z = bevelThickness * Math.cos(t * Math.PI / 2);
+            const bs2 = bevelSize * Math.sin(t * Math.PI / 2) + bevelOffset;
+            for (let i = 0, il = contour.length; i < il; i++) {
+              const vert = scalePt2(contour[i], contourMovements[i], bs2);
+              v(vert.x, vert.y, -z);
+              if (t === 0) contractedContourVertices.push(vert);
+            }
+            for (let h = 0, hl = numHoles; h < hl; h++) {
+              const ahole = holes[h];
+              oneHoleMovements = holesMovements[h];
+              const oneHoleVertices = [];
+              for (let i = 0, il = ahole.length; i < il; i++) {
+                const vert = scalePt2(ahole[i], oneHoleMovements[i], bs2);
+                v(vert.x, vert.y, -z);
+                if (t === 0) oneHoleVertices.push(vert);
+              }
+              if (t === 0) expandedHoleVertices.push(oneHoleVertices);
+            }
+          }
+          faces = ShapeUtils.triangulateShape(contractedContourVertices, expandedHoleVertices);
+        }
+        const flen = faces.length;
+        const bs = bevelSize + bevelOffset;
+        for (let i = 0; i < vlen; i++) {
+          const vert = bevelEnabled ? scalePt2(vertices[i], verticesMovements[i], bs) : vertices[i];
+          if (!extrudeByPath) {
+            v(vert.x, vert.y, 0);
+          } else {
+            normal.copy(splineTube.normals[0]).multiplyScalar(vert.x);
+            binormal.copy(splineTube.binormals[0]).multiplyScalar(vert.y);
+            position2.copy(extrudePts[0]).add(normal).add(binormal);
+            v(position2.x, position2.y, position2.z);
+          }
+        }
+        for (let s = 1; s <= steps; s++) {
+          for (let i = 0; i < vlen; i++) {
+            const vert = bevelEnabled ? scalePt2(vertices[i], verticesMovements[i], bs) : vertices[i];
+            if (!extrudeByPath) {
+              v(vert.x, vert.y, depth / steps * s);
+            } else {
+              normal.copy(splineTube.normals[s]).multiplyScalar(vert.x);
+              binormal.copy(splineTube.binormals[s]).multiplyScalar(vert.y);
+              position2.copy(extrudePts[s]).add(normal).add(binormal);
+              v(position2.x, position2.y, position2.z);
+            }
+          }
+        }
+        for (let b = bevelSegments - 1; b >= 0; b--) {
+          const t = b / bevelSegments;
+          const z = bevelThickness * Math.cos(t * Math.PI / 2);
+          const bs2 = bevelSize * Math.sin(t * Math.PI / 2) + bevelOffset;
+          for (let i = 0, il = contour.length; i < il; i++) {
+            const vert = scalePt2(contour[i], contourMovements[i], bs2);
+            v(vert.x, vert.y, depth + z);
+          }
+          for (let h = 0, hl = holes.length; h < hl; h++) {
+            const ahole = holes[h];
+            oneHoleMovements = holesMovements[h];
+            for (let i = 0, il = ahole.length; i < il; i++) {
+              const vert = scalePt2(ahole[i], oneHoleMovements[i], bs2);
+              if (!extrudeByPath) {
+                v(vert.x, vert.y, depth + z);
+              } else {
+                v(vert.x, vert.y + extrudePts[steps - 1].y, extrudePts[steps - 1].x + z);
+              }
+            }
+          }
+        }
+        buildLidFaces();
+        buildSideFaces();
+        function buildLidFaces() {
+          const start = verticesArray.length / 3;
+          if (bevelEnabled) {
+            let layer = 0;
+            let offset = vlen * layer;
+            for (let i = 0; i < flen; i++) {
+              const face = faces[i];
+              f3(face[2] + offset, face[1] + offset, face[0] + offset);
+            }
+            layer = steps + bevelSegments * 2;
+            offset = vlen * layer;
+            for (let i = 0; i < flen; i++) {
+              const face = faces[i];
+              f3(face[0] + offset, face[1] + offset, face[2] + offset);
+            }
+          } else {
+            for (let i = 0; i < flen; i++) {
+              const face = faces[i];
+              f3(face[2], face[1], face[0]);
+            }
+            for (let i = 0; i < flen; i++) {
+              const face = faces[i];
+              f3(face[0] + vlen * steps, face[1] + vlen * steps, face[2] + vlen * steps);
+            }
+          }
+          scope.addGroup(start, verticesArray.length / 3 - start, 0);
+        }
+        function buildSideFaces() {
+          const start = verticesArray.length / 3;
+          let layeroffset = 0;
+          sidewalls(contour, layeroffset);
+          layeroffset += contour.length;
+          for (let h = 0, hl = holes.length; h < hl; h++) {
+            const ahole = holes[h];
+            sidewalls(ahole, layeroffset);
+            layeroffset += ahole.length;
+          }
+          scope.addGroup(start, verticesArray.length / 3 - start, 1);
+        }
+        function sidewalls(contour2, layeroffset) {
+          let i = contour2.length;
+          while (--i >= 0) {
+            const j = i;
+            let k = i - 1;
+            if (k < 0) k = contour2.length - 1;
+            for (let s = 0, sl = steps + bevelSegments * 2; s < sl; s++) {
+              const slen1 = vlen * s;
+              const slen2 = vlen * (s + 1);
+              const a = layeroffset + j + slen1, b = layeroffset + k + slen1, c = layeroffset + k + slen2, d = layeroffset + j + slen2;
+              f4(a, b, c, d);
+            }
+          }
+        }
+        function v(x, y, z) {
+          placeholder.push(x);
+          placeholder.push(y);
+          placeholder.push(z);
+        }
+        function f3(a, b, c) {
+          addVertex(a);
+          addVertex(b);
+          addVertex(c);
+          const nextIndex = verticesArray.length / 3;
+          const uvs = uvgen.generateTopUV(scope, verticesArray, nextIndex - 3, nextIndex - 2, nextIndex - 1);
+          addUV(uvs[0]);
+          addUV(uvs[1]);
+          addUV(uvs[2]);
+        }
+        function f4(a, b, c, d) {
+          addVertex(a);
+          addVertex(b);
+          addVertex(d);
+          addVertex(b);
+          addVertex(c);
+          addVertex(d);
+          const nextIndex = verticesArray.length / 3;
+          const uvs = uvgen.generateSideWallUV(scope, verticesArray, nextIndex - 6, nextIndex - 3, nextIndex - 2, nextIndex - 1);
+          addUV(uvs[0]);
+          addUV(uvs[1]);
+          addUV(uvs[3]);
+          addUV(uvs[1]);
+          addUV(uvs[2]);
+          addUV(uvs[3]);
+        }
+        function addVertex(index) {
+          verticesArray.push(placeholder[index * 3 + 0]);
+          verticesArray.push(placeholder[index * 3 + 1]);
+          verticesArray.push(placeholder[index * 3 + 2]);
+        }
+        function addUV(vector2) {
+          uvArray.push(vector2.x);
+          uvArray.push(vector2.y);
+        }
+      }
+    }
+    copy(source) {
+      super.copy(source);
+      this.parameters = Object.assign({}, source.parameters);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      const shapes = this.parameters.shapes;
+      const options = this.parameters.options;
+      return toJSON$1(shapes, options, data);
+    }
+    /**
+     * Factory method for creating an instance of this class from the given
+     * JSON object.
+     *
+     * @param {Object} data - A JSON object representing the serialized geometry.
+     * @param {Array<Shape>} shapes - An array of shapes.
+     * @return {ExtrudeGeometry} A new instance.
+     */
+    static fromJSON(data, shapes) {
+      const geometryShapes = [];
+      for (let j = 0, jl = data.shapes.length; j < jl; j++) {
+        const shape = shapes[data.shapes[j]];
+        geometryShapes.push(shape);
+      }
+      const extrudePath = data.options.extrudePath;
+      if (extrudePath !== void 0) {
+        data.options.extrudePath = new Curves[extrudePath.type]().fromJSON(extrudePath);
+      }
+      return new _ExtrudeGeometry(geometryShapes, data.options);
+    }
+  };
+  var WorldUVGenerator = {
+    generateTopUV: function(geometry, vertices, indexA, indexB, indexC) {
+      const a_x = vertices[indexA * 3];
+      const a_y = vertices[indexA * 3 + 1];
+      const b_x = vertices[indexB * 3];
+      const b_y = vertices[indexB * 3 + 1];
+      const c_x = vertices[indexC * 3];
+      const c_y = vertices[indexC * 3 + 1];
+      return [
+        new Vector2(a_x, a_y),
+        new Vector2(b_x, b_y),
+        new Vector2(c_x, c_y)
+      ];
+    },
+    generateSideWallUV: function(geometry, vertices, indexA, indexB, indexC, indexD) {
+      const a_x = vertices[indexA * 3];
+      const a_y = vertices[indexA * 3 + 1];
+      const a_z = vertices[indexA * 3 + 2];
+      const b_x = vertices[indexB * 3];
+      const b_y = vertices[indexB * 3 + 1];
+      const b_z = vertices[indexB * 3 + 2];
+      const c_x = vertices[indexC * 3];
+      const c_y = vertices[indexC * 3 + 1];
+      const c_z = vertices[indexC * 3 + 2];
+      const d_x = vertices[indexD * 3];
+      const d_y = vertices[indexD * 3 + 1];
+      const d_z = vertices[indexD * 3 + 2];
+      if (Math.abs(a_y - b_y) < Math.abs(a_x - b_x)) {
+        return [
+          new Vector2(a_x, 1 - a_z),
+          new Vector2(b_x, 1 - b_z),
+          new Vector2(c_x, 1 - c_z),
+          new Vector2(d_x, 1 - d_z)
+        ];
+      } else {
+        return [
+          new Vector2(a_y, 1 - a_z),
+          new Vector2(b_y, 1 - b_z),
+          new Vector2(c_y, 1 - c_z),
+          new Vector2(d_y, 1 - d_z)
+        ];
+      }
+    }
+  };
+  function toJSON$1(shapes, options, data) {
+    data.shapes = [];
+    if (Array.isArray(shapes)) {
+      for (let i = 0, l = shapes.length; i < l; i++) {
+        const shape = shapes[i];
+        data.shapes.push(shape.uuid);
+      }
+    } else {
+      data.shapes.push(shapes.uuid);
+    }
+    data.options = Object.assign({}, options);
+    if (options.extrudePath !== void 0) data.options.extrudePath = options.extrudePath.toJSON();
+    return data;
+  }
   var IcosahedronGeometry = class _IcosahedronGeometry extends PolyhedronGeometry {
     /**
      * Constructs a new icosahedron geometry.
@@ -15158,6 +17691,28 @@
       if (this.shadow !== void 0) data.object.shadow = this.shadow.toJSON();
       if (this.target !== void 0) data.object.target = this.target.uuid;
       return data;
+    }
+  };
+  var HemisphereLight = class extends Light {
+    /**
+     * Constructs a new hemisphere light.
+     *
+     * @param {(number|Color|string)} [skyColor=0xffffff] - The light's sky color.
+     * @param {(number|Color|string)} [groundColor=0xffffff] - The light's ground color.
+     * @param {number} [intensity=1] - The light's strength/intensity.
+     */
+    constructor(skyColor, groundColor, intensity) {
+      super(skyColor, intensity);
+      this.isHemisphereLight = true;
+      this.type = "HemisphereLight";
+      this.position.copy(Object3D.DEFAULT_UP);
+      this.updateMatrix();
+      this.groundColor = new Color(groundColor);
+    }
+    copy(source, recursive) {
+      super.copy(source, recursive);
+      this.groundColor.copy(source.groundColor);
+      return this;
     }
   };
   var _projScreenMatrix$1 = /* @__PURE__ */ new Matrix4();
@@ -27004,7 +29559,7 @@ void main() {
     ["Base", "Driller", 3, "Digs on deploy", "X-X", 3, 5, { deployDig: true }],
     ["Base", "Supplier", 2, "Adjacent allies +1 power", "A..B", 2, 3, { aura: { kind: "adjacent", amount: 1, stat: "power" } }],
     ["Base", "Engineer", 1, "On a satellite, draw a card", "Odd-Odd", 2, 1, { onSatellite: true }],
-    ["Base", "Scout", 1, "Scouts lines on deploy", "Low-Low", 2, 1, { deployLineScan: true }],
+    ["Base", "Scout", 1, "Deploy - Scout within range 2.", "Low-Low", 2, 1, { deployRange: 2 }],
     ["Common", "Laser Expert", 3, "Digs a star line", "High-High", 3, 5, { digMode: "star" }],
     ["Common", "Depth Blaster", 3, "First dig is doubled", "X-X-X", 3, 5, { doubleFirst: true }],
     ["Common", "Star Scout", 2, "Star scan on deploy", "A..B", 2, 3, { deployStarScan: true }],
@@ -27125,8 +29680,13 @@ void main() {
   function rows() {
     return shuffle2(Array.from({ length: ROW_COUNT }, (_, row) => row));
   }
+  function cellTaken(state2, col, row) {
+    const key = keyOf(col, row);
+    return !!(state2.enemies?.has(key) || state2.warnings?.has(key));
+  }
   function canPlaceRock(state2, col, row) {
     if (row < 0 || row >= ROW_COUNT) return false;
+    if (cellTaken(state2, col, row)) return false;
     for (const rock of state2.asteroids.values()) {
       if (hexDistance(col, row, rock.col, rock.row) < 3) return false;
     }
@@ -27145,6 +29705,7 @@ void main() {
       const minerals = rollMinerals(1);
       const sides = sideMinerals(minerals);
       const qualifiers = rollQualifiers();
+      const deck = buildDeck(pulled.level, sides.topMineral, qualifiers, activeMinerals().map((m2) => m2.id));
       const rock = {
         key: keyOf(col, row),
         col,
@@ -27155,7 +29716,8 @@ void main() {
         minerals,
         ...sides,
         qualifiers,
-        deck: buildDeck(pulled.level, sides.topMineral, qualifiers, activeMinerals().map((m2) => m2.id)),
+        deck,
+        deckSize: deck.length,
         drawn: [],
         found: { astrium: 0, amenity: 0, cpu: 0 },
         closed: false,
@@ -27269,6 +29831,704 @@ void main() {
       renderer2.render(scene2, camera2);
     }
     return { render };
+  }
+
+  // js/enemies.js
+  var EVEN_NEIGHBORS = [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [0, 1]];
+  var ODD_NEIGHBORS = [[1, 1], [1, 0], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+  var HP_MARKS = [25, 50, 75];
+  function neighborsOf(col, row) {
+    const deltas = col & 1 ? ODD_NEIGHBORS : EVEN_NEIGHBORS;
+    return deltas.map(([dc, dr]) => ({ col: col + dc, row: row + dr }));
+  }
+  function enemyMaxHp(index) {
+    return 400 * Math.max(1, index);
+  }
+  function freshMarkings() {
+    return { 25: true, 50: true, 75: true };
+  }
+  function makeRaider(col, row, uid, index = 1) {
+    const maxHp = enemyMaxHp(index);
+    return {
+      key: keyOf(col, row),
+      uid,
+      col,
+      row,
+      name: "Raider",
+      level: index,
+      index,
+      model: (index - 1) % 10,
+      hp: maxHp,
+      maxHp,
+      markings: freshMarkings(),
+      attack: 2
+    };
+  }
+  function hexHeld(state2, col, row) {
+    const key = keyOf(col, row);
+    if (state2.asteroids.has(key) || state2.satellites.has(key)) return true;
+    if (state2.enemies?.has(key) || state2.warnings?.has(key)) return true;
+    return false;
+  }
+  function nearAsteroid(state2, col, row) {
+    for (const rock of state2.asteroids.values()) {
+      if (hexDistance(col, row, rock.col, rock.row) <= 1) return true;
+    }
+    return false;
+  }
+  function emptyCells(state2, crewAt2) {
+    const cells = [];
+    const last = state2.cameraCol + ACTIVE_COLS - 1;
+    for (let col = last; col >= state2.cameraCol; col--) {
+      const open = [];
+      for (let row = 0; row < ROW_COUNT; row++) {
+        if (crewAt2(col, row) || hexHeld(state2, col, row)) continue;
+        if (nearAsteroid(state2, col, row)) continue;
+        open.push({ col, row });
+      }
+      if (open.length) cells.push(open);
+    }
+    return cells;
+  }
+  function placeWarning(state2, crewAt2) {
+    const columns = emptyCells(state2, crewAt2);
+    if (!columns.length) return null;
+    const open = columns[0];
+    const cell = open[Math.floor(Math.random() * open.length)];
+    const warning = { key: keyOf(cell.col, cell.row), col: cell.col, row: cell.row };
+    state2.warnings.set(warning.key, warning);
+    return warning;
+  }
+  function promoteWarnings(state2, nextUid) {
+    const born = [];
+    for (const warning of [...state2.warnings.values()]) {
+      state2.warnings.delete(warning.key);
+      if (state2.enemies.has(warning.key)) continue;
+      state2.enemyIndex = (state2.enemyIndex || 0) + 1;
+      const enemy = makeRaider(warning.col, warning.row, nextUid(), state2.enemyIndex);
+      state2.enemies.set(enemy.key, enemy);
+      born.push(enemy);
+    }
+    return born;
+  }
+  function pruneBoard(state2, minCol) {
+    for (const [key, enemy] of [...state2.enemies.entries()]) {
+      if (enemy.col < minCol) state2.enemies.delete(key);
+    }
+    for (const [key, warning] of [...state2.warnings.entries()]) {
+      if (warning.col < minCol) state2.warnings.delete(key);
+    }
+  }
+  function strikeEnemy(enemy, amount) {
+    enemy.hp = Math.max(0, enemy.hp - Math.max(0, amount));
+    if (enemy.hp <= 0) return "destroy";
+    return "hit";
+  }
+  function volleyTargets(state2, minCol) {
+    const shots = [];
+    for (const enemy of state2.enemies.values()) {
+      if (enemy.col < minCol) continue;
+      const pct = enemy.maxHp > 0 ? enemy.hp / enemy.maxHp * 100 : 0;
+      if (pct < 25) {
+        shots.push({ enemy, flee: true });
+        continue;
+      }
+      const mark = HP_MARKS.find((threshold) => enemy.markings[threshold] && pct < threshold);
+      if (mark != null) {
+        enemy.markings[mark] = false;
+        shots.push({ enemy, stunned: true, mark });
+        continue;
+      }
+      shots.push({ enemy, damage: enemy.attack });
+    }
+    return shots;
+  }
+  function wedgesAround(col, row) {
+    const origin = hexCenter(col, row);
+    return neighborsOf(col, row).filter((cell) => cell.row >= 0 && cell.row < ROW_COUNT).map((cell) => {
+      const center = hexCenter(cell.col, cell.row);
+      const ang = Math.atan2(center.y - origin.y, center.x - origin.x);
+      let rel = ang - -Math.PI / 2;
+      if (rel < 0) rel += Math.PI * 2;
+      return { ...cell, rel };
+    }).sort((a, b) => a.rel - b.rel).map((cell, wedge) => ({ col: cell.col, row: cell.row, wedge }));
+  }
+
+  // js/casings.json
+  var casings_default = {
+    ammoDefault: 2,
+    basic: {
+      id: "basic",
+      name: "Basic",
+      rarity: "base",
+      level: 1,
+      cost: 0,
+      damage: 10,
+      shopCost: 0,
+      model: 0,
+      ability: { type: "pair", bonus: 2 },
+      text: "Pair +2 \u2014 two matching activated dice grant +2 damage."
+    },
+    casings: [
+      {
+        id: "zapper",
+        name: "Zapper",
+        rarity: "common",
+        level: 1,
+        cost: 6,
+        damage: 12,
+        shopCost: 3,
+        model: 1,
+        ability: { type: "pair", bonus: 4 },
+        text: "Pair +4 \u2014 two matching activated dice grant +4 damage."
+      },
+      {
+        id: "bomber",
+        name: "Bomber",
+        rarity: "uncommon",
+        level: 1,
+        cost: 8,
+        damage: 12,
+        shopCost: 4,
+        model: 2,
+        ability: { type: "extraDie", bonus: 1 },
+        text: "+1 Die \u2014 this weapon rolls an extra die."
+      },
+      {
+        id: "piercer",
+        name: "Piercer",
+        rarity: "rare",
+        level: 1,
+        cost: 10,
+        damage: 14,
+        shopCost: 5,
+        model: 3,
+        ability: { type: "trio", bonus: 5 },
+        text: "Trio +5 \u2014 three matching activated dice grant +5 damage."
+      }
+    ]
+  };
+
+  // js/weapons.js
+  var WEDGE_COUNT = 6;
+  var BANK_MAX = 4;
+  var LEVEL_MAX = 99;
+  var AMMO_DEFAULT = casings_default.ammoDefault || 2;
+  var SKIP_HOLD_MS = 1500;
+  var MISSILE_COLORS = {
+    basic: "#e4c48a",
+    zapper: "#ff5a5a",
+    bomber: "#c77e00",
+    piercer: "#7ef0ff",
+    casing: "#7a7064"
+  };
+  var MODEL_ORDER = ["basic", "zapper", "bomber", "piercer"];
+  function cloneAbility(ability) {
+    return ability ? { ...ability } : null;
+  }
+  function scaleByLevel(base, level) {
+    const n = Math.max(1, Math.floor(level) || 1);
+    return base * (1 + 0.5 * (n - 1));
+  }
+  function roundHalfUp2(value) {
+    return Math.round(value);
+  }
+  function casingDefs() {
+    return casings_default.casings || [];
+  }
+  function basicDef() {
+    return casings_default.basic;
+  }
+  function casingById(id) {
+    if (id === "basic" || !id) return basicDef();
+    return casingDefs().find((item) => item.id === id) || basicDef();
+  }
+  function casingPools() {
+    const pools = {};
+    for (const casing of casingDefs()) {
+      const rarity = String(casing.rarity).toLowerCase();
+      if (!pools[rarity]) pools[rarity] = [];
+      pools[rarity].push(casing.id);
+    }
+    return pools;
+  }
+  function scaledCasing(id, level = 1) {
+    const base = casingById(id);
+    const n = Math.max(1, Math.floor(level) || 1);
+    const ability = cloneAbility(base.ability);
+    if (ability && typeof ability.bonus === "number") {
+      ability.bonus = roundHalfUp2(scaleByLevel(ability.bonus, n));
+    }
+    return {
+      ...base,
+      level: n,
+      cost: roundHalfUp2(scaleByLevel(base.cost, n)),
+      damage: roundHalfUp2(scaleByLevel(base.damage, n)),
+      shopCost: roundHalfUp2(scaleByLevel(base.shopCost || base.cost, n)),
+      ability
+    };
+  }
+  function weaponName(def, oreType) {
+    if (!oreType || def.id === "basic") return def.name;
+    return `${ORE_NAMES[oreType] || oreType} ${def.name}`;
+  }
+  function makeWeapon(id = "basic", level = 1, oreType = null, ammo = null) {
+    const def = scaledCasing(id, level);
+    const maxAmmo = AMMO_DEFAULT;
+    const startAmmo = ammo == null ? def.id === "basic" ? 1 : maxAmmo : ammo;
+    return {
+      id: def.id,
+      level: def.level,
+      oreType: def.id === "basic" ? null : oreType,
+      name: weaponName(def, oreType),
+      damage: def.id === "basic" ? def.damage : def.damage,
+      cost: def.cost,
+      ability: cloneAbility(def.ability),
+      text: def.text,
+      rarity: def.rarity,
+      model: def.model ?? MODEL_ORDER.indexOf(def.id),
+      ammo: Math.max(0, Math.min(maxAmmo, startAmmo)),
+      maxAmmo
+    };
+  }
+  function freshWeapons() {
+    return {
+      level: 0,
+      slots: Array(WEDGE_COUNT).fill(null),
+      installed: Array.from({ length: WEDGE_COUNT }, () => makeWeapon("basic", 1, null, 1)),
+      bank: [],
+      glowUntil: 0
+    };
+  }
+  function weaponOf(installed) {
+    if (!installed) return makeWeapon("basic", 1, null, 1);
+    if (typeof installed === "string") return makeWeapon(installed, 1, null, 1);
+    return installed;
+  }
+  function costText(cost) {
+    if (typeof cost === "number") return `${cost} Ore (any type)`;
+    return Object.entries(cost).map(([id, n]) => `${ORE_NAMES[id] || id} ${n}`).join(", ");
+  }
+  function canAffordOreAmount(state2, amount, oreType) {
+    if (!oreType) return false;
+    return (state2.ore[oreType] || 0) >= amount;
+  }
+  function canAffordAnyOre(state2, amount) {
+    return Object.keys(ORE_NAMES).some((id) => canAffordOreAmount(state2, amount, id));
+  }
+  function payOreAmount(state2, amount, oreType) {
+    state2.ore[oreType] = (state2.ore[oreType] || 0) - amount;
+  }
+  function canAfford(state2, cost) {
+    if (typeof cost === "number") return canAffordAnyOre(state2, cost);
+    return Object.entries(cost).every(([id, n]) => (state2.ore[id] || 0) >= n);
+  }
+  function salvageOre(state2, cost, oreType) {
+    const gained = [];
+    if (typeof cost === "number") {
+      if (!oreType || !cost) return gained;
+      const back = Math.floor(cost * 0.1);
+      if (!back) return gained;
+      state2.ore[oreType] = (state2.ore[oreType] || 0) + back;
+      gained.push(`${ORE_NAMES[oreType] || oreType} ${back}`);
+      return gained;
+    }
+    for (const [id, n] of Object.entries(cost || {})) {
+      const back = Math.floor(n * 0.1);
+      if (!back) continue;
+      state2.ore[id] = (state2.ore[id] || 0) + back;
+      gained.push(`${ORE_NAMES[id] || id} ${back}`);
+    }
+    return gained;
+  }
+  function ringReady(weapons, dice) {
+    return weapons.slots.every((id) => id && dice.get(id));
+  }
+  function weaponHasAmmo(weapon) {
+    return (weapon?.ammo || 0) > 0;
+  }
+  function anyWeaponHasAmmo(weapons) {
+    return weapons.installed.some((item) => weaponHasAmmo(weaponOf(item)));
+  }
+  function weaponBaseDamage(weapon, ringLevel = 0) {
+    const w = weaponOf(weapon);
+    if (w.id === "basic") return w.damage + Math.max(0, ringLevel);
+    return w.damage;
+  }
+  function diceCountFor(weapon) {
+    const w = weaponOf(weapon);
+    const extra = w.ability?.type === "extraDie" ? w.ability.bonus || 0 : 0;
+    return 1 + extra;
+  }
+  function attackHasPair(values) {
+    const counts = /* @__PURE__ */ new Map();
+    for (const value of values) counts.set(value, (counts.get(value) || 0) + 1);
+    for (const n of counts.values()) if (n >= 2) return true;
+    return false;
+  }
+  function attackHasTrio(values) {
+    const counts = /* @__PURE__ */ new Map();
+    for (const value of values) counts.set(value, (counts.get(value) || 0) + 1);
+    for (const n of counts.values()) if (n >= 3) return true;
+    return false;
+  }
+  function abilityBonus(weapon, activatedValues) {
+    const w = weaponOf(weapon);
+    if (!w.ability) return 0;
+    if (w.ability.type === "pair" && attackHasPair(activatedValues)) return w.ability.bonus || 0;
+    if (w.ability.type === "trio" && attackHasTrio(activatedValues)) return w.ability.bonus || 0;
+    return 0;
+  }
+  function weaponAttackDamage(weapon, rolls, activatedValues, ringLevel = 0) {
+    const base = weaponBaseDamage(weapon, ringLevel) + abilityBonus(weapon, activatedValues);
+    return rolls.reduce((total, roll) => total + base * (10 + roll.value), 0);
+  }
+  function attackTotal(weapons, attack) {
+    const activated = attack.picked || [];
+    const activatedValues = attack.rolls.filter((roll) => activated.includes(roll.wedge)).map((roll) => roll.value);
+    return activated.reduce((total, wedge) => {
+      const weapon = weaponOf(weapons.installed[wedge]);
+      const rolls = attack.rolls.filter((roll) => roll.wedge === wedge);
+      return total + weaponAttackDamage(weapon, rolls, activatedValues, weapons.level);
+    }, 0);
+  }
+  function highlightColor(weapon) {
+    const w = weaponOf(weapon);
+    if (!w.oreType && w.id !== "basic") return MISSILE_COLORS.casing;
+    return MISSILE_COLORS[w.id] || MISSILE_COLORS.basic;
+  }
+  function rayBorder(cx, cy, angle, w, h) {
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    let t = Infinity;
+    if (dx > 1e-6) t = Math.min(t, (w - cx) / dx);
+    if (dx < -1e-6) t = Math.min(t, (0 - cx) / dx);
+    if (dy > 1e-6) t = Math.min(t, (h - cy) / dy);
+    if (dy < -1e-6) t = Math.min(t, (0 - cy) / dy);
+    return { x: cx + dx * t, y: cy + dy * t };
+  }
+  function borderSide(point, w, h) {
+    if (point.y <= 0.05) return 0;
+    if (point.x >= w - 0.05) return 1;
+    if (point.y >= h - 0.05) return 2;
+    return 3;
+  }
+  function ringLayout() {
+    const w = 100;
+    const h = 100;
+    const cx = 50;
+    const cy = 50;
+    const radius = 10;
+    const corners = [
+      { x: w, y: 0 },
+      { x: w, y: h },
+      { x: 0, y: h },
+      { x: 0, y: 0 }
+    ];
+    const vertices = Array.from({ length: WEDGE_COUNT }, (_, i) => {
+      const angle = -2 * Math.PI / 3 + i * (Math.PI / 3);
+      return {
+        x: cx + Math.cos(angle) * radius,
+        y: cy + Math.sin(angle) * radius,
+        angle
+      };
+    });
+    const wedges = vertices.map((vertex3, i) => {
+      const next = vertices[(i + 1) % WEDGE_COUNT];
+      const start = rayBorder(cx, cy, vertex3.angle, w, h);
+      const end = rayBorder(cx, cy, next.angle, w, h);
+      const points = [vertex3, start];
+      let side = borderSide(start, w, h);
+      const stop = borderSide(end, w, h);
+      let guard = 0;
+      while (side !== stop && guard < 4) {
+        points.push(corners[side]);
+        side = (side + 1) % 4;
+        guard += 1;
+      }
+      points.push(end, next);
+      const bisector = vertex3.angle + Math.PI / 6;
+      const slotDist = radius * 1.9;
+      const labelDist = Math.min(radius * 3.15, 40);
+      return {
+        face: i + 1,
+        points: points.map((point) => `${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(" "),
+        line: { x1: vertex3.x, y1: vertex3.y, x2: start.x, y2: start.y },
+        slot: {
+          x: cx + Math.cos(bisector) * slotDist,
+          y: cy + Math.sin(bisector) * slotDist
+        },
+        label: {
+          x: cx + Math.cos(bisector) * labelDist,
+          y: cy + Math.sin(bisector) * labelDist
+        }
+      };
+    });
+    return { radius, wedges };
+  }
+
+  // js/ship-models.js
+  var P2 = Math.PI;
+  var DARK = 2107451;
+  var MID = 5332337;
+  var WHITE = 16051420;
+  var LIGHT = 5110527;
+  var GLASS = 479351;
+  var CASING_GRAY = 8024164;
+  var RAIDER_COLORS = [
+    16004131,
+    16756227,
+    48568,
+    8737535,
+    3177215,
+    16734241,
+    15316539,
+    9555737,
+    15152240,
+    12326707
+  ];
+  var MISSILE_ACCENTS = [14992522, 16734810, 13073920, 8319231];
+  var MISSILE_GLOWS = [16769192, 16745045, 16763970, 6553599];
+  function both(fn) {
+    [-1, 1].forEach(fn);
+  }
+  function makeHelpers(group, accent) {
+    function add(geo, color, x = 0, y = 0, z = 0) {
+      const mesh = new Mesh(
+        geo,
+        new MeshStandardMaterial({
+          color,
+          metalness: 0.16,
+          roughness: color === GLASS ? 0.2 : 0.57,
+          flatShading: true,
+          emissive: color,
+          emissiveIntensity: color === LIGHT ? 1 : color === GLASS ? 0.32 : 0.045
+        })
+      );
+      mesh.position.set(x, y, z);
+      group.add(mesh);
+      return mesh;
+    }
+    function block(color, x, y, z, a, b, h) {
+      return add(new BoxGeometry(a, b, h), color, x, y, z);
+    }
+    function tube(color, x, y, z, r, h, r2 = r) {
+      return add(new CylinderGeometry(r, r2, h, 10).rotateX(P2 / 2), color, x, y, z);
+    }
+    function hull(color, x, y, z, a, b, h, front = 0.43, rear = 0.8) {
+      const points = [];
+      const indices = [];
+      for (const [j, width, height, offset] of [[-0.5, rear, 0.78, 0], [-0.24, 1, 1, 0], [0.5, front, 0.5, -0.13]]) {
+        for (const [u, v] of [[1, 0.45], [0.65, 1], [-0.65, 1], [-1, 0.45], [-1, -0.55], [-0.6, -1], [0.6, -1], [1, -0.55]]) {
+          points.push(u * width * a / 2, (v * height / 2 + offset) * b, j * h);
+        }
+      }
+      for (let j = 0; j < 16; j++) {
+        const n = j % 8 === 7 ? j - 7 : j + 1;
+        indices.push(j, n, n + 8, j, n + 8, j + 8);
+      }
+      for (let j = 1; j < 7; j++) indices.push(0, j + 1, j, 16, j + 16, j + 17);
+      const geo = new BufferGeometry();
+      geo.setAttribute("position", new Float32BufferAttribute(points, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return add(geo, color, x, y, z);
+    }
+    function plate(color, s, path, y = 0, h = 0.14) {
+      const shape = new Shape(path.map(([x, z]) => new Vector2(x * s, -z)));
+      return add(
+        new ExtrudeGeometry(shape, { depth: h, bevelSegments: 1, bevelThickness: 0.025, bevelSize: 0.03 }).rotateX(-P2 / 2),
+        color,
+        0,
+        y - h / 2,
+        0
+      );
+    }
+    function jet(x, y, z, r) {
+      tube(DARK, x, y, z, r, r * 2);
+      tube(MID, x, y, z - r * 0.66, r * 1.07, r * 0.35);
+      tube(LIGHT, x, y, z - r, r * 0.8, 0.08);
+      tube(DARK, x, y, z - r - 0.06, r * 0.94, 0.1);
+      tube(LIGHT, x, y, z - r - 0.12, r * 0.68, 0.04);
+    }
+    function bridge(z = 0, y = 0.34, a = 0.62, x = 0) {
+      hull(DARK, x, y, z, a, 0.43, 1.14, 0.54);
+      hull(GLASS, x, y + 0.075, z + 0.03, a * 0.84, 0.44, 0.93, 0.48);
+      hull(LIGHT, x - 0.085 * a, y + 0.287, z - 0.13, a * 0.38, 0.028, 0.24, 0.55);
+    }
+    function fin(x, z, y = 0.18, h = 0.68) {
+      const f = hull(accent, x, y + h * 0.32, z, 0.11, h, 0.85, 0.9, 0.8);
+      f.rotation.x = 0.54;
+      f.rotation.z = -Math.sign(x) * 0.23;
+    }
+    function stripes(x, y, z, color = WHITE) {
+      for (let j = 0; j < 2; j++) block(color, x, y, z + j * 0.17, 0.29, 0.035, 0.08).rotation.y = 0.3;
+    }
+    return { add, block, tube, hull, plate, jet, bridge, fin, stripes };
+  }
+  function normalizeRoot(group) {
+    const bounds = new Box3().setFromObject(group);
+    const size = bounds.getSize(new Vector3());
+    group.position.copy(bounds.getCenter(new Vector3())).negate();
+    const root = new Group();
+    root.add(group);
+    root.scale.setScalar(2 / Math.max(size.x, size.y, size.z));
+    return root;
+  }
+  function createRaiderModel(index = 0) {
+    const i = (index % 10 + 10) % 10;
+    const g = new Group();
+    const c = RAIDER_COLORS[i];
+    const { block, tube, hull, plate, jet, bridge, fin, stripes } = makeHelpers(g, c);
+    switch (i) {
+      case 0:
+        hull(c, 0, 0, 0.14, 0.99, 0.72, 3.7, 0.15);
+        bridge(0.19);
+        jet(0, 0, -1.42, 0.41);
+        both((s) => {
+          plate(c, s, [[0.29, 1], [2, -1.1], [1.98, -1.46], [0.26, -0.92]]);
+          plate(WHITE, s, [[1.26, -0.24], [1.46, -0.49], [1.46, -1.24], [1.26, -1.17]], 0.105, 0.04);
+          hull(DARK, s * 0.69, 0.09, -0.54, 0.47, 0.49, 1.65);
+          jet(s * 0.69, 0.09, -1.18, 0.245);
+          fin(s * 0.69, -0.91, 0.31);
+          tube(MID, s * 1.93, 0, -0.92, 0.105, 1.19);
+        });
+        break;
+      case 1:
+        hull(DARK, 0, 0, -0.46, 1.42, 0.9, 2.3, 0.8);
+        bridge(-0.42, 0.43, 0.83);
+        block(MID, 0, 0, 0.29, 2.76, 0.39, 0.76);
+        both((s) => {
+          jet(s * 0.48, 0, -1.36, 0.4);
+          hull(c, s * 1.07, 0, 0.36, 0.83, 0.91, 2.75, 0.93);
+          block(DARK, s * 1.07, 0, 1.58, 0.86, 0.69, 0.46);
+          block(c, s * 1.07, 0, 1.84, 0.93, 0.85, 0.25);
+          stripes(s * 1.07, 0.46, -0.45, DARK);
+          block(MID, s * 0.92, 0.07, -0.78, 0.48, 0.55, 0.55);
+        });
+        break;
+      case 2:
+        hull(WHITE, 0, 0, 0.28, 0.76, 0.59, 4.3, 0.08);
+        bridge(-0.1, 0.27, 0.5);
+        both((s) => {
+          plate(DARK, s, [[0.17, 0.91], [1.22, -1.55], [0.18, -1.04]]);
+          hull(c, 0.69 * s, 0.04, -0.73, 0.55, 0.58, 2.67, 0.15);
+          jet(0.69 * s, 0.04, -1.84, 0.29);
+          fin(0.69 * s, -1.24, 0.27, 0.83);
+          plate(c, s, [[0.11, 1.5], [0.77, 0.93], [0.12, 1.04]]);
+        });
+        break;
+      case 3:
+        both((s) => {
+          plate(DARK, s, [[0, 1.4], [2.36, -0.94], [1.25, -0.63], [0.94, -1], [0.52, -0.66], [0, -1.16]], 0, 0.29);
+          plate(c, s, [[0.31, 1.02], [2.21, -0.86], [1.52, -0.63]], 0.18, 0.04);
+          jet(0.64 * s, 0, -0.61, 0.2);
+        });
+        hull(MID, 0, 0.13, 0, 1, 0.47, 2.76, 0.05);
+        bridge(0.27, 0.32, 0.57);
+        break;
+      default:
+        hull(c, 0, 0, 0.14, 0.99, 0.72, 3.7, 0.15);
+        bridge(0.19);
+        jet(0, 0, -1.42, 0.41);
+        both((s) => {
+          plate(c, s, [[0.29, 1], [2, -1.1], [1.98, -1.46], [0.26, -0.92]]);
+          hull(DARK, s * 0.69, 0.09, -0.54, 0.47, 0.49, 1.65);
+          jet(s * 0.69, 0.09, -1.18, 0.245);
+          fin(s * 0.69, -0.91, 0.31);
+        });
+        break;
+    }
+    const root = normalizeRoot(g);
+    root.userData.kind = "raider";
+    root.userData.model = i;
+    return root;
+  }
+  function createMissileModel(index = 0, { casing = false } = {}) {
+    const i = Math.max(0, Math.min(3, index | 0));
+    const g = new Group();
+    const accent = casing ? CASING_GRAY : MISSILE_ACCENTS[i];
+    const glow = casing ? CASING_GRAY : MISSILE_GLOWS[i];
+    const { add, tube, hull, plate, block } = makeHelpers(g, accent);
+    const shine = (o) => {
+      o.material.emissive.setHex(glow);
+      o.material.emissiveIntensity = casing ? 0.2 : 1;
+      return o;
+    };
+    const band = (color, z, r2, h) => tube(color, 0, 0, z, r2, h);
+    const r = [0.36, 0.38, 0.38, 0.32][i];
+    band(i < 3 ? WHITE : DARK, -0.25, r, 2.45);
+    tube(MID, 0, 0, -1.53, r * 0.76, 0.31, r * 0.95);
+    shine(band(glow, -1.7, r * 0.74, 0.09));
+    tube(accent, 0, 0, 1.47, 0.018, 1.04, r);
+    if (i > 0) {
+      band(DARK, 0.74, r + 0.018, 0.16);
+      band(accent, 0.51, r + 0.02, 0.18);
+      band(accent, -1.22, r + 0.02, 0.37);
+    }
+    if (i > 1) both((s) => plate(accent, s, [[r * 0.7, -0.25], [r + 0.51, -1.33], [r + 0.49, -1.74], [r * 0.7, -1.45]], 0, 0.1));
+    if (i === 3) both((s) => plate(WHITE, s, [[0.21, 0.88], [0.91, 0.02], [0.91, -0.31], [0.2, 0.21]], 0, 0.09));
+    if (i >= 3) {
+      hull(WHITE, 0, r * 0.86, -0.27, 0.43, 0.21, 1.57, 0.41);
+      shine(block(glow, 0, r + 0.065, -0.46, 0.12, 0.04, 0.55));
+      band(MID, -0.96, r + 0.04, 0.13);
+    }
+    const root = normalizeRoot(g);
+    root.userData.kind = "missile";
+    root.userData.model = i;
+    root.userData.casing = casing;
+    return root;
+  }
+  function bakeOnce(build, rotation) {
+    const renderer2 = new WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+    renderer2.setSize(128, 128, false);
+    renderer2.outputColorSpace = SRGBColorSpace;
+    const scene2 = new Scene();
+    const cam = new OrthographicCamera(-1.28, 1.28, 1.28, -1.28, 0.1, 50);
+    cam.position.z = 7;
+    const pivot = new Group();
+    scene2.add(pivot, new HemisphereLight(16775935, 9608191, 1.65));
+    const a = new DirectionalLight(16772830, 2.25);
+    a.position.set(-4, 6, 5);
+    const b = new DirectionalLight(10079487, 3);
+    b.position.set(3, 3, -4);
+    scene2.add(a, b);
+    const model = build();
+    pivot.add(model);
+    pivot.rotation.set(rotation.x, rotation.y, rotation.z, rotation.order || "XYZ");
+    renderer2.render(scene2, cam);
+    const url = renderer2.domElement.toDataURL("image/png");
+    renderer2.dispose();
+    return url;
+  }
+  var missileIcons = null;
+  var casingIcons = null;
+  var raiderIcons = null;
+  function imageFromDataUrl(url) {
+    const img = new Image();
+    img.src = url;
+    return img;
+  }
+  function ensureShipIcons() {
+    if (missileIcons) return { missileIcons, casingIcons, raiderIcons };
+    missileIcons = [0, 1, 2, 3].map((i) => imageFromDataUrl(bakeOnce(
+      () => createMissileModel(i),
+      { x: -1.23, y: 0, z: -0.72, order: "ZXY" }
+    )));
+    casingIcons = [0, 1, 2, 3].map((i) => imageFromDataUrl(bakeOnce(
+      () => createMissileModel(i, { casing: true }),
+      { x: -1.23, y: 0, z: -0.72, order: "ZXY" }
+    )));
+    raiderIcons = [0, 1, 2, 3].map((i) => imageFromDataUrl(bakeOnce(
+      () => createRaiderModel(i),
+      { x: 0.88, y: -0.52, z: 0, order: "XYZ" }
+    )));
+    return { missileIcons, casingIcons, raiderIcons };
+  }
+  function missileIcon(model, { casing = false } = {}) {
+    ensureShipIcons();
+    const list = casing ? casingIcons : missileIcons;
+    return list[Math.max(0, Math.min(3, model | 0))] || list[0];
   }
 
   // pebbles.json
@@ -30974,6 +34234,7 @@ void main() {
   var DEBUG = true;
   var STAR_DEBUG = true;
   var MAX_ENERGY = 5;
+  var HAND_MAX = 7;
   var CARGO_SLOTS = 9;
   var RARITIES = [
     { id: "quartz", name: "Quartz", color: "#f0f8ff" },
@@ -30992,6 +34253,13 @@ void main() {
     red: { label: "Red", hex: "#e23d3d", ink: "#fff6f6" },
     green: { label: "Green", hex: "#2fa84f", ink: "#f3fff6" },
     black: { label: "Black", hex: "#2a2e3a", ink: "#f3f4f8" }
+  };
+  var CARD_INK = {
+    blue: { accent: "#258de0", light: "#83d9ff", dark: "#122b52" },
+    red: { accent: "#e83d37", light: "#ff9a61", dark: "#46151c" },
+    green: { accent: "#38a96b", light: "#b1ed8a", dark: "#133b2c" },
+    white: { accent: "#bfc9df", light: "#ffffff", dark: "#454d66" },
+    black: { accent: "#626778", light: "#a8a9b9", dark: "#171923" }
   };
   var BODY_SRC = {
     blue: "img/bBlue.png",
@@ -31033,7 +34301,7 @@ void main() {
     lowmidhigh: ["Low", "Mid", "High"],
     odd: ["Odd", "Odd"],
     pair: ["X", "X"],
-    straight: ["a", "b", "c"],
+    straight: ["X", "X+1", "X+2"],
     triple: ["X", "X", "X"]
   };
   var mineralById2 = Object.fromEntries(MINERALS.map((m2) => [m2.id, m2]));
@@ -31050,7 +34318,7 @@ void main() {
   var zoneEls = {
     main: document.getElementById("diceMain")
   };
-  var DICE_BAR = 96;
+  var DICE_BAR = 0;
   var ghostEl = document.getElementById("ghost");
   var surveyEl = document.getElementById("survey");
   var btnEnd = document.getElementById("btnEnd");
@@ -31067,8 +34335,8 @@ void main() {
     });
   }
   var NUM_FONT = '"Press Start 2P", system-ui';
-  function numFont(px) {
-    return `400 ${px}px ${NUM_FONT}`;
+  function numFont(px2) {
+    return `400 ${px2}px ${NUM_FONT}`;
   }
   document.fonts.load('400 16px "Press Start 2P"').catch(() => {
   });
@@ -31283,9 +34551,9 @@ void main() {
       const relY = wrapSigned(starY[i] - cy, STAR_PERIOD_Y);
       const pixels = 9 * layer.pixel;
       const ox = pixels % 2 ? 0.5 : 0;
-      const px = Math.round(relX / viewW * cssW - ox) + ox;
-      const py = Math.round(relY / viewH * cssH - ox) + ox;
-      starDummy.position.set(px, py, layer.z);
+      const px2 = Math.round(relX / viewW * cssW - ox) + ox;
+      const py2 = Math.round(relY / viewH * cssH - ox) + ox;
+      starDummy.position.set(px2, py2, layer.z);
       starDummy.rotation.set(0, 0, 0);
       starDummy.scale.set(pixels, pixels, 1);
       starDummy.updateMatrix();
@@ -31372,8 +34640,27 @@ void main() {
   var visualCameraX = 0;
   var fly = null;
   var dirty = false;
-  var scrollHand = false;
+  var drawArrivals = [];
+  var weaponDropAt = 0;
+  var mapPointer = null;
+  var mapTipSig = "";
+  var mapTipHold = null;
+  var openPile = null;
+  var pileSig = "";
   var drag = null;
+  var handHover = -1;
+  var handFan = null;
+  var handPeekPx = 0;
+  var handCollapseUntil = 0;
+  var HAND_COLLAPSE_MS = 500;
+  var HAND_ARC_DEG = 20;
+  var HAND_ARC_MAX_ROTATE = 5;
+  var HAND_HOVER_EDGE = 0.1;
+  var HAND_OVERLAP = 0.36;
+  var HAND_DRAG_MAX = 25;
+  var HAND_PULL_LEEWAY = 30;
+  var HAND_DRAG_ZONE = 0.8;
+  var HAND_RAISE_MARGIN = 8;
   var zoneHover = null;
   var mapDown = null;
   var spritesReady = false;
@@ -31393,8 +34680,8 @@ void main() {
     5: [0, 2, 4, 6, 8],
     6: [0, 2, 3, 5, 6, 8]
   };
-  var EVEN_NEIGHBORS = [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [0, 1]];
-  var ODD_NEIGHBORS = [[1, 1], [1, 0], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+  var EVEN_NEIGHBORS2 = [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [0, 1]];
+  var ODD_NEIGHBORS2 = [[1, 1], [1, 0], [0, -1], [-1, 0], [-1, 1], [0, 1]];
   var DIR_NAMES = ["N", "NW", "SW", "S", "SE", "NE"];
   function dirDelta(col, name) {
     const odd = col & 1;
@@ -31407,6 +34694,13 @@ void main() {
       NW: odd ? [-1, 0] : [-1, -1]
     };
     return table[name];
+  }
+  function crewMirrored(ch) {
+    const rock = ch?.asteroidKey && state?.asteroids.get(ch.asteroidKey);
+    if (!rock) return false;
+    const dir = dirBetween(rock.col, rock.row, ch.col, ch.row);
+    const name = DIR_NAMES[dir];
+    return name === "S" || name === "SE" || name === "NE";
   }
   function dirBetween(col, row, ncol, nrow) {
     for (let i = 0; i < DIR_NAMES.length; i++) {
@@ -31449,6 +34743,7 @@ void main() {
     if (drag && drag.kind === "die") return state?.dice.get(drag.dieId)?.zone || null;
     return zoneHover;
   }
+  var arrivals = /* @__PURE__ */ new Map();
   var meshes = /* @__PURE__ */ new Map();
   var meshQueue = [];
   var meshQueued = /* @__PURE__ */ new Set();
@@ -31601,8 +34896,8 @@ void main() {
     }
     return best;
   }
-  function neighborsOf(col, row) {
-    const deltas = col & 1 ? ODD_NEIGHBORS : EVEN_NEIGHBORS;
+  function neighborsOf2(col, row) {
+    const deltas = col & 1 ? ODD_NEIGHBORS2 : EVEN_NEIGHBORS2;
     return deltas.map(([dc, dr]) => ({ col: col + dc, row: row + dr }));
   }
   function ensureSpawned2(cameraCol) {
@@ -31766,30 +35061,71 @@ void main() {
     }
     return found;
   }
-  function scoutLineCells(col, row) {
-    const cells = [];
-    for (let dir = 0; dir < 6; dir++) {
-      for (const cell of rayCells(col, row, dir)) {
-        cells.push(cell);
-        if (state.asteroids.has(keyOf(cell.col, cell.row))) break;
-      }
-    }
-    return cells;
-  }
   function draggedCard() {
     if (!drag || drag.kind !== "card" || !state) return null;
     return state.hand.find((item) => item.uid === drag.cardUid) || null;
   }
-  function draggingLineScout() {
+  function dragRange() {
     const card = draggedCard();
-    return !!(card && DEFS[card.defId].deployLineScan);
+    const range = card && DEFS[card.defId].deployRange;
+    if (!range || !drag?.hover) return null;
+    return { col: drag.hover.col, row: drag.hover.row, range };
   }
-  function dragScoutCells() {
-    if (!draggingLineScout()) return [];
-    const point = localPoint({ clientX: drag.clientX, clientY: drag.clientY });
-    const hex = hexAt(point.x, point.y);
-    if (!hex || !drag.legal.some((item) => item.col === hex.col && item.row === hex.row)) return [];
-    return [hex, ...scoutLineCells(hex.col, hex.row)];
+  function cellsInRange(col, row, range) {
+    const cells = [];
+    for (let c = col - range; c <= col + range; c++) {
+      for (let r = row - range; r <= row + range; r++) {
+        if (r < 0 || r >= ROW_COUNT) continue;
+        if (hexDistance(col, row, c, r) <= range) cells.push({ col: c, row: r });
+      }
+    }
+    return cells;
+  }
+  function crewPresent(ch) {
+    return !!(ch && state.crew.has(ch.uid) && ch.hp > 0 && !crewIsLeaving(ch.uid));
+  }
+  function deployPower(card) {
+    let power = relicGrantCount("power");
+    for (const other of crewList()) {
+      if (!crewPresent(other)) continue;
+      if (DEFS[other.defId].playPower && other.color === card.color) power += 1;
+    }
+    return power;
+  }
+  function hoverCrew() {
+    const card = draggedCard();
+    if (!card || !handFan?.pull || !drag.hover) return null;
+    const def = DEFS[card.defId];
+    return {
+      uid: `hover:${card.uid}`,
+      defId: card.defId,
+      color: card.color,
+      col: drag.hover.col,
+      row: drag.hover.row,
+      asteroidKey: drag.hover.host?.key || null,
+      hp: def.hp,
+      power: deployPower(card),
+      x2: relicGrantCount("x2"),
+      hover: true
+    };
+  }
+  function auraSources(ch) {
+    const list = crewList().filter((other) => crewPresent(other) && other.uid !== ch.uid);
+    const hover = hoverCrew();
+    if (hover && hover.uid !== ch.uid) list.push(hover);
+    return list;
+  }
+  function syncHoverPower() {
+    if (!handEl) return;
+    const incoming = state ? hoverCrew() : null;
+    for (const card of handEl.querySelectorAll("[data-card]")) {
+      const powerEl = card.querySelector(".dossier__power");
+      if (!powerEl) continue;
+      const item = state?.hand.find((entry) => entry.uid === card.dataset.card);
+      const printed = item ? DEFS[item.defId].base : powerEl.textContent;
+      const shown = incoming && drag.cardUid === card.dataset.card ? mainAmount(incoming) : printed;
+      if (powerEl.textContent !== String(shown)) powerEl.textContent = String(shown);
+    }
   }
   function sideToward(rock, col, row) {
     const target = hexCenter(col, row);
@@ -31874,11 +35210,12 @@ void main() {
       x2: ch.x2 || 0
     };
     if (def.selfStat) addStat(stats, def.selfStat.stat, def.selfStat.amount);
-    for (const other of crewList()) {
+    for (const other of auraSources(ch)) {
       const aura = DEFS[other.defId].aura;
-      if (!aura || other.uid === ch.uid || other.color !== ch.color) continue;
+      if (!aura) continue;
       let hit = false;
       if (aura.kind === "adjacent") hit = hexDistance(other.col, other.row, ch.col, ch.row) === 1;
+      else if (other.color !== ch.color) continue;
       else if (aura.kind === "star") hit = starCrew(other).some((unit) => unit.uid === ch.uid);
       else if (aura.kind === "aft") {
         const band = bandFor("aft");
@@ -31976,7 +35313,7 @@ void main() {
     };
   }
   function crewScouts(def) {
-    return !!(def && (def.deployScan || def.deployLineScan || def.deployStarScan));
+    return !!(def && (def.deployScan || def.deployLineScan || def.deployStarScan || def.deployRange));
   }
   function scoutTargets(ch, rock, def) {
     const list = [];
@@ -31986,6 +35323,12 @@ void main() {
     if (def.deployScan || def.deployStarScan) add(rock);
     if (def.deployLineScan || def.deployStarScan) {
       for (const target of starRocks(ch)) add(target);
+    }
+    if (def.deployRange) {
+      for (const target of state.asteroids.values()) {
+        const dist = hexDistance(ch.col, ch.row, target.col, target.row);
+        if (dist > 0 && dist <= def.deployRange) add(target);
+      }
     }
     return list;
   }
@@ -32048,7 +35391,7 @@ void main() {
     if (!state || state.mode !== "play") return list;
     for (let col = state.cameraCol; col < state.cameraCol + ACTIVE_COLS; col++) {
       for (let row = 0; row < ROW_COUNT; row++) {
-        if (crewAt(col, row) || state.asteroids.has(keyOf(col, row))) continue;
+        if (crewAt(col, row) || state.asteroids.has(keyOf(col, row)) || hexHeld(state, col, row)) continue;
         const host = hostFor(col, row);
         if (host) list.push({ col, row, host });
       }
@@ -32061,7 +35404,7 @@ void main() {
     if (index < 0) return false;
     const card = state.hand[index];
     const def = DEFS[card.defId];
-    if (crewAt(col, row)) return false;
+    if (crewAt(col, row) || hexHeld(state, col, row)) return false;
     const rock = hostFor(col, row);
     if (!rock || !visibleCol(col)) return false;
     const cost = DEBUG ? 0 : energyCost(def, rock);
@@ -32072,10 +35415,7 @@ void main() {
     if (!DEBUG && !state.energyBreakUsed && relicGrantCount("energy") && cost < def.cost) state.energyBreakUsed = true;
     state.energy -= cost;
     state.hand.splice(index, 1);
-    let power = relicGrantCount("power");
-    for (const other of crewList()) {
-      if (DEFS[other.defId].playPower && other.color === card.color) power += 1;
-    }
+    const power = deployPower(card);
     const ch = {
       ...card,
       col,
@@ -32177,6 +35517,7 @@ void main() {
     return true;
   }
   function drawOne() {
+    if (!state || state.hand.length >= HAND_MAX) return null;
     if (!state.deck.length) {
       if (!state.discard.length) return null;
       state.deck = shuffle3(state.discard.splice(0));
@@ -32184,8 +35525,8 @@ void main() {
     }
     const card = state.deck.pop();
     if (!card) return null;
-    state.hand.push(card);
-    scrollHand = true;
+    state.hand.unshift(card);
+    if (!gameScreen.hidden) drawArrivals.push(card.uid);
     return card;
   }
   function zoneIds() {
@@ -32197,7 +35538,194 @@ void main() {
     const count = 5 + relicGrantCount("dice");
     for (let i = 0; i < count; i++) state.zones.main.push(makeDie("main").id);
   }
+  function dealShipDamage(amount) {
+    let left = Math.max(0, amount);
+    const shield = Math.min(state.ship.shield, left);
+    state.ship.shield -= shield;
+    left -= shield;
+    state.ship.hp = Math.max(0, state.ship.hp - left);
+    if (state.ship.hp === 0) pushLog("Hull breached");
+  }
+  function settleWeaponRing() {
+    if (!state.weapons || !ringReady(state.weapons, state.dice)) return;
+    for (const id of state.weapons.slots) {
+      if (id) state.dice.delete(id);
+    }
+    state.weapons.slots = Array(6).fill(null);
+    state.weapons.level = Math.min(LEVEL_MAX, state.weapons.level + 1);
+    state.weapons.glowUntil = performance.now() + 900;
+    pushLog(`Weapon level ${state.weapons.level}`);
+  }
+  function removeEnemy(enemy, reason) {
+    removeEnemyMesh(enemy.key);
+    state.enemies.delete(enemy.key);
+    state.attackedEnemies?.delete(enemy.key);
+    state.astrium += 1;
+    if (state.openEnemy === enemy.key) {
+      state.openEnemy = null;
+      state.attack = null;
+    }
+    pushLog(`${enemy.name} ${reason} \xB7 +1 Astrium`);
+  }
+  function enemyVolley(minCol) {
+    for (const shot of volleyTargets(state, minCol)) {
+      if (shot.flee) {
+        removeEnemy(shot.enemy, "fled");
+        continue;
+      }
+      if (shot.stunned) {
+        pushLog(`${shot.enemy.name} Stunned!`);
+        continue;
+      }
+      dealShipDamage(shot.damage);
+      pushLog(`${shot.enemy.name} deals ${shot.damage}`);
+    }
+  }
+  function applyStrike(enemy, amount) {
+    const result = strikeEnemy(enemy, amount);
+    if (result === "destroy") {
+      removeEnemy(enemy, "destroyed");
+      return;
+    }
+    pushLog(`${enemy.name} takes ${amount} (${enemy.hp}/${enemy.maxHp})`);
+  }
+  function enemyFrame(enemy) {
+    const center = hexCenter(enemy.col, enemy.row);
+    const pad = 1.25;
+    return frameFor({
+      minX: center.x - pad,
+      maxX: center.x + pad,
+      minY: center.y - pad,
+      maxY: center.y + pad
+    });
+  }
+  function attackInFlight() {
+    const phase = state?.attack?.phase;
+    return phase === "rolling" || phase === "choose";
+  }
+  function canAttackEnemy(key) {
+    if (!state || state.mode !== "play") return false;
+    if (state.openEnemy !== key) return false;
+    if (state.attackedEnemies?.has(key)) return false;
+    return anyWeaponHasAmmo(state.weapons);
+  }
+  function openEnemy(key) {
+    const enemy = state.enemies.get(key);
+    if (!enemy || state.mode !== "play") return;
+    if (attackInFlight() && state.attack.enemyKey !== key) {
+      pushLog("Finish or skip the attack");
+      return;
+    }
+    state.openKey = null;
+    state.openEnemy = key;
+    if (!state.attack || state.attack.enemyKey !== key) {
+      state.attack = { enemyKey: key, picked: [], phase: "ready", rolls: [], holdMs: 0, holding: false };
+    }
+    beginFocus(enemyFrame(enemy));
+    markDirty();
+  }
+  function toggleMissile(wedge) {
+    const attack = state.attack;
+    if (!attack || attack.phase !== "choose") return;
+    const weapon = weaponOf(state.weapons.installed[wedge]);
+    if (!weaponHasAmmo(weapon)) {
+      pushLog("No ammo left on that weapon");
+      return;
+    }
+    const index = attack.picked.indexOf(wedge);
+    if (index >= 0) attack.picked.splice(index, 1);
+    else attack.picked.push(wedge);
+    attack.picked.sort((a, b) => a - b);
+    markDirty();
+  }
+  function beginAttack() {
+    const attack = state.attack;
+    const enemy = attack && state.enemies.get(attack.enemyKey);
+    if (!attack || attack.phase !== "ready" || !enemy) return;
+    if (!canAttackEnemy(enemy.key)) {
+      if (state.attackedEnemies?.has(enemy.key)) pushLog("Already attacked this enemy this turn");
+      else if (!anyWeaponHasAmmo(state.weapons)) pushLog("No weapons with ammo");
+      return;
+    }
+    const now = performance.now();
+    attack.rolls = [];
+    state.weapons.installed.forEach((item, wedge) => {
+      const count = diceCountFor(item);
+      for (let i = 0; i < count; i++) {
+        attack.rolls.push({ wedge, die: i, value: rollFace(), t0: now });
+      }
+    });
+    attack.picked = [];
+    attack.holdMs = 0;
+    attack.holding = false;
+    attack.phase = "rolling";
+    markDirty();
+  }
+  function skipAttack() {
+    const attack = state.attack;
+    const key = attack?.enemyKey;
+    if (!attack || attack.phase !== "choose" || !key) return;
+    state.attackedEnemies.add(key);
+    state.attack = { enemyKey: key, picked: [], phase: "ready", rolls: [], holdMs: 0, holding: false };
+    pushLog("Attack skipped");
+    markDirty();
+  }
+  function confirmAttack() {
+    const attack = state.attack;
+    const enemy = attack && state.enemies.get(attack.enemyKey);
+    if (!attack || attack.phase !== "choose" || !enemy) return;
+    if (!attack.picked.length) {
+      pushLog("Choose weapons to attack, or hold to skip");
+      return;
+    }
+    const total = attackTotal(state.weapons, attack);
+    for (const wedge of attack.picked) {
+      const weapon = weaponOf(state.weapons.installed[wedge]);
+      weapon.ammo = Math.max(0, weapon.ammo - 1);
+      state.weapons.installed[wedge] = weapon;
+    }
+    const key = enemy.key;
+    state.attackedEnemies.add(key);
+    state.attack = null;
+    applyStrike(enemy, total);
+    if (state.openEnemy === key && state.enemies.has(key)) {
+      state.attack = { enemyKey: key, picked: [], phase: "ready", rolls: [], holdMs: 0, holding: false };
+    } else if (!state.openEnemy) beginFocus(beltFrame());
+    markDirty();
+  }
+  function placeWeaponDie(dieId, index) {
+    const die = state.dice.get(dieId);
+    const weapons = state.weapons;
+    if (!die || !weapons || die.locked || state.mode !== "play") return false;
+    if (index < 0 || index >= weapons.slots.length || weapons.slots[index]) return false;
+    if (die.value !== index + 1) {
+      pushLog(`That slot wants a ${index + 1}`);
+      return false;
+    }
+    if (crewHolding(dieId)) return false;
+    if (!takeFreeDie(die)) return false;
+    weapons.slots[index] = dieId;
+    return true;
+  }
+  function undoWeaponDie(index) {
+    const id = state.weapons?.slots[index];
+    const die = id && state.dice.get(id);
+    if (!die || die.locked) return false;
+    state.weapons.slots[index] = null;
+    returnDieHome(die);
+    return true;
+  }
   function finishRound(toCol) {
+    const fromCol = state.cameraCol;
+    settleWeaponRing();
+    enemyVolley(fromCol);
+    state.attackedEnemies = /* @__PURE__ */ new Set();
+    if (state.attack && (state.attack.phase === "rolling" || state.attack.phase === "choose")) state.attack = null;
+    pruneBoard(state, toCol);
+    if (state.openEnemy && !state.enemies.has(state.openEnemy)) {
+      state.openEnemy = null;
+      state.attack = null;
+    }
     state.cameraCol = toCol;
     visualCameraX = cameraXFor(toCol);
     let leftBehind = 0;
@@ -32232,6 +35760,10 @@ void main() {
         if (die) die.locked = true;
       }
     }
+    for (const id of state.weapons.slots) {
+      const die = id && state.dice.get(id);
+      if (die) die.locked = true;
+    }
     state.energyBreakUsed = false;
     state.rerollUsed = false;
     state.armRelic = null;
@@ -32248,6 +35780,9 @@ void main() {
     }
     rollShipDice();
     ensureSpawned2(state.cameraCol);
+    const arrived = promoteWarnings(state, () => `e${seq++}`);
+    if (arrived.length) pushLog(arrived.map((enemy) => `${enemy.name} arrives`).join(" \xB7 "));
+    if (placeWarning(state, crewAt)) pushLog("A raider is inbound");
     const bits = [`Round ${state.round}`, `energy ${state.energy}`];
     if (drawn.length) bits.push(`drew ${drawn.join(", ")}`);
     if (leftBehind) bits.push(`${leftBehind} crew discarded`);
@@ -32262,6 +35797,8 @@ void main() {
     closeDigPop();
     state.mode = "fly";
     state.openKey = null;
+    state.openEnemy = null;
+    if (state.attack?.phase === "ready") state.attack = null;
     focusAnim = null;
     applyFrame(beltFrame());
     const toCol = state.cameraCol + 1;
@@ -32274,6 +35811,70 @@ void main() {
       dur: reduceMotion ? 160 : 700
     };
     markDirty();
+  }
+  function removeEnemyMesh(key) {
+    const mesh = state?.enemyMeshes?.get(key);
+    if (!mesh) return;
+    scene.remove(mesh);
+    mesh.traverse((obj) => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) {
+        if (Array.isArray(obj.material)) obj.material.forEach((mat) => mat.dispose());
+        else obj.material.dispose();
+      }
+    });
+    state.enemyMeshes.delete(key);
+  }
+  var RAIDER_POSE_X = 0.88;
+  var RAIDER_POSE_Y = -0.52;
+  var RAIDER_SCALE = 0.38;
+  var RAIDER_HOVER = 0.35;
+  var RAIDER_SWAY = 20 * Math.PI / 180;
+  var RAIDER_DROP_MS = 1e3;
+  var raiderUp = new Vector3();
+  var raiderLean = new Vector3(0, 0, 1);
+  var raiderBox = new Box3();
+  var raiderSize = new Vector3();
+  var RAIDER_UP = new Vector3(0, 1, 0).applyEuler(new Euler(RAIDER_POSE_X, RAIDER_POSE_Y, 0, "XYZ")).normalize();
+  function syncEnemyMesh(enemy) {
+    if (!state.enemyMeshes) state.enemyMeshes = /* @__PURE__ */ new Map();
+    let mesh = state.enemyMeshes.get(enemy.key);
+    if (!mesh) {
+      mesh = createRaiderModel(enemy.model || 0);
+      mesh.scale.multiplyScalar(RAIDER_SCALE);
+      mesh.userData.baseScale = mesh.scale.x;
+      raiderBox.setFromObject(mesh);
+      raiderBox.getSize(raiderSize);
+      mesh.userData.span = Math.max(raiderSize.x, raiderSize.y, raiderSize.z);
+      scene.add(mesh);
+      state.enemyMeshes.set(enemy.key, mesh);
+    }
+    if (!enemy.motion) {
+      enemy.motion = {
+        t0: performance.now(),
+        sway: Math.random() * Math.PI * 2,
+        bob: Math.random() * Math.PI * 2
+      };
+    }
+    const now = performance.now();
+    const sec = now * 1e-3;
+    const sway = reduceMotion ? 0 : Math.sin(sec * 1.7 + enemy.motion.sway);
+    const bob = reduceMotion ? 0 : Math.sin(sec * 2.6 + enemy.motion.bob);
+    const drop = reduceMotion ? 1 : Math.min(1, (now - enemy.motion.t0) / RAIDER_DROP_MS);
+    const settle = 1 - (1 - drop) ** 3;
+    const lean = sway * RAIDER_SWAY;
+    const span = mesh.userData.span || RAIDER_SCALE * 2;
+    const along = RAIDER_HOVER + bob * span * 0.1 + (1 - settle) * span;
+    raiderUp.copy(RAIDER_UP).applyAxisAngle(raiderLean, lean);
+    const center = hexCenter(enemy.col, enemy.row);
+    mesh.position.set(
+      center.x + raiderUp.x * along,
+      -center.y + raiderUp.y * along,
+      raiderUp.z * along
+    );
+    mesh.rotation.set(RAIDER_POSE_X, RAIDER_POSE_Y, lean, "XYZ");
+    mesh.scale.setScalar(mesh.userData.baseScale * (1 + bob * 0.1));
+    mesh.visible = true;
   }
   function enqueueMesh(rock) {
     if (meshes.has(rock.key) || meshQueued.has(rock.key)) return;
@@ -32371,6 +35972,18 @@ void main() {
       dice: /* @__PURE__ */ new Map(),
       cargo: [],
       satellites: /* @__PURE__ */ new Map(),
+      enemies: /* @__PURE__ */ new Map(),
+      warnings: /* @__PURE__ */ new Map(),
+      enemyIndex: 0,
+      enemyMeshes: /* @__PURE__ */ new Map(),
+      attackedEnemies: /* @__PURE__ */ new Set(),
+      weapons: freshWeapons(),
+      openEnemy: null,
+      attack: null,
+      craftOpen: false,
+      craftPick: null,
+      craftOre: null,
+      craftBankUid: null,
       nextSatCol: SATELLITE_EVERY,
       energyBreakUsed: false,
       armRelic: null,
@@ -32382,6 +35995,7 @@ void main() {
     for (let i = 0; i < 5; i++) drawOne();
     rollShipDice();
     ensureSpawned2(0);
+    placeWarning(state, crewAt);
     pushLog(`Round 1 \xB7 crew colors ${colors.map((id) => CREW[id].label).join(", ")}`);
     visualCameraX = cameraXFor(0);
     fly = null;
@@ -32475,17 +36089,23 @@ void main() {
     renderer.setSize(cssW, cssH, false);
     view.cssW = cssW;
     view.cssH = cssH;
-    if (focusAnim) {
-      const rock = state?.openKey && state.asteroids.get(state.openKey);
-      focusAnim.to = rock ? frameFor(focusBounds(rock)) : beltFrame();
-    } else if (state?.openKey && state.asteroids.has(state.openKey)) {
-      applyFrame(frameFor(focusBounds(state.asteroids.get(state.openKey))));
-    } else {
-      applyFrame(beltFrame());
-    }
+    const held = focusAnim?.tag === "depart" ? null : heldFrame();
+    if (focusAnim) focusAnim.to = held || beltFrame();
+    else applyFrame(held || beltFrame());
   }
   function fitHeight() {
     return Math.max(1, view.cssH - DICE_BAR);
+  }
+  function heldFrame() {
+    if (state?.openKey) {
+      const rock = state.asteroids.get(state.openKey);
+      if (rock) return frameFor(focusBounds(rock));
+    }
+    if (state?.openEnemy) {
+      const enemy = state.enemies.get(state.openEnemy);
+      if (enemy) return enemyFrame(enemy);
+    }
+    return null;
   }
   function beltFrame() {
     const bounds = hexWorldYBounds(0, ROW_COUNT - 1);
@@ -32506,7 +36126,7 @@ void main() {
     };
   }
   function focusBounds(rock) {
-    const cells = [{ col: rock.col, row: rock.row }, ...neighborsOf(rock.col, rock.row)].filter((cell) => cell.row >= 0 && cell.row < ROW_COUNT);
+    const cells = [{ col: rock.col, row: rock.row }, ...neighborsOf2(rock.col, rock.row)].filter((cell) => cell.row >= 0 && cell.row < ROW_COUNT);
     const flat = 0.5;
     let minX = Infinity;
     let maxX = -Infinity;
@@ -32574,6 +36194,10 @@ void main() {
   function openRock(key) {
     const rock = state?.asteroids.get(key);
     if (!rock || state.mode !== "play") return;
+    if (attackInFlight()) {
+      pushLog("Finish or skip the attack");
+      return;
+    }
     if (digAnim && digAnim.reports[digAnim.index]?.rockKey !== key) return;
     state.openKey = key;
     beginFocus(frameFor(focusBounds(rock)));
@@ -32589,14 +36213,18 @@ void main() {
   }
   function closeFocus() {
     if (!state) return;
+    const wasEnemy = !!state.openEnemy;
+    const wasRock = !!state.openKey;
+    state.openEnemy = null;
+    if (state.attack?.phase === "ready") state.attack = null;
     if (digAnim) closeDigPop();
-    if (!state.openKey && !focusAnim) return;
+    if (!wasRock && !focusAnim && !wasEnemy && !attackInFlight()) return;
     state.openKey = null;
     beginFocus(beltFrame());
     markDirty();
   }
   function syncCamera() {
-    if (!focusAnim && !state?.openKey) view.cameraX = visualCameraX;
+    if (!focusAnim && !state?.openKey && !state?.openEnemy) view.cameraX = visualCameraX;
     const worldLeft = view.cameraX + (0 - view.originSX) / view.scale;
     const worldRight = view.cameraX + (view.cssW - view.originSX) / view.scale;
     const worldTop = view.worldMinY + (0 - view.originSY) / view.scale;
@@ -32619,15 +36247,15 @@ void main() {
       y: view.originSY + (y - view.worldMinY) * view.scale
     };
   }
-  function screenToWorld(px, py) {
+  function screenToWorld(px2, py2) {
     return {
-      x: view.cameraX + (px - view.originSX) / view.scale,
-      y: view.worldMinY + (py - view.originSY) / view.scale
+      x: view.cameraX + (px2 - view.originSX) / view.scale,
+      y: view.worldMinY + (py2 - view.originSY) / view.scale
     };
   }
-  function hexAt(px, py) {
+  function hexAt(px2, py2) {
     if (!state) return null;
-    const world = screenToWorld(px, py);
+    const world = screenToWorld(px2, py2);
     const first = state.cameraCol - 1;
     const last = state.cameraCol + ACTIVE_COLS + 1;
     let best = null;
@@ -32741,6 +36369,22 @@ void main() {
     if (rock.top === 0 && pending("top") || rock.bottom === 0 && pending("bottom")) return false;
     return coreVisible(rock);
   }
+  function drawRetina(ctx, x, y, r) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(214, 236, 255, 0.95)";
+    ctx.lineWidth = Math.max(2, r * 0.09);
+    ctx.lineCap = "butt";
+    const segments = 12;
+    const step = Math.PI * 2 / segments;
+    const gap = step * 0.36;
+    for (let i = 0; i < segments; i++) {
+      const start = -Math.PI / 2 + i * step + gap / 2;
+      ctx.beginPath();
+      ctx.arc(x, y, r, start, start + step - gap);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   function drawRadar(ctx, x, y, r, t) {
     const sweep = Math.max(0, Math.min(1, t));
     ctx.save();
@@ -32818,9 +36462,9 @@ void main() {
       open = easeOut(t);
     }
     const shift = open * r * 0.55;
-    const at = (sign) => ({
-      x: screen.x + north.x * sign * (shift + r * 0.42),
-      y: screen.y + north.y * sign * (shift + r * 0.42)
+    const at = (sign2) => ({
+      x: screen.x + north.x * sign2 * (shift + r * 0.42),
+      y: screen.y + north.y * sign2 * (shift + r * 0.42)
     });
     return { north, r, font, open, shift, top: at(1), bottom: at(-1), core: { x: screen.x, y: screen.y } };
   }
@@ -32833,8 +36477,10 @@ void main() {
   }
   function cellShown(col, row, focusRock, first, last) {
     if (row < 0 || row >= ROW_COUNT) return false;
-    if (!focusRock) return col >= first && col <= last;
-    return hexDistance(col, row, focusRock.col, focusRock.row) <= 1;
+    const enemy = !focusRock && state?.openEnemy ? state.enemies.get(state.openEnemy) : null;
+    const anchor = focusRock || enemy;
+    if (!anchor) return col >= first && col <= last;
+    return hexDistance(col, row, anchor.col, anchor.row) <= 1;
   }
   function roundRect(ctx, x, y, w, h, r) {
     const radius = Math.min(r, w / 2, h / 2);
@@ -32867,6 +36513,14 @@ void main() {
     ctx.strokeStyle = "rgba(48, 28, 14, 0.55)";
     ctx.stroke();
     drawPips(ctx, x, y, size, value, "#1c140e");
+  }
+  function crewReadoutPx(mul) {
+    const zoom = Math.max(0, Math.min(1, (mul || 1) - 1));
+    return 34 + zoom * 16;
+  }
+  function crewReadoutFont(mul, scale = 1) {
+    const zoom = Math.max(0, Math.min(1, (mul || 1) - 1));
+    return Math.max(12, Math.round((13 + zoom * 6) * (scale || 1)));
   }
   function drillBadgeMul(beltScale) {
     const belt = beltScale || view.scale || 1;
@@ -32928,7 +36582,7 @@ void main() {
         continue;
       }
       el.hidden = false;
-      const width = 22 * item.mul;
+      const width = crewReadoutPx(item.mul);
       const height = width * (DRILL_BADGE_H / DRILL_BADGE_W);
       const scale = item.scale || 1;
       el.style.width = `${width * scale}px`;
@@ -32941,7 +36595,7 @@ void main() {
       el.querySelector("path").style.strokeWidth = String(5.2 + zoom * 1.82);
       const span = el.querySelector("span");
       span.textContent = item.hollow ? "" : String(item.value);
-      span.style.fontSize = `${Math.max(8, Math.round(8 * item.mul * scale))}px`;
+      span.style.fontSize = `${crewReadoutFont(item.mul, scale)}px`;
     }
   }
   function drawDrillBadge(_ctx, cx, cy, value, mul, hollow, angle, shaking, scale, spin) {
@@ -32959,15 +36613,15 @@ void main() {
   }
   var hpBadgeQueue = [];
   function hpBadgeWidth(mul) {
-    return 22 * (mul || 1);
+    return crewReadoutPx(mul);
   }
   function hpAnchor(ch, mul) {
     const center = hexCenter(ch.col, ch.row);
     const screen = worldToScreen(center.x, center.y);
     const radius = HEX_R * view.scale;
-    const angle = -Math.PI / 3;
+    const angle = crewMirrored(ch) ? 0 : Math.PI;
     const size = hpBadgeWidth(mul);
-    const dist = Math.max(radius * 0.36, radius - size * 0.62);
+    const dist = Math.max(radius * 0.48, radius - size * 0.5);
     return {
       x: screen.x + Math.cos(angle) * dist,
       y: screen.y + Math.sin(angle) * dist
@@ -33046,7 +36700,7 @@ void main() {
       el.classList.toggle("is-shaking", !!item.shake);
       const span = el.querySelector("span");
       span.textContent = String(item.value);
-      span.style.fontSize = `${Math.max(8, Math.round(8 * item.mul))}px`;
+      span.style.fontSize = `${crewReadoutFont(item.mul)}px`;
     }
   }
   function digFace(rock, side) {
@@ -33106,8 +36760,8 @@ void main() {
   }
   function faceFrame(layout, face, rel) {
     const own = rel === 0 || rel === 1 || rel === 5 ? 1 : -1;
-    const sign = face === "bottom" ? -1 : face === "top" ? 1 : own;
-    const axis = { x: layout.north.x * sign, y: layout.north.y * sign };
+    const sign2 = face === "bottom" ? -1 : face === "top" ? 1 : own;
+    const axis = { x: layout.north.x * sign2, y: layout.north.y * sign2 };
     const perp = { x: -layout.north.y, y: layout.north.x };
     const center = face === "core" ? { x: layout.core.x, y: layout.core.y } : { x: layout.core.x + axis.x * layout.shift, y: layout.core.y + axis.y * layout.shift };
     return { axis, perp, center };
@@ -33251,6 +36905,14 @@ void main() {
       }
       drawDrillBadge(ctx, cx, cy, digValue, mul, link.hollow, drawn.anchor.angle, digShake, scale, spin);
     }
+    const incoming = hoverCrew();
+    if (incoming?.asteroidKey && cellShown(incoming.col, incoming.row, focusRock, first, last)) {
+      const host = state.asteroids.get(incoming.asteroidKey);
+      if (host) {
+        const anchor = digAnchor(incoming, host);
+        drawDrillBadge(ctx, anchor.screen.x, anchor.screen.y, mainAmount(incoming), mul, false, anchor.angle);
+      }
+    }
     for (const link of links) {
       if (link.flight == null || !link.drawn) continue;
       const spot = bezierPoint(link.drawn.curve, easeOut(Math.min(1, link.flight)));
@@ -33278,12 +36940,12 @@ void main() {
       ctx.fillStyle = "#f4f1e8";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      let px = Math.max(10, size * 0.26);
-      ctx.font = `700 ${px}px Trebuchet MS, sans-serif`;
-      const limit = size * 0.82;
-      while (px > 7 && ctx.measureText(label).width > limit) {
-        px -= 1;
-        ctx.font = `700 ${px}px Trebuchet MS, sans-serif`;
+      let px2 = Math.max(12, size * 0.36);
+      ctx.font = `700 ${px2}px Trebuchet MS, sans-serif`;
+      const limit = size * 0.9;
+      while (px2 > 9 && ctx.measureText(label).width > limit) {
+        px2 -= 1;
+        ctx.font = `700 ${px2}px Trebuchet MS, sans-serif`;
       }
       ctx.fillText(label, x + size / 2, y + size / 2);
     }
@@ -33484,12 +37146,18 @@ void main() {
         const screen = worldToScreen(center.x, center.y);
         const rock = state.asteroids.get(keyOf(col, row));
         const spot = legal.find((item) => item.col === col && item.row === row);
-        if (spot && !draggingLineScout()) {
+        if (spot) {
           traceHex(ctx, screen.x, screen.y, radius);
+          const hot = drag.hover && drag.hover.col === col && drag.hover.row === row;
           ctx.fillStyle = rarityUi(spot.host.rarity);
-          ctx.globalAlpha = 0.28;
+          ctx.globalAlpha = hot ? 0.55 : 0.28;
           ctx.fill();
           ctx.globalAlpha = 1;
+          if (hot) {
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#e4c48a";
+            ctx.stroke();
+          }
         }
         if (rock && !meshes.has(rock.key)) {
           ctx.fillStyle = rockScouted(rock) ? rarityUi(rock.rarity) : sideOpen(rock, "top") ? mineralById2[rock.topMineral].hex : sideOpen(rock, "bottom") ? mineralById2[rock.bottomMineral].hex : HIDDEN_ROCK;
@@ -33501,17 +37169,19 @@ void main() {
         }
       }
     }
-    for (const cell of dragScoutCells()) {
-      if (!cellShown(cell.col, cell.row, focusRock, first, last)) continue;
-      const center = hexCenter(cell.col, cell.row);
-      const screen = worldToScreen(center.x, center.y);
-      traceHex(ctx, screen.x, screen.y, radius);
-      ctx.fillStyle = "rgba(255, 186, 110, 0.42)";
-      ctx.fill();
+    const range = dragRange();
+    if (range) {
+      for (const cell of cellsInRange(range.col, range.row, range.range)) {
+        if (!cellShown(cell.col, cell.row, focusRock, first, last)) continue;
+        const center = hexCenter(cell.col, cell.row);
+        const screen = worldToScreen(center.x, center.y);
+        traceHex(ctx, screen.x, screen.y, radius);
+        ctx.fillStyle = "rgba(186, 220, 255, 0.16)";
+        ctx.fill();
+      }
     }
     drawHexGrid(ctx, col0, col1, focusRock, first, last);
     for (const spot of legal) {
-      if (draggingLineScout()) continue;
       if (!cellShown(spot.col, spot.row, focusRock, first, last)) continue;
       const center = hexCenter(spot.col, spot.row);
       const screen = worldToScreen(center.x, center.y);
@@ -33548,6 +37218,10 @@ void main() {
       if (!cellShown(rock.col, rock.row, focusRock, first, last)) continue;
       const center = hexCenter(rock.col, rock.row);
       const screen = worldToScreen(center.x, center.y);
+      if (range && !rock.scouted) {
+        const dist = hexDistance(range.col, range.row, rock.col, rock.row);
+        if (dist > 0 && dist <= range.range) drawRetina(ctx, screen.x, screen.y, radius * 0.82);
+      }
       drawDepths(ctx, rock, screen, radius, badgeMul, focusRock, first, last);
       const scan = scanAnims.find((anim) => anim.key === rock.key);
       if (scan) {
@@ -33617,9 +37291,140 @@ void main() {
       if (!drawnKeys.has(key)) slotSprings.delete(key);
     }
     drawPhase(focusRock, first, last);
+    drawBoardThreats(ctx, radius, first, last);
     queueHpBadges(badgeMul, focusRock, first, last);
     syncDrillBadges();
     syncHpBadges();
+  }
+  function drawBoardThreats(ctx, radius, first, last) {
+    const focusRock = state.openKey ? state.asteroids.get(state.openKey) : null;
+    const mark = (col, row) => worldToScreen(hexCenter(col, row).x, hexCenter(col, row).y);
+    for (const warning of state.warnings.values()) {
+      if (!cellShown(warning.col, warning.row, focusRock, first, last)) continue;
+      const spot = mark(warning.col, warning.row);
+      ctx.beginPath();
+      ctx.arc(spot.x, spot.y, Math.max(10, radius * 0.34), 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(90, 16, 18, 0.92)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ff4d4d";
+      ctx.stroke();
+      ctx.fillStyle = "#ff4d4d";
+      ctx.font = `700 ${Math.max(14, radius * 0.42)}px Trebuchet MS, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("!", spot.x, spot.y + 1);
+    }
+    ensureShipIcons();
+    const liveKeys = /* @__PURE__ */ new Set();
+    const attack = state.attack;
+    const attackKey = attackInFlight() ? attack.enemyKey : null;
+    for (const enemy2 of state.enemies.values()) {
+      liveKeys.add(enemy2.key);
+      syncEnemyMesh(enemy2);
+      if (!cellShown(enemy2.col, enemy2.row, focusRock, first, last)) continue;
+      const spot = mark(enemy2.col, enemy2.row);
+      const focused = state.openEnemy === enemy2.key || attackKey === enemy2.key;
+      ctx.lineWidth = focused ? 2.5 : 1.5;
+      ctx.strokeStyle = focused ? "#f4f1e8" : "#ff5a5a";
+      traceHex(ctx, spot.x, spot.y, radius * 0.78);
+      ctx.stroke();
+      drawEnemyHpBar(ctx, spot.x, spot.y + radius * 0.62, radius * 1.2, enemy2);
+    }
+    if (state.enemyMeshes) {
+      for (const key of [...state.enemyMeshes.keys()]) {
+        if (!liveKeys.has(key)) removeEnemyMesh(key);
+      }
+    }
+    const enemyKey = state.openEnemy || attackKey;
+    const enemy = enemyKey ? state.enemies.get(enemyKey) : null;
+    if (!enemy) return;
+    const showWedges = !!state.openEnemy || attackInFlight();
+    if (!showWedges) return;
+    for (const cell of wedgesAround(enemy.col, enemy.row)) {
+      if (!cellShown(cell.col, cell.row, null, first, last)) continue;
+      const spot = mark(cell.col, cell.row);
+      const weapon = weaponOf(state.weapons.installed[cell.wedge]);
+      const picked = attack?.picked.includes(cell.wedge);
+      const spent = !weaponHasAmmo(weapon);
+      const color = highlightColor(weapon);
+      traceHex(ctx, spot.x, spot.y, radius * 0.72);
+      ctx.fillStyle = picked ? "rgba(228, 196, 138, 0.35)" : "rgba(8, 12, 20, 0.55)";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = spent ? "rgba(255,255,255,0.25)" : color;
+      ctx.stroke();
+      const damage = weaponBaseDamage(weapon, state.weapons.level);
+      drawAmmoSprites(ctx, spot.x, spot.y - radius * 0.28, radius * 0.55, weapon);
+      ctx.fillStyle = spent ? "rgba(255,255,255,0.45)" : "#fff";
+      ctx.font = `700 ${Math.max(11, radius * 0.2)}px Trebuchet MS, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`\u2738 ${damage}`, spot.x, spot.y + radius * 0.22);
+      if (attack?.phase === "choose" && !spent) {
+        hits.push({ x: spot.x - radius * 0.7, y: spot.y - radius * 0.7, w: radius * 1.4, h: radius * 1.4, kind: "missile", wedge: cell.wedge });
+      }
+      const rolls = attack?.rolls.filter((item) => item.wedge === cell.wedge) || [];
+      const side = cell.wedge <= 2 ? 1 : -1;
+      rolls.forEach((roll, index) => {
+        const here = hexCenter(cell.col, cell.row);
+        const age = Math.min(1, (performance.now() - roll.t0) / 700);
+        const spread = (index - (rolls.length - 1) / 2) * HEX_R * 0.32;
+        const out = worldToScreen(
+          here.x + side * HEX_R * 0.95 * age,
+          here.y + spread
+        );
+        const spinning = attack.phase === "rolling" && age < 1;
+        const face = spinning ? 1 + Math.floor(performance.now() / 70 % 6) : roll.value;
+        const size = Math.max(20, radius * 0.38);
+        drawDieFace(ctx, out.x - size / 2, out.y - size / 2, size, face);
+        if (spent) {
+          ctx.fillStyle = "rgba(40,44,52,0.55)";
+          ctx.fillRect(out.x - size / 2, out.y - size / 2, size, size);
+        }
+      });
+    }
+  }
+  function drawEnemyHpBar(ctx, x, y, width, enemy) {
+    const h = Math.max(6, width * 0.08);
+    const left = x - width / 2;
+    const pct = enemy.maxHp > 0 ? enemy.hp / enemy.maxHp : 0;
+    ctx.fillStyle = "#1c2433";
+    ctx.fillRect(left, y, width, h);
+    ctx.fillStyle = "#ff5a5a";
+    ctx.fillRect(left, y, width * pct, h);
+    for (const mark of HP_MARKS) {
+      const mx = left + width * (mark / 100);
+      ctx.fillStyle = enemy.markings?.[mark] ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.2)";
+      ctx.fillRect(mx - 1, y - 1, 2, h + 2);
+    }
+    ctx.fillStyle = "#fff";
+    ctx.font = `700 ${Math.max(9, width * 0.11)}px Trebuchet MS, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(`${enemy.hp}/${enemy.maxHp}`, x, y + h + 2);
+  }
+  function drawAmmoSprites(ctx, x, y, size, weapon) {
+    const w = weaponOf(weapon);
+    const casing = !w.oreType && w.id !== "basic";
+    const icon = missileIcon(w.model ?? 0, { casing });
+    const gap = size * 0.08;
+    const total = w.maxAmmo || AMMO_DEFAULT;
+    const startX = x - (total * size + (total - 1) * gap) / 2;
+    for (let i = 0; i < total; i++) {
+      const spent = i >= w.ammo;
+      const dx = startX + i * (size + gap);
+      if (icon?.complete) {
+        if (spent) ctx.filter = "grayscale(1) brightness(0.55)";
+        ctx.drawImage(icon, dx, y - size / 2, size, size);
+        ctx.filter = "none";
+      } else {
+        ctx.fillStyle = spent ? "rgba(120,120,120,0.45)" : highlightColor(w);
+        ctx.beginPath();
+        ctx.ellipse(dx + size / 2, y, size * 0.28, size * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
   function hidePhaseLayer() {
     const canvas = document.getElementById("phaseLayer");
@@ -34180,10 +37985,38 @@ void main() {
       (id) => DEFS[id].rarity
     );
     const relicPools = poolsByRarity(Object.keys(RELICS), (id) => RELICS[id].rarity);
+    const casingPool = casingPools();
     const fill2 = (trackLevel, pools, make) => shopColumns(trackLevel).map((slot) => {
       const id = rollShopRarity(slot.level, pools);
       return id ? make(id, slot) : null;
     }).filter(Boolean);
+    const casingColumns = shopColumns(Math.max(state.amenity.level, state.cpu.level));
+    let casings = casingColumns.map((slot) => {
+      const id = rollShopRarity(slot.level, casingPool);
+      if (!id) return null;
+      const level = Math.max(1, Math.min(3, Math.ceil(slot.level / 5)));
+      const def = scaledCasing(id, level);
+      return {
+        slot: slot.id,
+        slotLevel: slot.level,
+        casingId: id,
+        level: def.level,
+        price: def.shopCost,
+        bought: false
+      };
+    }).filter(Boolean);
+    if (!casings.length) {
+      const fallback = casingDefs()[0];
+      const def = scaledCasing(fallback.id, 1);
+      casings = [{
+        slot: "A",
+        slotLevel: 1,
+        casingId: fallback.id,
+        level: 1,
+        price: def.shopCost,
+        bought: false
+      }];
+    }
     return {
       retired: false,
       crew: fill2(state.amenity.level, crewPools, (defId, slot) => ({
@@ -34200,7 +38033,8 @@ void main() {
         relicId,
         price: RELICS[relicId].cost,
         bought: false
-      }))
+      })),
+      casings
     };
   }
   function buyShop(row, index) {
@@ -34214,11 +38048,26 @@ void main() {
       pushLog("Cargo is full");
       return;
     }
+    if (row === "casings" && state.weapons.bank.length >= BANK_MAX) {
+      pushLog("The crafted bay is full");
+      return;
+    }
     state.astrium -= offer.price;
     offer.bought = true;
     if (row === "crew") {
       state.discard.push({ uid: `c${seq++}`, defId: offer.defId, color: offer.color });
       pushLog(`Hired ${DEFS[offer.defId].name} \xB7 sent to discard`);
+    } else if (row === "casings") {
+      const def = scaledCasing(offer.casingId, offer.level);
+      state.weapons.bank.push({
+        uid: `m${seq++}`,
+        kind: "casing",
+        id: offer.casingId,
+        level: offer.level,
+        cost: def.cost,
+        oreType: null
+      });
+      pushLog(`Bought ${def.name} casing lvl ${def.level}`);
     } else {
       state.cargo.push({ uid: `r${seq++}`, id: offer.relicId, bearer: null });
       pushLog(`Bought ${RELICS[offer.relicId].name}`);
@@ -34255,6 +38104,8 @@ void main() {
     if (!state.shop) state.shop = stockShop();
     state.mode = "astrium";
     state.openKey = null;
+    state.openEnemy = null;
+    if (state.attack?.phase === "ready") state.attack = null;
     focusAnim = null;
     applyFrame(beltFrame());
     markDirty();
@@ -34267,17 +38118,188 @@ void main() {
   function dieHtml(die, placed) {
     return `<button type="button" class="die" data-die="${die.id}" data-placed="${placed ? "1" : "0"}" data-locked="${die.locked ? "1" : "0"}" aria-label="Die showing ${die.value}">${dieFaceHtml(die.value)}</button>`;
   }
-  function hitAt(px, py) {
+  function compositionText(rock) {
+    const top = sideOpen(rock, "top") ? mineralById2[rock.topMineral].name : null;
+    const bottom = sideOpen(rock, "bottom") ? mineralById2[rock.bottomMineral].name : null;
+    if (!top && !bottom) return "UNKNOWN";
+    if (top && bottom) return top === bottom ? top : `${top} / ${bottom}`;
+    return `${top || bottom} / UNKNOWN`;
+  }
+  function digProgressText(rock) {
+    const total = rock.deckSize || rock.deck.length;
+    const dug = Math.max(0, total - rock.deck.length);
+    return `${dug}/${total}`;
+  }
+  function hexBox(col, row) {
+    const center = hexCenter(col, row);
+    const screen = worldToScreen(center.x, center.y);
+    const radius = HEX_R * view.scale;
+    return { x: screen.x - radius, y: screen.y - radius, w: radius * 2, h: radius * 2 };
+  }
+  function mapHover(px2, py2) {
+    for (const ch2 of crewList()) {
+      const actor = crewActors.get(ch2.uid);
+      if (!actor || actor.el.hidden) continue;
+      const w = SPRITE_W * actor.scale;
+      const h = SPRITE_H * actor.scale;
+      if (px2 >= actor.x && px2 <= actor.x + w && py2 >= actor.y && py2 <= actor.y + h) {
+        return { kind: "crew", crew: ch2, box: { x: actor.x, y: actor.y, w, h } };
+      }
+    }
+    const hex = hexAt(px2, py2);
+    if (!hex) return null;
+    const { first, last } = columnWindow();
+    const focusRock = state.openKey ? state.asteroids.get(state.openKey) : null;
+    if (!cellShown(hex.col, hex.row, focusRock, first, last)) return null;
+    const ch = crewAt(hex.col, hex.row);
+    if (ch) return { kind: "crew", crew: ch, box: hexBox(hex.col, hex.row) };
+    const rock = state.asteroids.get(keyOf(hex.col, hex.row));
+    if (rock) return { kind: "rock", rock, box: hexBox(hex.col, hex.row) };
+    return null;
+  }
+  function placeMapTip(tip, box) {
+    const view2 = overlay.getBoundingClientRect();
+    const gap = 16;
+    tip.style.left = "0px";
+    tip.style.top = "0px";
+    const size = tip.getBoundingClientRect();
+    const anchorLeft = view2.left + box.x;
+    const anchorTop = view2.top + box.y;
+    let left = anchorLeft + box.w + gap;
+    let top = anchorTop + box.h / 2 - size.height / 2;
+    if (left + size.width > window.innerWidth - 8) left = anchorLeft - gap - size.width;
+    if (top < 8) top = 8;
+    if (top + size.height > window.innerHeight - 8) top = Math.max(8, window.innerHeight - 8 - size.height);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+  function syncMapTip() {
+    const tip = document.getElementById("mapTip");
+    if (!tip) return;
+    const hide = (resetHold) => {
+      tip.hidden = true;
+      mapTipSig = "";
+      if (resetHold) mapTipHold = null;
+    };
+    if (!mapPointer || !state || state.mode !== "play" || drag || openPile || state.craftOpen || gameScreen.hidden) {
+      hide(true);
+      return;
+    }
+    if (document.elementFromPoint(mapPointer.x, mapPointer.y) !== overlay) {
+      hide(true);
+      return;
+    }
+    const point = localPoint({ clientX: mapPointer.x, clientY: mapPointer.y });
+    const hover = mapHover(point.x, point.y);
+    if (!hover) {
+      hide(true);
+      return;
+    }
+    const id = hover.kind === "crew" ? `c:${hover.crew.uid}` : `r:${hover.rock.key}`;
+    const now = performance.now();
+    if (!mapTipHold || mapTipHold.id !== id) {
+      mapTipHold = { id, t0: now };
+      hide(false);
+      return;
+    }
+    if (now - mapTipHold.t0 < 1e3) {
+      hide(false);
+      return;
+    }
+    const sig = hover.kind === "crew" ? `${id}:${mainAmount(hover.crew)}` : `${id}:${compositionText(hover.rock)}:${digProgressText(hover.rock)}`;
+    if (sig !== mapTipSig) {
+      mapTipSig = sig;
+      tip.innerHTML = hover.kind === "crew" ? `<p class="map-tip__name">${esc(DEFS[hover.crew.defId].name)}</p><p>${esc(DEFS[hover.crew.defId].ability)}</p><p>Power ${mainAmount(hover.crew)}</p>` : `<p class="map-tip__name">${esc(compositionText(hover.rock))}</p><p>Dig ${digProgressText(hover.rock)}</p>`;
+    }
+    tip.hidden = false;
+    placeMapTip(tip, hover.box);
+  }
+  function hitAt(px2, py2) {
     for (let i = hits.length - 1; i >= 0; i--) {
       const hit = hits[i];
-      if (px >= hit.x && px <= hit.x + hit.w && py >= hit.y && py <= hit.y + hit.h) return hit;
+      if (px2 >= hit.x && px2 <= hit.x + hit.w && py2 >= hit.y && py2 <= hit.y + hit.h) return hit;
     }
     return null;
   }
+  function enemyMeterHtml(enemy) {
+    const pct = enemy.maxHp > 0 ? 100 * enemy.hp / enemy.maxHp : 0;
+    const ticks = HP_MARKS.map((mark) => {
+      const on = enemy.markings?.[mark] ? " is-live" : " is-spent";
+      return `<i class="meter__tick${on}" style="left:${mark}%" title="${mark}%"></i>`;
+    }).join("");
+    const tiers = HP_MARKS.map((mark) => {
+      const done = !enemy.markings?.[mark];
+      return `<li class="${done ? "is-done" : ""}">${mark}%</li>`;
+    }).join("");
+    return `
+    <div class="meter" aria-label="Enemy HP">
+      <div class="meter__fill" style="width:${pct}%;background:#ff5a5a"></div>
+      ${ticks}
+    </div>
+    <ul class="tiers">${tiers}</ul>
+    <p class="muted">HP ${enemy.hp} / ${enemy.maxHp}</p>
+  `;
+  }
+  function attackActionHtml() {
+    const attack = state?.attack;
+    const enemyKey = state?.openEnemy || attack?.enemyKey;
+    const enemy = enemyKey ? state.enemies.get(enemyKey) : null;
+    if (!enemy || !attack) return "";
+    const picked = attack.picked?.length || 0;
+    if (attack.phase === "ready" && state.openEnemy === enemy.key) {
+      const blocked = state.attackedEnemies?.has(enemy.key) ? "Already attacked" : !anyWeaponHasAmmo(state.weapons) ? "No ammo" : "";
+      if (blocked) return `<span class="focus-attack__note">${esc(blocked)}</span>`;
+      return `<button type="button" data-attack-start ${canAttackEnemy(enemy.key) ? "" : "disabled"}>Attack!</button>`;
+    }
+    if (attack.phase === "choose") {
+      const hold = Math.min(1, (attack.holdMs || 0) / SKIP_HOLD_MS);
+      return `
+      <button type="button" data-attack-fire ${picked ? "" : "disabled"}>Fire ${picked || ""}</button>
+      <button type="button" class="hold-skip" data-skip-hold>
+        <span class="hold-skip__fill" style="width:${(hold * 100).toFixed(1)}%"></span>
+        <span class="hold-skip__label">Hold to Skip</span>
+      </button>
+    `;
+    }
+    if (attack.phase === "rolling") return `<span class="focus-attack__note">Rolling\u2026</span>`;
+    return "";
+  }
+  function renderFocusAttack() {
+    const slot = document.getElementById("focusAttack");
+    const back = document.getElementById("focusBack");
+    if (!slot || !back) return;
+    const focused = !!(state?.openEnemy || state?.openKey);
+    const midAttack = attackInFlight();
+    const showNav = focused || midAttack;
+    focusNav.hidden = !showNav;
+    back.hidden = !focused;
+    const html = attackActionHtml();
+    slot.hidden = !html;
+    slot.innerHTML = html;
+  }
   function renderFocus() {
+    renderFocusAttack();
+    const enemy = state?.openEnemy ? state.enemies.get(state.openEnemy) : null;
+    if (enemy) {
+      focusInfo.hidden = false;
+      const attack = state.attack;
+      const activatedValues = attack?.phase === "choose" ? attack.rolls.filter((roll) => attack.picked.includes(roll.wedge)).map((roll) => roll.value) : [];
+      const pair = activatedValues.length >= 2 && attackHasPair(activatedValues);
+      const trio = activatedValues.length >= 3 && attackHasTrio(activatedValues);
+      const notes = [
+        attack?.phase === "choose" ? "Choose weapons to attack." : "",
+        pair ? "Pair ready" : "",
+        trio ? "Trio ready" : ""
+      ].filter(Boolean).join(" \xB7 ");
+      focusInfo.innerHTML = `
+      <div class="focus-info__head"><strong>${esc(enemy.name)} ${enemy.level}</strong></div>
+      ${enemyMeterHtml(enemy)}
+      ${notes ? `<p class="muted">${esc(notes)}</p>` : ""}
+    `;
+      return;
+    }
     const rock = state?.openKey ? state.asteroids.get(state.openKey) : null;
     focusInfo.hidden = !rock;
-    focusNav.hidden = !rock;
     if (!rock) {
       scrollDrawn = false;
       return;
@@ -35098,6 +39120,72 @@ void main() {
     dialogEl.hidden = true;
     dialogEl.innerHTML = "";
   }
+  var NEBULA_SEED = 23;
+  var nebulaCache = /* @__PURE__ */ new Map();
+  var nebulaBaker = null;
+  function nebulaBackground(accent) {
+    if (nebulaCache.has(accent)) return nebulaCache.get(accent);
+    try {
+      if (!nebulaBaker) {
+        const renderer3 = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer3.setPixelRatio(1);
+        const scene3 = new Scene();
+        const camera3 = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
+        camera3.position.z = 1;
+        const mat2 = new ShaderMaterial({
+          uniforms: {
+            seed: { value: NEBULA_SEED },
+            aspect: { value: 1 },
+            tint: { value: new Color(accent) }
+          },
+          vertexShader: "varying vec2 uvv;void main(){uvv=uv;gl_Position=vec4(position.xy,0.,1.);}",
+          fragmentShader: `precision highp float;varying vec2 uvv;uniform float seed,aspect;uniform vec3 tint;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+seed*17.3)*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=mat2(1.6,-1.2,1.2,1.6)*p;a*=.5;}return s;}
+void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float r=fb(p+4.*q);float cloud=pow(smoothstep(.25,.8,r),1.7);vec3 c=vec3(.012,.017,.045)+cloud*(tint*.85+vec3(.12,.08,.24));c+=pow(cloud,3.)*.5;vec2 st=uvv*vec2(150.*aspect,150.);float h=hash(floor(st));float star=step(.988,h)*smoothstep(.17,0.,length(fract(st)-.5));c+=star*vec3(.8,.9,1.);gl_FragColor=vec4(c,1.);}`
+        });
+        scene3.add(new Mesh(new PlaneGeometry(2, 2), mat2));
+        nebulaBaker = { renderer: renderer3, scene: scene3, camera: camera3, mat: mat2 };
+      }
+      const { renderer: renderer2, scene: scene2, camera: camera2, mat } = nebulaBaker;
+      const w = 426;
+      const h = 232;
+      renderer2.setSize(w, h, false);
+      mat.uniforms.seed.value = NEBULA_SEED;
+      mat.uniforms.aspect.value = w / h;
+      mat.uniforms.tint.value.set(accent);
+      renderer2.render(scene2, camera2);
+      const url = renderer2.domElement.toDataURL("image/jpeg", 0.86);
+      nebulaCache.set(accent, url);
+      return url;
+    } catch (_) {
+      nebulaCache.set(accent, "");
+      return "";
+    }
+  }
+  function crewMark(color) {
+    const frame2 = 'viewBox="-20 -22 40 46" aria-hidden="true"';
+    if (color === "red") {
+      return `<svg ${frame2}><path fill="currentColor" d="M0-15C12-5 16 4 10 11C2 20-15 12-12 1Q-8-5-5-8Q-5 0 0-15Z"/></svg>`;
+    }
+    if (color === "blue") {
+      return `<svg ${frame2}><path fill="currentColor" d="M0-15C4-7 13 1 12 7C10 20-12 18-12 7C-13 1-4-7 0-15Z"/></svg>`;
+    }
+    if (color === "green") {
+      return `<svg ${frame2}><path fill="currentColor" d="M-12 12Q-20-13 14-14Q15 15-12 12Z"/><path d="M-12 12L8-8" fill="none" stroke="#163b28" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+    }
+    if (color === "white") {
+      return `<svg ${frame2}><path fill="currentColor" fill-rule="evenodd" d="M14 0A14 14 0 1 0-14 0A14 14 0 1 0 14 0M18-5A12 12 0 1 1-6-5A12 12 0 1 1 18-5Z"/></svg>`;
+    }
+    return `<svg ${frame2}><ellipse cx="0" cy="0" rx="15" ry="8" fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(-25.8)"/><circle cx="0" cy="0" r="7" fill="currentColor"/></svg>`;
+  }
+  function toughnessShield(hp) {
+    return `<svg class="dossier__hp" viewBox="-2 -8 104 112" role="img" aria-label="Toughness ${hp}">
+    <path d="M8 6Q50-3.5 92 6Q98 10 96 25C96 62 78 82 50 99C22 82 4 62 4 25Q2 10 8 6Z"/>
+    <text x="50" y="43" text-anchor="middle" dominant-baseline="central">${hp}</text>
+  </svg>`;
+  }
   function abilityName(ability) {
     const tagged = /^(?:Activate|Deploy) - (.+)$/.exec(ability);
     if (tagged) return tagged[1];
@@ -35110,9 +39198,259 @@ void main() {
   function slotMarks(def) {
     if (def.pattern === "counter") return [`${def.threshold}+`];
     if (def.pattern === "exact") return def.faces.map(String);
-    if (def.pattern === "straight") return ["a", "b", "c"].slice(0, def.slots);
     if (SLOT_LABELS[def.pattern]) return SLOT_LABELS[def.pattern].slice(0, def.slots);
     return Array(def.slots).fill("X");
+  }
+  function dossierHtml(card, retire) {
+    const def = DEFS[card.defId];
+    const cost = energyCost(def);
+    const broke = !DEBUG && cost > state.energy;
+    const ink = CARD_INK[card.color] || CARD_INK.blue;
+    const nebula2 = nebulaBackground(ink.accent);
+    const faces = slotMarks(def).map((mark) => /^[1-6]$/.test(mark) ? `<span class="dossier__die">${dieFaceHtml(Number(mark))}</span>` : `<span class="dossier__pip">${esc(mark)}</span>`).join("");
+    const retireBtn = retire ? `<button type="button" class="dossier__retire" data-retire="${card.uid}">Retire \xB7 \u2726 ${amountText(def.cost)}</button>` : "";
+    return `<article class="dossier ${broke ? "is-broke" : "is-playable"}" data-card="${card.uid}" style="--accent:${ink.accent};--light:${ink.light};--dark:${ink.dark}">
+      <header class="dossier__namebar"><h3 class="dossier__name">${esc(def.name)}</h3></header>
+      <div class="dossier__frame" style="${nebula2 ? `background-image:url('${nebula2}')` : ""}">
+        <img src="${BODY_SRC[card.color]}" alt="" draggable="false">
+        <img src="img/h0.png" alt="" draggable="false">
+      </div>
+      <div class="dossier__banner" style="color:${ink.light}">${crewMark(card.color)}</div>
+      <div class="dossier__cost" title="Requires ${cost} energy">${cost}</div>
+      <div class="dossier__drag"></div>
+      <p class="dossier__ability">${esc(def.ability)}</p>
+      <footer class="dossier__foot">
+        <div class="dossier__active">${faces}<span class="dossier__gt">\u203A</span><span class="dossier__power">${def.base}</span></div>
+      </footer>
+      ${toughnessShield(def.hp)}
+      ${retireBtn}
+    </article>`;
+  }
+  function ammoHtml(weapon) {
+    const w = weaponOf(weapon);
+    const casing = !w.oreType && w.id !== "basic";
+    const icon = missileIcon(w.model ?? 0, { casing });
+    const src = icon?.src || "";
+    const cells = Array.from({ length: w.maxAmmo || AMMO_DEFAULT }, (_, index) => {
+      const spent = index >= w.ammo;
+      return `<span class="ammo-pip${spent ? " is-spent" : ""}" style="--accent:${highlightColor(w)}">${src ? `<img src="${src}" alt="">` : ""}</span>`;
+    }).join("");
+    return `<span class="ammo-row" title="Ammo ${w.ammo}/${w.maxAmmo}">${cells}</span>`;
+  }
+  function renderWeaponBay() {
+    const root = document.getElementById("weaponRing");
+    const level = document.getElementById("weaponLevel");
+    if (!root || !state?.weapons) return;
+    ensureShipIcons();
+    const weapons = state.weapons;
+    const layout = ringLayout();
+    const activatedValues = state.attack?.phase === "choose" ? state.attack.rolls.filter((roll) => state.attack.picked.includes(roll.wedge)).map((roll) => roll.value) : [];
+    const pair = activatedValues.length >= 2 && attackHasPair(activatedValues);
+    const dragDie = drag && drag.kind === "die" ? state.dice.get(drag.dieId) : null;
+    if (level) {
+      level.textContent = String(weapons.level).padStart(2, "0");
+      level.parentElement.classList.toggle("is-glow", performance.now() < weapons.glowUntil);
+    }
+    const lines = layout.wedges.map((wedge) => `<line x1="${wedge.line.x1}" y1="${wedge.line.y1}" x2="${wedge.line.x2}" y2="${wedge.line.y2}"></line>`).join("");
+    const fills = layout.wedges.map((wedge, index) => {
+      const lit = !!weapons.slots[index];
+      const weapon = weaponOf(weapons.installed[index]);
+      const paired = pair && weapon.ability?.type === "pair";
+      const hot = !lit && dragDie && !dragDie.locked && dragDie.value === wedge.face;
+      return `<polygon points="${wedge.points}" data-weapon-wedge="${index}" data-face="${wedge.face}" class="${lit ? "is-lit" : ""}${paired ? " is-pair" : ""}${hot ? " is-hot" : ""}"></polygon>`;
+    }).join("");
+    const slots = layout.wedges.map((wedge, index) => {
+      const id = weapons.slots[index];
+      const die = id && state.dice.get(id);
+      const hot = !die && dragDie && dragDie.value === wedge.face && !dragDie.locked;
+      return `<button type="button" class="weapon-slot${die ? " is-filled" : ""}${hot ? " is-hot" : ""}" data-weapon-slot="${index}" data-face="${wedge.face}" style="left:${wedge.slot.x}%;top:${wedge.slot.y}%" aria-label="Weapon slot ${wedge.face}">${die ? dieFaceHtml(die.value) : wedge.face}</button>`;
+    }).join("");
+    const labels = layout.wedges.map((wedge, index) => {
+      const weapon = weaponOf(weapons.installed[index]);
+      const damage = weaponBaseDamage(weapon, weapons.level);
+      const spent = !weaponHasAmmo(weapon) ? " is-used" : "";
+      return `<div class="weapon-label${spent}" style="left:${wedge.label.x}%;top:${wedge.label.y}%"><b>\u2738 ${damage}</b>${ammoHtml(weapon)}<span>${esc(weapon.name)}</span></div>`;
+    }).join("");
+    root.innerHTML = `
+    <svg class="weapon-ring__svg" viewBox="0 0 100 100" aria-hidden="true">${fills}${lines}</svg>
+    ${slots}
+    ${labels}
+  `;
+  }
+  function renderCraft() {
+    const pop = document.getElementById("craftPop");
+    if (!pop) return;
+    document.getElementById("btnCraft")?.classList.toggle("is-open", !!state?.craftOpen);
+    if (!state?.craftOpen) {
+      pop.hidden = true;
+      pop.innerHTML = "";
+      return;
+    }
+    ensureShipIcons();
+    placeOverMap(pop);
+    pop.hidden = false;
+    const recipes = casingDefs().map((base) => scaledCasing(base.id, 1));
+    const rows2 = recipes.map((casing) => {
+      const afford = canAfford(state, casing.cost);
+      const selected = state.craftPick === casing.id;
+      const icon = missileIcon(casing.model ?? 0, { casing: true });
+      return `<article class="craft-recipe${afford ? "" : " is-poor"}${selected ? " is-pick" : ""}">
+      <div class="craft-recipe__art">${icon ? `<img src="${icon.src}" alt="">` : ""}</div>
+      <div>
+        <h3>${esc(casing.name)} casing</h3>
+        <p class="craft-recipe__cost">${esc(costText(casing.cost))} \xB7 ${esc(casing.rarity)}</p>
+        <p class="craft-recipe__text">\u2738 ${casing.damage} \xB7 ${esc(casing.text)}</p>
+      </div>
+      <button type="button" data-craft="${casing.id}" ${afford ? "" : "disabled"}>${selected ? "Selected" : "Craft"}</button>
+    </article>`;
+    }).join("");
+    const craftLevel = state.craftBankUid ? state.weapons.bank.find((item) => item.uid === state.craftBankUid)?.level || 1 : 1;
+    const orePick = state.craftPick ? `<div class="craft-replace"><p>Pay with which ore?</p>${activeMinerals().map((mineral) => {
+      const def = scaledCasing(state.craftPick, craftLevel);
+      const ok = canAffordOreAmount(state, def.cost, mineral.id);
+      const on = state.craftOre === mineral.id ? " is-on" : "";
+      return `<button type="button" class="${on}" data-craft-ore="${mineral.id}" ${ok ? "" : "disabled"}>${esc(mineral.name)} ${def.cost}</button>`;
+    }).join("")}</div>
+    <div class="craft-replace"><p>Install on which slot?</p>${state.weapons.installed.map((item, index) => `<button type="button" data-replace="${index}" ${state.craftOre ? "" : "disabled"}>${index + 1} \xB7 ${esc(weaponOf(item).name)}</button>`).join("")}</div>` : "";
+    const bank = Array.from({ length: BANK_MAX }, (_, index) => {
+      const item = state.weapons.bank[index];
+      if (!item) return '<div class="craft-bank__slot"></div>';
+      if (item.kind === "casing") {
+        const def = scaledCasing(item.id, item.level || 1);
+        return `<div class="craft-bank__slot is-filled"><span>${esc(def.name)} casing ${def.level}</span><button type="button" data-bank-craft="${item.uid}">Craft</button><button type="button" data-salvage="${item.uid}">Salvage</button></div>`;
+      }
+      const label = weaponOf(item.weapon || item).name;
+      return `<div class="craft-bank__slot is-filled"><span>${esc(label)}</span><button type="button" data-salvage="${item.uid}">Salvage</button></div>`;
+    }).join("");
+    pop.innerHTML = `
+    <div class="craft-pop__head"><h2>Weapon casings</h2><button type="button" data-craft-close>Close</button></div>
+    <div class="craft-pop__scroll">
+      ${rows2}
+      ${orePick}
+      <h3 class="craft-bank__title">Bay</h3>
+      <div class="craft-bank">${bank}</div>
+    </div>
+  `;
+  }
+  function placeOverMap(el) {
+    if (!el || !viewEl) return;
+    const rect = viewEl.getBoundingClientRect();
+    el.style.left = `${rect.left}px`;
+    el.style.top = `${rect.top}px`;
+    el.style.width = `${rect.width}px`;
+    el.style.height = `${rect.height}px`;
+  }
+  function placePilePop() {
+    placeOverMap(document.getElementById("pilePop"));
+    if (state?.craftOpen) placeOverMap(document.getElementById("craftPop"));
+  }
+  function renderPilePop() {
+    const pop = document.getElementById("pilePop");
+    if (!pop) return;
+    const open = openPile === "deck" || openPile === "discard";
+    const boardLock = !!(open || state?.craftOpen);
+    gameScreen.classList.toggle("is-pile", boardLock && !!state);
+    const lock = document.getElementById("pileLock");
+    if (lock) lock.hidden = !boardLock || !state;
+    document.getElementById("deckPile")?.classList.toggle("is-open", openPile === "deck");
+    document.getElementById("discardPile")?.classList.toggle("is-open", openPile === "discard");
+    const pile = openPile === "deck" ? state?.deck : openPile === "discard" ? state?.discard : null;
+    if (!pile) {
+      pileSig = "";
+      pop.hidden = true;
+      pop.innerHTML = "";
+      return;
+    }
+    placePilePop();
+    const sig = `${openPile}:${pile.map((card) => card.uid).join(",")}`;
+    if (sig === pileSig && !pop.hidden) return;
+    const scrollTop = pop.querySelector(".pile-pop__scroll")?.scrollTop || 0;
+    pileSig = sig;
+    const title = openPile === "deck" ? "Deck" : "Discard";
+    const cards = [...pile].reverse();
+    pop.hidden = false;
+    pop.innerHTML = `
+    <div class="pile-pop__head">
+      <h2>${title} <span class="muted">${cards.length}</span></h2>
+    </div>
+    <div class="pile-pop__scroll">
+      ${cards.length ? cards.map((card) => `<div class="pile-pop__card">${dossierHtml(card, false)}</div>`).join("") : '<p class="muted pile-pop__empty">Empty</p>'}
+    </div>
+  `;
+    const scroller = pop.querySelector(".pile-pop__scroll");
+    if (scroller) scroller.scrollTop = scrollTop;
+  }
+  function togglePile(which) {
+    if (state) {
+      state.craftOpen = false;
+      state.craftPick = null;
+    }
+    openPile = openPile === which ? null : which;
+    if (!openPile) pileSig = "";
+    renderPilePop();
+    if (state?.craftOpen === false) renderCraft();
+  }
+  function toggleCraft() {
+    if (!state || state.mode === "fly") return;
+    if (state.attack && (state.attack.phase === "rolling" || state.attack.phase === "choose")) {
+      pushLog("Finish or skip the attack");
+      markDirty();
+      return;
+    }
+    openPile = null;
+    pileSig = "";
+    state.craftOpen = !state.craftOpen;
+    if (!state.craftOpen) {
+      state.craftPick = null;
+      state.craftOre = null;
+    }
+    markDirty();
+  }
+  function craftReplace(index) {
+    const casingId = state.craftPick;
+    const oreType = state.craftOre;
+    if (!casingId || !oreType || index < 0 || index >= state.weapons.installed.length) return;
+    const bankItem = state.craftBankUid ? state.weapons.bank.find((item) => item.uid === state.craftBankUid) : null;
+    const level = bankItem?.level || 1;
+    const def = scaledCasing(casingId, level);
+    if (!canAffordOreAmount(state, def.cost, oreType)) return;
+    if (!bankItem && state.weapons.bank.length >= BANK_MAX) {
+      pushLog("The crafted bay is full");
+      return;
+    }
+    payOreAmount(state, def.cost, oreType);
+    if (bankItem) {
+      state.weapons.bank = state.weapons.bank.filter((item) => item.uid !== bankItem.uid);
+    }
+    const previous = weaponOf(state.weapons.installed[index]);
+    state.weapons.bank.push({
+      uid: `m${seq++}`,
+      kind: "weapon",
+      id: previous.id,
+      weapon: { ...previous },
+      cost: previous.cost,
+      oreType: previous.oreType
+    });
+    const crafted = makeWeapon(casingId, level, oreType, AMMO_DEFAULT);
+    crafted.damage = def.damage;
+    crafted.ability = def.ability;
+    crafted.cost = def.cost;
+    crafted.level = def.level;
+    crafted.name = `${ORE_NAMES[oreType] || oreType} ${def.name}`;
+    state.weapons.installed[index] = crafted;
+    pushLog(`${crafted.name} replaces slot ${index + 1}`);
+    state.craftPick = null;
+    state.craftOre = null;
+    state.craftBankUid = null;
+    markDirty();
+  }
+  function salvageMissile(uid) {
+    const index = state.weapons.bank.findIndex((item2) => item2.uid === uid);
+    if (index < 0) return;
+    const [item] = state.weapons.bank.splice(index, 1);
+    const gained = salvageOre(state, item.cost, item.oreType);
+    pushLog(gained.length ? `Salvaged ${gained.join(", ")}` : "Nothing to salvage");
+    markDirty();
   }
   function renderDom() {
     if (!state) return;
@@ -35120,9 +39458,17 @@ void main() {
     const shopWait = document.getElementById("shopWait");
     if (shopWait) shopWait.textContent = shopWaitText();
     const energyEl = document.getElementById("energy");
-    const extraEnergy = Math.max(0, state.energy - MAX_ENERGY);
-    energyEl.title = extraEnergy ? `Energy ${state.energy}` : `Energy ${state.energy} of ${MAX_ENERGY}`;
-    energyEl.innerHTML = Array.from({ length: MAX_ENERGY }, (_, i) => `<i class="${i < state.energy ? "is-on" : ""}"></i>`).join("") + (extraEnergy ? `<b class="pips__extra">+${extraEnergy}</b>` : "");
+    const energyNum = document.getElementById("energyNum");
+    const energyMax = document.getElementById("energyMax");
+    if (energyNum) energyNum.textContent = String(state.energy);
+    if (energyMax) energyMax.textContent = `/${MAX_ENERGY}`;
+    if (energyEl) energyEl.title = `Energy ${state.energy} of ${MAX_ENERGY}`;
+    const deckCount = document.getElementById("deckCount");
+    const discardCount = document.getElementById("discardCount");
+    if (deckCount) deckCount.textContent = String(state.deck.length);
+    if (discardCount) discardCount.textContent = String(state.discard.length);
+    document.getElementById("deckPile")?.setAttribute("aria-label", `Deck, ${state.deck.length} cards`);
+    document.getElementById("discardPile")?.setAttribute("aria-label", `Discard, ${state.discard.length} cards`);
     document.getElementById("stores").innerHTML = `
     <span class="store store--astrium" title="Astrium">\u2726 ${amountText(state.astrium)}</span>
     <span class="store" title="Ship shield and hull">Shield ${state.ship.shield}/${shieldMax()} \xB7 Hull ${state.ship.hp}</span>
@@ -35134,30 +39480,12 @@ void main() {
     }).join("")}</div>
   `;
     const retiring = state.mode === "astrium" && state.shop && !state.shop.retired;
-    handEl.innerHTML = state.hand.map((card) => {
-      const def = DEFS[card.defId];
-      const crew = CREW[card.color];
-      const cost = energyCost(def);
-      const broke = !DEBUG && cost > state.energy;
-      const slots = slotMarks(def).map((mark) => `<span class="mini-slot">${esc(mark)}</span>`).join("");
-      const dots = Array.from({ length: cost }, () => "<i></i>").join("");
-      const retire = retiring ? `<button type="button" class="dossier__retire" data-retire="${card.uid}">Retire \xB7 \u2726 ${amountText(def.cost)}</button>` : "";
-      return `<article class="dossier ${broke ? "is-broke" : "is-playable"}" data-card="${card.uid}">
-      <div class="dossier__frame" style="border-color:${crew.hex}">
-        <img src="${BODY_SRC[card.color]}" alt="" draggable="false">
-        <img src="img/h0.png" alt="" draggable="false">
-      </div>
-      <div class="dossier__body">
-        <div class="dossier__top">
-          <h3 class="dossier__name">${esc(def.name)}</h3>
-          <div class="dossier__cost" title="Requires ${cost} energy">${dots}</div>
-        </div>
-        <div class="dossier__ability" title="${esc(def.ability)}">${esc(abilityName(def.ability))}</div>
-        <div class="dossier__active">${slots}<span class="dossier__gt">&gt;</span><span class="dossier__power">${def.base}</span></div>
-        ${retire}
-      </div>
-    </article>`;
-    }).join("") || '<p class="muted">No crew in hand.</p>';
+    const previousHand = /* @__PURE__ */ new Map();
+    for (const card of handCardEls()) {
+      previousHand.set(card.dataset.card, { left: card.style.left, transform: card.style.transform });
+    }
+    const arrivals2 = drawArrivals.splice(0);
+    handEl.innerHTML = state.hand.map((card) => dossierHtml(card, retiring)).join("") || '<p class="muted">No crew in hand.</p>';
     const cargoEl = document.getElementById("cargo");
     if (cargoEl) {
       const bearers = [...state.hand, ...state.discard, ...crewList()];
@@ -35184,13 +39512,11 @@ void main() {
     viewEl.classList.toggle("is-shop", state.mode === "astrium");
     renderShop();
     renderFocus();
+    renderWeaponBay();
+    renderCraft();
     renderPopup();
-    if (scrollHand) {
-      scrollHand = false;
-      requestAnimationFrame(() => {
-        handEl.scrollLeft = handEl.scrollWidth;
-      });
-    }
+    renderPilePop();
+    settleHand(previousHand, arrivals2);
   }
   function shopOfferHtml(offer, row, index) {
     const bought = offer.bought ? " disabled" : "";
@@ -35206,6 +39532,17 @@ void main() {
       <span>${esc(CREW[offer.color].label)} \xB7 ${esc(def.rarity)} \xB7 slot ${esc(offer.slot)}</span>
       <span>${esc(def.ability)}</span>
       <span class="shop-card__price">${offer.bought ? "Hired" : price}</span>
+    </button>`;
+    }
+    if (row === "casings") {
+      const def = scaledCasing(offer.casingId, offer.level);
+      const icon = missileIcon(def.model ?? 0, { casing: true });
+      return `<button type="button" class="shop-card${offer.bought ? " is-bought" : ""}" data-shop="casings" data-index="${index}"${bought}>
+      <span class="shop-card__mark shop-card__mark--missile" aria-hidden="true">${icon ? `<img src="${icon.src}" alt="">` : "\u2738"}</span>
+      <strong>${esc(def.name)} casing</strong>
+      <span>${esc(def.rarity)} \xB7 lvl ${def.level} \xB7 slot ${esc(offer.slot)}</span>
+      <span>\u2738 ${def.damage} \xB7 ${esc(costText(def.cost))} to craft \xB7 ${esc(def.text)}</span>
+      <span class="shop-card__price">${offer.bought ? "Bought" : price}</span>
     </button>`;
     }
     const relic = RELICS[offer.relicId];
@@ -35237,6 +39574,10 @@ void main() {
       <section>
         <h3>Relics \xB7 CPU ${state.cpu.level}</h3>
         <div class="shop__row">${state.shop.relics.map((offer, index) => shopOfferHtml(offer, "relics", index)).join("")}</div>
+      </section>
+      <section>
+        <h3>Casings</h3>
+        <div class="shop__row">${(state.shop.casings || []).map((offer, index) => shopOfferHtml(offer, "casings", index)).join("")}</div>
       </section>
     </div>
   `;
@@ -35345,12 +39686,15 @@ void main() {
     }
     actor.body.style.transform = `rotate(${actor.angle}rad)`;
     setEyes(actor, actor.blinkUntil > now);
-    actor.el.style.transform = `translate(${actor.x}px, ${actor.y}px) scale(${actor.scale})`;
+    const scale = actor.scale;
+    actor.el.style.transform = actor.mirror ? `translate(${actor.x + SPRITE_W * scale}px, ${actor.y}px) scale(${-scale}, ${scale})` : `translate(${actor.x}px, ${actor.y}px) scale(${scale})`;
   }
   function helmetItem(actor, originX, originY, opacity, zBias) {
     const scale = actor.scale;
+    const rawX = originX + actor.x + (AXIS_X + HELMET.x) * scale;
+    const centerX = originX + actor.x + SPRITE_W * scale / 2;
     return {
-      screenX: originX + actor.x + (AXIS_X + HELMET.x) * scale,
+      screenX: actor.mirror ? centerX - (rawX - centerX) : rawX,
       screenY: originY + actor.y + (AXIS_Y + HELMET.y) * scale,
       z: HELMET.z * scale + zBias,
       scaleX: HELMET.scaleX * scale,
@@ -35400,7 +39744,18 @@ void main() {
       setActorColor(actor, ch.color);
       const center = hexCenter(ch.col, ch.row);
       const leaving = crewIsLeaving(ch.uid) ? departPose(ch, now) : null;
-      const screen = worldToScreen(leaving ? leaving.x : center.x, leaving ? leaving.y : center.y);
+      const flight = arrivals.get(ch.uid);
+      let place = center;
+      if (flight && !leaving) {
+        const t = Math.min(1, (now - flight.t0) / flight.dur);
+        const eased = 1 - (1 - t) ** 3;
+        place = {
+          x: flight.x + (center.x - flight.x) * eased,
+          y: flight.y + (center.y - flight.y) * eased
+        };
+        if (t >= 1) arrivals.delete(ch.uid);
+      }
+      const screen = worldToScreen(leaving ? leaving.x : place.x, leaving ? leaving.y : place.y);
       actor.trackX = leaving ? leaving.x : center.x;
       actor.el.style.opacity = leaving ? String(leaving.opacity) : "";
       const { baseTop } = crewDiceLayout(screen, ch.slots.length);
@@ -35408,6 +39763,7 @@ void main() {
       actor.x = screen.x - SPRITE_W * scale / 2 - (2 + zoom * 4);
       actor.y = baseTop - SPRITE_H * scale;
       actor.scale = scale;
+      actor.mirror = crewMirrored(ch);
       actor.el.style.filter = "";
       if (actor.fresh) {
         actor.prevX = actor.x;
@@ -35435,6 +39791,7 @@ void main() {
       actor.x = drag.clientX - GRAB_X * scale;
       actor.y = drag.clientY - GRAB_Y * scale;
       actor.scale = scale;
+      actor.mirror = false;
       if (drag.snap) actor.prevX = actor.x;
       drag.snap = false;
       actor.el.hidden = false;
@@ -35469,44 +39826,389 @@ void main() {
     const rect = overlay.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
+  function handCardEls() {
+    return [...handEl.querySelectorAll(".dossier")];
+  }
+  function handCentersX(widths, overlap, containerW) {
+    const n = widths.length;
+    if (n === 0) return [];
+    if (n === 1) return [containerW / 2];
+    let total = widths[0];
+    for (let i = 1; i < n; i++) total += widths[i] - overlap;
+    let cursor = (containerW - total) / 2;
+    const centers = [cursor + widths[0] / 2];
+    for (let i = 1; i < n; i++) {
+      cursor += widths[i - 1] - overlap;
+      centers.push(cursor + widths[i] / 2);
+    }
+    return centers;
+  }
+  function handArcLayouts(count) {
+    if (count <= 0) return [];
+    const hoverIndex = handFan ? handFan.index : handHover;
+    const w = Math.max(1, handEl.clientWidth);
+    const cardW = handCardEls()[0]?.offsetWidth || 231;
+    const expanded = hoverIndex >= 0 && hoverIndex < count;
+    const widths = Array.from({ length: count }, () => cardW);
+    const overlap = cardW * HAND_OVERLAP;
+    const arcRad = HAND_ARC_DEG * Math.PI / 180;
+    const radius = w / (2 * Math.sin(arcRad / 2));
+    const halfArc = arcRad / 2;
+    return handCentersX(widths, overlap, w).map((cx0, i) => {
+      let cx = cx0;
+      if (handFan && i === handFan.index) cx = handFan.centerX;
+      const relX = cx - w / 2;
+      const angleRad = Math.max(-halfArc, Math.min(halfArc, Math.asin(Math.max(-1, Math.min(1, relX / radius)))));
+      const rotate = halfArc === 0 ? 0 : angleRad / halfArc * HAND_ARC_MAX_ROTATE;
+      const arcDrop = radius * (1 - Math.cos(angleRad));
+      const isHover = expanded && i === hoverIndex;
+      let zIndex = 10 + i;
+      if (isHover) zIndex = 200;
+      if (handFan && i === handFan.index) zIndex = 250;
+      return {
+        left: cx - cardW / 2,
+        centerX: cx,
+        rotate,
+        translateY: isHover ? 0 : arcDrop,
+        scale: 1,
+        zIndex
+      };
+    });
+  }
+  function cardPeek(card) {
+    const frame2 = card.querySelector(".dossier__frame");
+    if (!frame2) return card.offsetHeight;
+    return card.clientTop + frame2.offsetTop + frame2.offsetHeight;
+  }
+  function layoutHandFan(instant) {
+    const cards = handCardEls();
+    let peek = 0;
+    for (const card of cards) {
+      if (card.classList.contains("is-deploying")) continue;
+      const next = cardPeek(card);
+      if (next) {
+        peek = next;
+        break;
+      }
+    }
+    if (peek) handPeekPx = peek;
+    else peek = handPeekPx;
+    if (peek) {
+      const border = handEl.offsetHeight - handEl.clientHeight;
+      const next = peek + border;
+      if (Math.abs(handEl.offsetHeight - next) > 1) handEl.style.height = `${next}px`;
+    }
+    const layouts = handArcLayouts(cards.length);
+    cards.forEach((card, i) => {
+      const layout = layouts[i];
+      if (!layout) return;
+      card.dataset.handIndex = String(i);
+      const deploying = !!(handFan && handFan.pull && handFan.index === i);
+      if (card.classList.contains("is-deploying") !== deploying) handCollapseUntil = performance.now() + HAND_COLLAPSE_MS;
+      const nextTransition = instant ? "none" : "";
+      if (card.style.transition !== nextTransition) card.style.transition = nextTransition;
+      card.classList.toggle("is-deploying", deploying);
+      const raised = handFan && handFan.index === i || handHover === i;
+      const artBottom = deploying ? peek : cardPeek(card) || peek;
+      const hidden = Math.max(0, card.offsetHeight - artBottom);
+      const lift = raised ? -(hidden + HAND_RAISE_MARGIN) : 0;
+      const dragY = handFan && handFan.index === i ? handFan.dragY : 0;
+      card.style.left = `${layout.left}px`;
+      card.style.zIndex = String(layout.zIndex);
+      card.style.transform = `translateY(${layout.translateY + lift + dragY}px) rotate(${layout.rotate}deg) scale(${layout.scale})`;
+      card.classList.toggle("is-dragging", !!(handFan && handFan.index === i));
+      card.classList.toggle("is-raised", raised);
+    });
+    handEl.classList.toggle("is-dragging", !!handFan);
+  }
+  function deckOriginInHand() {
+    const pile = document.getElementById("deckPile");
+    const hand = handEl.getBoundingClientRect();
+    const cardW = handCardEls()[0]?.offsetWidth || 231;
+    if (!pile || hand.width <= 0) return { left: 12, dy: -180 };
+    const box = pile.getBoundingClientRect();
+    return {
+      left: box.left + box.width / 2 - hand.left - cardW / 2,
+      dy: box.top + box.height / 2 - hand.top - 40
+    };
+  }
+  function settleHand(previousHand, arrivals2) {
+    layoutHandFan(true);
+    const flying = arrivals2.length && !reduceMotion && !handFan;
+    if (!flying) {
+      requestAnimationFrame(() => {
+        if (handFan) return;
+        for (const card of handCardEls()) card.style.transition = "";
+      });
+      return;
+    }
+    const from = deckOriginInHand();
+    const finals = handCardEls().map((card) => ({
+      card,
+      left: card.style.left,
+      transform: card.style.transform,
+      z: card.style.zIndex
+    }));
+    for (const item of finals) {
+      const uid = item.card.dataset.card;
+      const prev = previousHand.get(uid);
+      item.card.style.transition = "none";
+      if (arrivals2.includes(uid)) {
+        item.card.style.left = `${from.left}px`;
+        item.card.style.transform = `translateY(${from.dy}px) rotate(0deg) scale(1)`;
+        item.card.style.zIndex = "300";
+      } else if (prev?.left) {
+        item.card.style.left = prev.left;
+        if (prev.transform) item.card.style.transform = prev.transform;
+      }
+    }
+    for (const item of finals) item.card.getBoundingClientRect();
+    for (const item of finals) {
+      item.card.style.transition = "";
+      item.card.style.left = item.left;
+      item.card.style.transform = item.transform;
+      item.card.style.zIndex = item.z;
+    }
+  }
+  function pointerInHandZone(card, clientY) {
+    const rect = card.getBoundingClientRect();
+    if (rect.height <= 0) return true;
+    return (clientY - rect.top) / rect.height <= HAND_DRAG_ZONE;
+  }
+  function beginHandFan(cardUid, event) {
+    const cards = handCardEls();
+    const index = cards.findIndex((card2) => card2.dataset.card === cardUid);
+    if (index < 0) return;
+    const card = cards[index];
+    handHover = index;
+    const layout = handArcLayouts(cards.length)[index];
+    const rect = handEl.getBoundingClientRect();
+    handFan = {
+      index,
+      cardUid,
+      pointerId: event.pointerId,
+      grabOffsetX: event.clientX - rect.left - (layout?.centerX ?? 0),
+      centerX: layout?.centerX ?? 0,
+      dragY: 0,
+      pull: false,
+      denied: false,
+      lockedX: layout?.centerX ?? 0,
+      anchorY: pointerInHandZone(card, event.clientY) ? event.clientY : null
+    };
+    try {
+      card.setPointerCapture(event.pointerId);
+    } catch (_) {
+    }
+    layoutHandFan();
+  }
+  function stepHandFan(event) {
+    if (!handFan || event.pointerId !== handFan.pointerId || !state) return;
+    const card = handCardEls()[handFan.index];
+    if (!card) return;
+    let zoneDy = 0;
+    let clamped = 0;
+    if (pointerInHandZone(card, event.clientY)) {
+      if (handFan.anchorY == null) handFan.anchorY = event.clientY;
+      zoneDy = event.clientY - handFan.anchorY;
+      clamped = Math.max(-HAND_DRAG_MAX, Math.min(HAND_DRAG_MAX, zoneDy));
+    } else {
+      handFan.anchorY = null;
+    }
+    const pullTrigger = HAND_DRAG_MAX + HAND_PULL_LEEWAY;
+    if (!handFan.pull && zoneDy <= -pullTrigger) {
+      const held = state.hand.find((item) => item.uid === handFan.cardUid);
+      const cost = held ? energyCost(DEFS[held.defId]) : 0;
+      const can = held && state.mode === "play" && (DEBUG || cost <= state.energy);
+      if (can) {
+        handFan.pull = true;
+        handFan.lockedX = handFan.centerX;
+        if (!drag || drag.cardUid !== handFan.cardUid) startCardDrag(handFan.cardUid, event);
+      } else if (held && state.mode === "play" && !handFan.denied) {
+        handFan.denied = true;
+        pushLog(`Need ${cost} energy for ${DEFS[held.defId].name}`);
+      }
+    }
+    if (handFan.pull) {
+      handFan.centerX = handFan.lockedX;
+      handFan.dragY = -HAND_DRAG_MAX;
+      if (zoneDy > -pullTrigger + 6) {
+        handFan.pull = false;
+        if (drag && drag.kind === "card") cancelDrag();
+        handFan.dragY = clamped;
+      }
+    } else {
+      handFan.centerX = handFan.lockedX;
+      handFan.dragY = clamped;
+    }
+    layoutHandFan();
+  }
+  function endHandFan() {
+    const card = handFan ? handCardEls()[handFan.index] : null;
+    if (card && handFan) {
+      try {
+        if (card.hasPointerCapture?.(handFan.pointerId)) card.releasePointerCapture(handFan.pointerId);
+      } catch (_) {
+      }
+      card.classList.remove("is-dragging");
+      card.style.transition = "";
+    }
+    handEl.classList.remove("is-dragging");
+    handFan = null;
+    handHover = -1;
+    if (card) void card.offsetWidth;
+    layoutHandFan();
+  }
+  function hideDropLine() {
+    const svg = document.getElementById("dropLine");
+    const path = document.getElementById("dropLinePath");
+    if (path) path.removeAttribute("d");
+    if (!svg) return;
+    svg.hidden = true;
+    svg.classList.remove("is-valid", "is-invalid");
+  }
   function cancelDrag() {
-    if (!drag) return;
     drag = null;
     ghostEl.hidden = true;
+    hideDropLine();
     if (dragActor) dragActor.el.hidden = true;
     document.body.classList.remove("is-dragging");
   }
+  function hoverHex(event) {
+    if (!drag || drag.kind !== "card") return null;
+    const point = localPoint(event);
+    const hex = hexAt(point.x, point.y);
+    if (!hex) return null;
+    return drag.legal.find((item) => item.col === hex.col && item.row === hex.row) || null;
+  }
+  function syncDropLine() {
+    const svg = document.getElementById("dropLine");
+    const path = document.getElementById("dropLinePath");
+    const orb = document.getElementById("dropLineOrb");
+    if (!svg || !drag || drag.kind !== "card" || !handFan?.pull) {
+      hideDropLine();
+      return;
+    }
+    const card = handEl.querySelector(`[data-card="${drag.cardUid}"]`);
+    const from = card ? card.getBoundingClientRect() : null;
+    const x1 = from ? from.left + from.width / 2 : drag.clientX;
+    const y1 = from ? from.bottom : drag.clientY;
+    const midX = from ? from.left + from.width / 2 : drag.clientX;
+    const midY = from ? from.top + from.height / 2 : drag.clientY;
+    const x2 = drag.clientX;
+    const y2 = drag.clientY;
+    const cpx = 2 * midX - 0.5 * (x1 + x2);
+    const cpy = 2 * midY - 0.5 * (y1 + y2);
+    svg.setAttribute("viewBox", `0 0 ${window.innerWidth} ${window.innerHeight}`);
+    svg.hidden = false;
+    svg.classList.toggle("is-valid", !!drag.hover);
+    svg.classList.toggle("is-invalid", !drag.hover);
+    path.setAttribute("d", `M ${x1} ${y1} Q ${cpx} ${cpy} ${x2} ${y2}`);
+    orb.setAttribute("cx", String(x2));
+    orb.setAttribute("cy", String(y2));
+  }
+  function beginArrival(uid, event) {
+    const point = localPoint(event);
+    const world = screenToWorld(point.x, point.y);
+    arrivals.set(uid, {
+      x: world.x,
+      y: world.y,
+      t0: performance.now(),
+      dur: reduceMotion ? 1 : 460
+    });
+  }
+  function handSlotIndex(clientX, clientY) {
+    const handRect = handEl.getBoundingClientRect();
+    if (clientY < handRect.top || clientY > handRect.bottom) return -1;
+    const x = clientX - handRect.left;
+    const cards = handCardEls();
+    let found = -1;
+    cards.forEach((card, i) => {
+      const left = parseFloat(card.style.left) || 0;
+      if (x >= left && x <= left + card.offsetWidth) found = i;
+    });
+    return found;
+  }
+  function updateHandHover(event) {
+    if (handFan) return;
+    const cards = handCardEls();
+    const visual = document.elementFromPoint(event.clientX, event.clientY)?.closest?.(".dossier");
+    let index = visual && cards.includes(visual) ? cards.indexOf(visual) : handSlotIndex(event.clientX, event.clientY);
+    if (index >= 0 && !visual) {
+      const card = cards[index];
+      const handRect = handEl.getBoundingClientRect();
+      const left = parseFloat(card.style.left) || 0;
+      const t = (event.clientX - handRect.left - left) / card.offsetWidth;
+      if (t < HAND_HOVER_EDGE || t > 1 - HAND_HOVER_EDGE) index = handHover === index ? -1 : handHover;
+    }
+    if (index === handHover) return;
+    handHover = index;
+    layoutHandFan();
+  }
   function onPointerMove(event) {
+    mapPointer = { x: event.clientX, y: event.clientY };
+    stepHandFan(event);
+    if (!handFan) updateHandHover(event);
     if (!drag) return;
     drag.clientX = event.clientX;
     drag.clientY = event.clientY;
+    if (drag.kind === "die") {
+      const die = state.dice.get(drag.dieId);
+      for (const el of document.querySelectorAll("[data-weapon-wedge], [data-weapon-slot]")) {
+        const index = Number(el.dataset.weaponWedge ?? el.dataset.weaponSlot);
+        const open = !state.weapons?.slots[index];
+        el.classList.toggle("is-hot", !!die && !die.locked && open && Number(el.dataset.face) === die.value);
+      }
+    }
+    drag.hover = hoverHex(event);
     drag.moved = true;
     if (drag.kind !== "card" || !spritesReady) {
       ghostEl.style.left = `${event.clientX}px`;
       ghostEl.style.top = `${event.clientY}px`;
     }
+    syncDropLine();
   }
   function onPointerUp(event) {
-    if (!drag) return;
-    const current = drag;
+    if (drag && drag.kind === "die") {
+      const current2 = drag;
+      cancelDrag();
+      const point = localPoint(event);
+      const hit = hitAt(point.x, point.y);
+      const under = document.elementFromPoint(event.clientX, event.clientY);
+      const slotEl = under?.closest?.("[data-weapon-slot]");
+      const wedgeEl = under?.closest?.("[data-weapon-wedge]");
+      const wedgeIndex = slotEl ? Number(slotEl.dataset.weaponSlot) : wedgeEl ? Number(wedgeEl.dataset.weaponWedge) : -1;
+      if (wedgeIndex >= 0) {
+        placeWeaponDie(current2.dieId, wedgeIndex);
+        weaponDropAt = performance.now();
+        markDirty();
+        return;
+      }
+      if (hit && hit.kind === "slot") {
+        const ch = state.crew.get(hit.charUid);
+        const die = state.dice.get(current2.dieId);
+        if (ch && die && hit.face && die.value !== hit.face) pushLog("That die does not fit this slot");
+        else if (ch && die && !slotAccepts(ch, hit.slotIndex, die)) pushLog("That die does not fit this slot");
+        else placeDie(current2.dieId, hit.charUid, hit.slotIndex);
+      }
+      markDirty();
+      return;
+    }
+    const endingFan = !!(handFan && event.pointerId === handFan.pointerId);
+    if (!endingFan && !(drag && drag.kind === "card")) return;
+    const current = drag && drag.kind === "card" ? drag : null;
     cancelDrag();
-    if (current.kind === "card") {
+    let placed = false;
+    if (current) {
       const point = localPoint(event);
       const hex = hexAt(point.x, point.y);
       const legal = hex && current.legal.find((item) => item.col === hex.col && item.row === hex.row);
-      if (legal) deploy(current.cardUid, hex.col, hex.row);
-    } else if (current.kind === "die") {
-      const point = localPoint(event);
-      const hit = hitAt(point.x, point.y);
-      if (hit && hit.kind === "slot") {
-        const ch = state.crew.get(hit.charUid);
-        const die = state.dice.get(current.dieId);
-        if (ch && die && hit.face && die.value !== hit.face) pushLog("That die does not fit this slot");
-        else if (ch && die && !slotAccepts(ch, hit.slotIndex, die)) pushLog("That die does not fit this slot");
-        else placeDie(current.dieId, hit.charUid, hit.slotIndex);
+      if (legal && deploy(current.cardUid, hex.col, hex.row)) {
+        beginArrival(current.cardUid, event);
+        placed = true;
       }
     }
-    markDirty();
+    if (endingFan) endHandFan();
+    if (placed) markDirty();
   }
   function startCardDrag(cardUid, event) {
     const card = state.hand.find((item) => item.uid === cardUid);
@@ -35605,6 +40307,11 @@ void main() {
   });
   btnEnd.addEventListener("click", () => {
     if (!state || state.mode === "fly") return;
+    if (state.attack && (state.attack.phase === "rolling" || state.attack.phase === "choose")) {
+      pushLog("Finish or skip the attack");
+      markDirty();
+      return;
+    }
     if (state.mode === "play" && mustExtract()) {
       pushLog("Extract the crew on the asteroid about to leave the map.");
       markDirty();
@@ -35637,13 +40344,85 @@ void main() {
       markDirty();
     }
   });
+  document.getElementById("deckPile")?.addEventListener("click", () => togglePile("deck"));
+  document.getElementById("discardPile")?.addEventListener("click", () => togglePile("discard"));
+  document.getElementById("btnCraft")?.addEventListener("click", () => toggleCraft());
+  document.getElementById("weaponBay")?.addEventListener("click", (event) => {
+    const slot = event.target.closest("[data-weapon-slot]");
+    if (!slot || !state || performance.now() - weaponDropAt < 400) return;
+    const index = Number(slot.dataset.weaponSlot);
+    if (undoWeaponDie(index)) markDirty();
+    else if (state.weapons.slots[index]) pushLog("That die locked when the round ended");
+  });
+  document.getElementById("craftPop")?.addEventListener("click", (event) => {
+    if (event.target.closest("[data-craft-close]")) {
+      toggleCraft();
+      return;
+    }
+    const craft = event.target.closest("[data-craft]");
+    const replace = event.target.closest("[data-replace]");
+    const salvage = event.target.closest("[data-salvage]");
+    const ore = event.target.closest("[data-craft-ore]");
+    const bankCraft = event.target.closest("[data-bank-craft]");
+    if (craft) {
+      state.craftPick = state.craftPick === craft.dataset.craft ? null : craft.dataset.craft;
+      state.craftOre = null;
+      state.craftBankUid = null;
+      markDirty();
+      return;
+    }
+    if (bankCraft) {
+      const item = state.weapons.bank.find((entry) => entry.uid === bankCraft.dataset.bankCraft);
+      if (!item || item.kind !== "casing") return;
+      state.craftPick = item.id;
+      state.craftBankUid = item.uid;
+      state.craftOre = null;
+      markDirty();
+      return;
+    }
+    if (ore) {
+      state.craftOre = ore.dataset.craftOre;
+      markDirty();
+      return;
+    }
+    if (replace) craftReplace(Number(replace.dataset.replace));
+    if (salvage) salvageMissile(salvage.dataset.salvage);
+  });
+  focusNav.addEventListener("click", (event) => {
+    if (!state) return;
+    if (event.target.closest("[data-attack-start]")) beginAttack();
+    else if (event.target.closest("[data-attack-fire]")) confirmAttack();
+  });
+  focusNav.addEventListener("pointerdown", (event) => {
+    const btn = event.target.closest("[data-skip-hold]");
+    if (!btn || !state?.attack || state.attack.phase !== "choose") return;
+    event.preventDefault();
+    state.attack.holding = true;
+    state.attack.holdMs = 0;
+    state.attack.holdAt = performance.now();
+    const finish = () => {
+      if (!state?.attack) return;
+      state.attack.holding = false;
+      state.attack.holdMs = 0;
+      markDirty();
+    };
+    const onUp = () => {
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      finish();
+    };
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  });
   handEl.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
     if (event.target.closest("[data-retire]")) return;
     const card = event.target.closest("[data-card]");
-    if (!card) return;
+    if (!card || !state || state.mode === "fly") return;
     event.preventDefault();
-    startCardDrag(card.dataset.card, event);
+    beginHandFan(card.dataset.card, event);
   });
+  window.addEventListener("resize", () => layoutHandFan());
   handEl.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-retire]");
     if (!btn || !state) return;
@@ -35719,7 +40498,7 @@ void main() {
     }
   });
   overlay.addEventListener("pointerdown", (event) => {
-    if (!state || drag) return;
+    if (openPile || !state || drag) return;
     const point = localPoint(event);
     const hit = hitAt(point.x, point.y);
     if (state.mode === "astrium") {
@@ -35755,7 +40534,21 @@ void main() {
       markDirty();
       return;
     }
+    const hitNow = hitAt(point.x, point.y);
+    if (hitNow?.kind === "missile" && state.attack?.phase === "choose") {
+      toggleMissile(hitNow.wedge);
+      return;
+    }
     const hex = hexAt(point.x, point.y);
+    if (hex && state.enemies.has(keyOf(hex.col, hex.row))) {
+      openEnemy(keyOf(hex.col, hex.row));
+      return;
+    }
+    if (state.openEnemy) {
+      const enemy = state.enemies.get(state.openEnemy);
+      if (!hex || !enemy || hexDistance(hex.col, hex.row, enemy.col, enemy.row) > 1) closeFocus();
+      return;
+    }
     const focus = state.openKey ? state.asteroids.get(state.openKey) : null;
     if (focus && (!hex || hexDistance(hex.col, hex.row, focus.col, focus.row) > 1)) {
       closeFocus();
@@ -35771,7 +40564,11 @@ void main() {
     if (ch && state.openKey !== ch.asteroidKey) openRock(ch.asteroidKey);
   });
   window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerout", (event) => {
+    if (!event.relatedTarget) mapPointer = null;
+  });
   window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerUp);
   window.addEventListener("pointercancel", () => cancelDrag());
   focusBack.addEventListener("click", () => closeFocus());
   document.getElementById("rockDeckCollect").addEventListener("click", () => collectDig());
@@ -35785,14 +40582,14 @@ void main() {
     return hostFor(hex.col, hex.row);
   }
   viewEl.addEventListener("wheel", (event) => {
-    if (event.ctrlKey || !state || state.mode !== "play") return;
+    if (openPile || event.ctrlKey || !state || state.mode !== "play") return;
     if (event.deltaY === 0) return;
     const now = performance.now();
     if (now < wheelLock) {
       event.preventDefault();
       return;
     }
-    if (state.openKey) {
+    if (state.openKey || state.openEnemy) {
       if (event.deltaY > 0) {
         event.preventDefault();
         wheelLock = now + 420;
@@ -35802,14 +40599,22 @@ void main() {
     }
     if (event.deltaY > 0) return;
     const point = localPoint(event);
-    const rock = rockForHex(hexAt(point.x, point.y));
+    const hex = hexAt(point.x, point.y);
+    if (hex && state.enemies.has(keyOf(hex.col, hex.row))) {
+      event.preventDefault();
+      wheelLock = now + 420;
+      openEnemy(keyOf(hex.col, hex.row));
+      return;
+    }
+    const rock = rockForHex(hex);
     if (!rock) return;
     event.preventDefault();
     wheelLock = now + 420;
     openRock(rock.key);
   }, { passive: false });
   window.addEventListener("keydown", (event) => {
-    if (!state || !state.openKey) return;
+    if (openPile || state?.craftOpen) return;
+    if (!state || !state.openKey && !state.openEnemy) return;
     if (event.key === "Escape" || event.key === "ArrowDown") {
       event.preventDefault();
       closeFocus();
@@ -35819,11 +40624,14 @@ void main() {
   });
   new ResizeObserver(() => {
     if (!gameScreen.hidden) syncView();
+    if (openPile || state?.craftOpen) placePilePop();
   }).observe(viewEl);
   var lastSpin = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     if (gameScreen.hidden) {
+      const tip = document.getElementById("mapTip");
+      if (tip) tip.hidden = true;
       document.getElementById("spriteStage")?.classList.remove("is-on");
       hideSlotLayer();
       hidePhaseLayer();
@@ -35854,6 +40662,23 @@ void main() {
         fly = null;
         finishRound(toCol);
       }
+    }
+    if (state?.attack?.phase === "rolling" && state.attack.rolls.every((roll) => now - roll.t0 >= 700)) {
+      state.attack.phase = "choose";
+      markDirty();
+    }
+    if (state?.attack?.phase === "choose" && state.attack.holding) {
+      state.attack.holdMs = Math.min(SKIP_HOLD_MS, now - (state.attack.holdAt || now));
+      const fill2 = focusNav.querySelector(".hold-skip__fill");
+      if (fill2) fill2.style.width = `${(state.attack.holdMs / SKIP_HOLD_MS * 100).toFixed(1)}%`;
+      if (state.attack.holdMs >= SKIP_HOLD_MS) {
+        state.attack.holding = false;
+        skipAttack();
+      }
+    }
+    if (state?.weapons?.glowUntil && now > state.weapons.glowUntil) {
+      state.weapons.glowUntil = 0;
+      markDirty();
     }
     syncCamera();
     stepStars();
@@ -35895,7 +40720,11 @@ void main() {
     renderer.autoClear = true;
     tickDigPop(now);
     drawOverlay();
+    syncDropLine();
+    syncHoverPower();
+    if (handFan?.pull || performance.now() < handCollapseUntil) layoutHandFan();
     updateCrewSprites(now, delta);
+    syncMapTip();
     stepDepart(now);
     if (dirty) {
       dirty = false;

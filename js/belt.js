@@ -7,9 +7,9 @@
  * The hire satellite is gone. Crew and relics are bought in the end-of-round
  * shop. ensureSatellites still knows the old spacing and is not called.
  *
- * Other satellite kinds and enemies do not exist yet. Push a function onto
- * BELT_PLACERS; ensureSpawned calls it with (state, cameraCol).
- * Give the new kind its own state map when it has a rule.
+ * Warnings and enemies live on state.warnings and state.enemies. A marked
+ * hex is taken, so rocks and satellites skip it. Other satellite kinds
+ * still register on BELT_PLACERS.
  *
  * Dig, crew, dice, and the store stay in main.js.
  */
@@ -76,8 +76,14 @@ function rows() {
   return shuffle(Array.from({ length: ROW_COUNT }, (_, row) => row));
 }
 
+function cellTaken(state, col, row) {
+  const key = keyOf(col, row);
+  return !!(state.enemies?.has(key) || state.warnings?.has(key));
+}
+
 function canPlaceRock(state, col, row) {
   if (row < 0 || row >= ROW_COUNT) return false;
+  if (cellTaken(state, col, row)) return false;
   for (const rock of state.asteroids.values()) {
     if (hexDistance(col, row, rock.col, rock.row) < 3) return false;
   }
@@ -90,7 +96,7 @@ function canPlaceRock(state, col, row) {
 function canPlaceSatellite(state, col, row, crewAt) {
   if (row < 0 || row >= ROW_COUNT) return false;
   const key = keyOf(col, row);
-  if (state.asteroids.has(key) || state.satellites.has(key) || crewAt(col, row)) return false;
+  if (state.asteroids.has(key) || state.satellites.has(key) || crewAt(col, row) || cellTaken(state, col, row)) return false;
   for (const rock of state.asteroids.values()) {
     if (hexDistance(col, row, rock.col, rock.row) <= 1) return false;
   }
@@ -107,6 +113,7 @@ function spawnColumn(state, col, hooks) {
     const minerals = rollMinerals(1);
     const sides = sideMinerals(minerals);
     const qualifiers = rollQualifiers();
+    const deck = buildDeck(pulled.level, sides.topMineral, qualifiers, activeMinerals().map((m) => m.id));
     const rock = {
       key: keyOf(col, row),
       col,
@@ -117,7 +124,8 @@ function spawnColumn(state, col, hooks) {
       minerals,
       ...sides,
       qualifiers,
-      deck: buildDeck(pulled.level, sides.topMineral, qualifiers, activeMinerals().map((m) => m.id)),
+      deck,
+      deckSize: deck.length,
       drawn: [],
       found: { astrium: 0, amenity: 0, cpu: 0 },
       closed: false,

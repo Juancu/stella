@@ -26,20 +26,10 @@
     </div>
 
     <div id="gameScreen" class="screen screen--game" hidden>
+      <div id="mapTip" class="map-tip" role="tooltip" hidden></div>
+      <div id="pileLock" class="pile-lock" hidden></div>
       <div class="game-layout">
-        <aside class="panel" aria-label="Crew">
-          <div class="crew-head">
-            <h3>Crew</h3>
-            <div id="energy" class="pips" title="Energy"></div>
-          </div>
-          <div id="hand" class="hand"></div>
-          <div id="stores" class="stores"></div>
-          <details class="cargo-drawer">
-            <summary>Cargo</summary>
-            <div id="cargo" class="cargo-grid"></div>
-          </details>
-        </aside>
-
+        <div class="stage">
         <div id="view" class="view">
           <form id="nebulaTune" class="nebula-tune">
             <label>Opacity <output id="nebulaOpacityOut"></output>
@@ -70,10 +60,37 @@
             <div id="rockDeckSort"></div>
           </aside>
           <div id="focusNav" class="focus-nav" hidden>
-            <button type="button" id="focusBack" aria-label="Zoom out">↓</button>
+            <div class="focus-nav__bar">
+              <div id="focusAttack" class="focus-attack" hidden></div>
+              <button type="button" id="focusBack" aria-label="Zoom out">↓</button>
+            </div>
           </div>
           <div id="dialog" class="rock-dialog" hidden></div>
           <div id="shop" class="shop" hidden></div>
+        </div>
+        <div class="hand-bay">
+          <div class="float-side" id="floatSide">
+            <button type="button" id="deckPile" class="pile" aria-label="Deck, 0 cards">
+              <span class="pile__name">Deck</span>
+              <span class="pile__count" id="deckCount">0</span>
+            </button>
+            <div id="energy" class="energy" title="Energy">
+              <span class="energy__orb" id="energyNum">0</span><span class="energy__max" id="energyMax">/5</span>
+            </div>
+          </div>
+          <div id="hand" class="hand" aria-label="Crew cards"></div>
+          <button type="button" id="discardPile" class="pile pile--discard" aria-label="Discard, 0 cards">
+            <span class="pile__name">Discard</span>
+            <span class="pile__count" id="discardCount">0</span>
+          </button>
+          <div id="pilePop" class="pile-pop" hidden></div>
+          <div id="craftPop" class="craft-pop" hidden></div>
+        </div>
+        </div>
+        <aside class="panel" aria-label="Ship">
+          <div class="crew-head">
+            <h3>Dice</h3>
+          </div>
           <div id="diceBar" class="dice-bar">
             <div class="dice-zone" data-zone="main">
               <span class="dice-zone__label">Dice</span>
@@ -85,11 +102,27 @@
             </div>
             <button type="button" id="btnEnd" class="btn-end">End Round</button>
           </div>
-        </div>
+          <div id="stores" class="stores"></div>
+          <details class="cargo-drawer">
+            <summary>Cargo</summary>
+            <div id="cargo" class="cargo-grid"></div>
+          </details>
+          <section class="weapon-bay" id="weaponBay" aria-label="Weapons">
+            <div class="weapon-stage">
+              <div class="weapon-ring" id="weaponRing"></div>
+              <div class="weapon-center" aria-hidden="true"><span>WPN</span><span>LVL</span><b id="weaponLevel">00</b></div>
+            </div>
+            <button type="button" id="btnCraft" class="btn-craft">Craft Weapons</button>
+          </section>
+        </aside>
       </div>
     </div>
 
     <div id="ghost" hidden></div>
+    <svg id="dropLine" class="drop-line" hidden>
+      <path id="dropLinePath"></path>
+      <circle id="dropLineOrb" r="7"></circle>
+    </svg>
 
     <script>
       setTimeout(() => {

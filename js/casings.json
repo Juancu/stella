@@ -1,0 +1,53 @@
+{
+  "ammoDefault": 2,
+  "basic": {
+    "id": "basic",
+    "name": "Basic",
+    "rarity": "base",
+    "level": 1,
+    "cost": 0,
+    "damage": 10,
+    "shopCost": 0,
+    "model": 0,
+    "ability": { "type": "pair", "bonus": 2 },
+    "text": "Pair +2 — two matching activated dice grant +2 damage."
+  },
+  "casings": [
+    {
+      "id": "zapper",
+      "name": "Zapper",
+      "rarity": "common",
+      "level": 1,
+      "cost": 6,
+      "damage": 12,
+      "shopCost": 3,
+      "model": 1,
+      "ability": { "type": "pair", "bonus": 4 },
+      "text": "Pair +4 — two matching activated dice grant +4 damage."
+    },
+    {
+      "id": "bomber",
+      "name": "Bomber",
+      "rarity": "uncommon",
+      "level": 1,
+      "cost": 8,
+      "damage": 12,
+      "shopCost": 4,
+      "model": 2,
+      "ability": { "type": "extraDie", "bonus": 1 },
+      "text": "+1 Die — this weapon rolls an extra die."
+    },
+    {
+      "id": "piercer",
+      "name": "Piercer",
+      "rarity": "rare",
+      "level": 1,
+      "cost": 10,
+      "damage": 14,
+      "shopCost": 5,
+      "model": 3,
+      "ability": { "type": "trio", "bonus": 5 },
+      "text": "Trio +5 — three matching activated dice grant +5 damage."
+    }
+  ]
+}

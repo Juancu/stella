@@ -37,6 +37,36 @@ import {
   shopColumns,
   trackNeed,
 } from './catalog.js';
+import { HP_MARKS, hexHeld, placeWarning, promoteWarnings, pruneBoard, strikeEnemy, volleyTargets, wedgesAround } from './enemies.js';
+import {
+  AMMO_DEFAULT,
+  BANK_MAX,
+  LEVEL_MAX,
+  SKIP_HOLD_MS,
+  attackHasPair,
+  attackHasTrio,
+  attackTotal,
+  canAfford,
+  canAffordOreAmount,
+  casingById,
+  casingDefs,
+  casingPools,
+  costText,
+  diceCountFor,
+  freshWeapons,
+  highlightColor,
+  makeWeapon,
+  payOreAmount,
+  ringLayout,
+  ringReady,
+  salvageOre,
+  scaledCasing,
+  weaponBaseDamage,
+  weaponHasAmmo,
+  weaponOf,
+  anyWeaponHasAmmo,
+} from './weapons.js';
+import { createRaiderModel, ensureShipIcons, missileIcon } from './ship-models.js';
 import pebbleBank from '../pebbles.json';
 import starSheet from '../pixel-stars.json';
 import { createNebula } from './nebula.js';
@@ -46,6 +76,7 @@ window.__stellaBooted = true;
 const DEBUG = true;
 const STAR_DEBUG = true;
 const MAX_ENERGY = 5;
+const HAND_MAX = 7;
 const CARGO_SLOTS = 9;
 
 const RARITIES = [
@@ -67,6 +98,13 @@ const CREW = {
   red: { label: 'Red', hex: '#e23d3d', ink: '#fff6f6' },
   green: { label: 'Green', hex: '#2fa84f', ink: '#f3fff6' },
   black: { label: 'Black', hex: '#2a2e3a', ink: '#f3f4f8' },
+};
+const CARD_INK = {
+  blue: { accent: '#258de0', light: '#83d9ff', dark: '#122b52' },
+  red: { accent: '#e83d37', light: '#ff9a61', dark: '#46151c' },
+  green: { accent: '#38a96b', light: '#b1ed8a', dark: '#133b2c' },
+  white: { accent: '#bfc9df', light: '#ffffff', dark: '#454d66' },
+  black: { accent: '#626778', light: '#a8a9b9', dark: '#171923' },
 };
 
 const BODY_SRC = {
@@ -125,7 +163,7 @@ const SLOT_LABELS = {
   lowmidhigh: ['Low', 'Mid', 'High'],
   odd: ['Odd', 'Odd'],
   pair: ['X', 'X'],
-  straight: ['a', 'b', 'c'],
+  straight: ['X', 'X+1', 'X+2'],
   triple: ['X', 'X', 'X'],
 };
 
@@ -144,7 +182,7 @@ const diceBarEl = document.getElementById('diceBar');
 const zoneEls = {
   main: document.getElementById('diceMain'),
 };
-const DICE_BAR = 96;
+const DICE_BAR = 0;
 const ghostEl = document.getElementById('ghost');
 const surveyEl = document.getElementById('survey');
 const btnEnd = document.getElementById('btnEnd');
@@ -490,8 +528,27 @@ let state = null;
 let visualCameraX = 0;
 let fly = null;
 let dirty = false;
-let scrollHand = false;
+const drawArrivals = [];
+let weaponDropAt = 0;
+let mapPointer = null;
+let mapTipSig = '';
+let mapTipHold = null;
+let openPile = null;
+let pileSig = '';
 let drag = null;
+let handHover = -1;
+let handFan = null;
+let handPeekPx = 0;
+let handCollapseUntil = 0;
+const HAND_COLLAPSE_MS = 500;
+const HAND_ARC_DEG = 20;
+const HAND_ARC_MAX_ROTATE = 5;
+const HAND_HOVER_EDGE = 0.1;
+const HAND_OVERLAP = 0.36;
+const HAND_DRAG_MAX = 25;
+const HAND_PULL_LEEWAY = 30;
+const HAND_DRAG_ZONE = 0.8;
+const HAND_RAISE_MARGIN = 8;
 let zoneHover = null;
 let mapDown = null;
 let spritesReady = false;
@@ -528,6 +585,14 @@ function dirDelta(col, name) {
     NW: odd ? [-1, 0] : [-1, -1],
   };
   return table[name];
+}
+
+function crewMirrored(ch) {
+  const rock = ch?.asteroidKey && state?.asteroids.get(ch.asteroidKey);
+  if (!rock) return false;
+  const dir = dirBetween(rock.col, rock.row, ch.col, ch.row);
+  const name = DIR_NAMES[dir];
+  return name === 'S' || name === 'SE' || name === 'NE';
 }
 
 function dirBetween(col, row, ncol, nrow) {
@@ -577,6 +642,7 @@ function activeZone() {
   return zoneHover;
 }
 
+const arrivals = new Map();
 const meshes = new Map();
 const meshQueue = [];
 const meshQueued = new Set();
@@ -969,33 +1035,78 @@ function starRocks(from) {
   return found;
 }
 
-function scoutLineCells(col, row) {
-  const cells = [];
-  for (let dir = 0; dir < 6; dir++) {
-    for (const cell of rayCells(col, row, dir)) {
-      cells.push(cell);
-      if (state.asteroids.has(keyOf(cell.col, cell.row))) break;
-    }
-  }
-  return cells;
-}
-
 function draggedCard() {
   if (!drag || drag.kind !== 'card' || !state) return null;
   return state.hand.find((item) => item.uid === drag.cardUid) || null;
 }
 
-function draggingLineScout() {
+function dragRange() {
   const card = draggedCard();
-  return !!(card && DEFS[card.defId].deployLineScan);
+  const range = card && DEFS[card.defId].deployRange;
+  if (!range || !drag?.hover) return null;
+  return { col: drag.hover.col, row: drag.hover.row, range };
 }
 
-function dragScoutCells() {
-  if (!draggingLineScout()) return [];
-  const point = localPoint({ clientX: drag.clientX, clientY: drag.clientY });
-  const hex = hexAt(point.x, point.y);
-  if (!hex || !drag.legal.some((item) => item.col === hex.col && item.row === hex.row)) return [];
-  return [hex, ...scoutLineCells(hex.col, hex.row)];
+function cellsInRange(col, row, range) {
+  const cells = [];
+  for (let c = col - range; c <= col + range; c++) {
+    for (let r = row - range; r <= row + range; r++) {
+      if (r < 0 || r >= ROW_COUNT) continue;
+      if (hexDistance(col, row, c, r) <= range) cells.push({ col: c, row: r });
+    }
+  }
+  return cells;
+}
+
+function crewPresent(ch) {
+  return !!(ch && state.crew.has(ch.uid) && ch.hp > 0 && !crewIsLeaving(ch.uid));
+}
+
+function deployPower(card) {
+  let power = relicGrantCount('power');
+  for (const other of crewList()) {
+    if (!crewPresent(other)) continue;
+    if (DEFS[other.defId].playPower && other.color === card.color) power += 1;
+  }
+  return power;
+}
+
+function hoverCrew() {
+  const card = draggedCard();
+  if (!card || !handFan?.pull || !drag.hover) return null;
+  const def = DEFS[card.defId];
+  return {
+    uid: `hover:${card.uid}`,
+    defId: card.defId,
+    color: card.color,
+    col: drag.hover.col,
+    row: drag.hover.row,
+    asteroidKey: drag.hover.host?.key || null,
+    hp: def.hp,
+    power: deployPower(card),
+    x2: relicGrantCount('x2'),
+    hover: true,
+  };
+}
+
+function auraSources(ch) {
+  const list = crewList().filter((other) => crewPresent(other) && other.uid !== ch.uid);
+  const hover = hoverCrew();
+  if (hover && hover.uid !== ch.uid) list.push(hover);
+  return list;
+}
+
+function syncHoverPower() {
+  if (!handEl) return;
+  const incoming = state ? hoverCrew() : null;
+  for (const card of handEl.querySelectorAll('[data-card]')) {
+    const powerEl = card.querySelector('.dossier__power');
+    if (!powerEl) continue;
+    const item = state?.hand.find((entry) => entry.uid === card.dataset.card);
+    const printed = item ? DEFS[item.defId].base : powerEl.textContent;
+    const shown = incoming && drag.cardUid === card.dataset.card ? mainAmount(incoming) : printed;
+    if (powerEl.textContent !== String(shown)) powerEl.textContent = String(shown);
+  }
 }
 
 function sideToward(rock, col, row) {
@@ -1115,11 +1226,12 @@ function unitStats(ch) {
     x2: ch.x2 || 0,
   };
   if (def.selfStat) addStat(stats, def.selfStat.stat, def.selfStat.amount);
-  for (const other of crewList()) {
+  for (const other of auraSources(ch)) {
     const aura = DEFS[other.defId].aura;
-    if (!aura || other.uid === ch.uid || other.color !== ch.color) continue;
+    if (!aura) continue;
     let hit = false;
     if (aura.kind === 'adjacent') hit = hexDistance(other.col, other.row, ch.col, ch.row) === 1;
+    else if (other.color !== ch.color) continue;
     else if (aura.kind === 'star') hit = starCrew(other).some((unit) => unit.uid === ch.uid);
     else if (aura.kind === 'aft') {
       const band = bandFor('aft');
@@ -1223,7 +1335,7 @@ function beginExtract(key) {
 }
 
 function crewScouts(def) {
-  return !!(def && (def.deployScan || def.deployLineScan || def.deployStarScan));
+  return !!(def && (def.deployScan || def.deployLineScan || def.deployStarScan || def.deployRange));
 }
 
 function scoutTargets(ch, rock, def) {
@@ -1234,6 +1346,12 @@ function scoutTargets(ch, rock, def) {
   if (def.deployScan || def.deployStarScan) add(rock);
   if (def.deployLineScan || def.deployStarScan) {
     for (const target of starRocks(ch)) add(target);
+  }
+  if (def.deployRange) {
+    for (const target of state.asteroids.values()) {
+      const dist = hexDistance(ch.col, ch.row, target.col, target.row);
+      if (dist > 0 && dist <= def.deployRange) add(target);
+    }
   }
   return list;
 }
@@ -1306,7 +1424,7 @@ function legalHexes() {
   if (!state || state.mode !== 'play') return list;
   for (let col = state.cameraCol; col < state.cameraCol + ACTIVE_COLS; col++) {
     for (let row = 0; row < ROW_COUNT; row++) {
-      if (crewAt(col, row) || state.asteroids.has(keyOf(col, row))) continue;
+      if (crewAt(col, row) || state.asteroids.has(keyOf(col, row)) || hexHeld(state, col, row)) continue;
       const host = hostFor(col, row);
       if (host) list.push({ col, row, host });
     }
@@ -1320,7 +1438,7 @@ function deploy(cardUid, col, row) {
   if (index < 0) return false;
   const card = state.hand[index];
   const def = DEFS[card.defId];
-  if (crewAt(col, row)) return false;
+  if (crewAt(col, row) || hexHeld(state, col, row)) return false;
   const rock = hostFor(col, row);
   if (!rock || !visibleCol(col)) return false;
   const cost = DEBUG ? 0 : energyCost(def, rock);
@@ -1331,10 +1449,7 @@ function deploy(cardUid, col, row) {
   if (!DEBUG && !state.energyBreakUsed && relicGrantCount('energy') && cost < def.cost) state.energyBreakUsed = true;
   state.energy -= cost;
   state.hand.splice(index, 1);
-  let power = relicGrantCount('power');
-  for (const other of crewList()) {
-    if (DEFS[other.defId].playPower && other.color === card.color) power += 1;
-  }
+  const power = deployPower(card);
   const ch = {
     ...card,
     col,
@@ -1446,6 +1561,7 @@ function drill(ch) {
 }
 
 function drawOne() {
+  if (!state || state.hand.length >= HAND_MAX) return null;
   if (!state.deck.length) {
     if (!state.discard.length) return null;
     state.deck = shuffle(state.discard.splice(0));
@@ -1453,8 +1569,8 @@ function drawOne() {
   }
   const card = state.deck.pop();
   if (!card) return null;
-  state.hand.push(card);
-  scrollHand = true;
+  state.hand.unshift(card);
+  if (!gameScreen.hidden) drawArrivals.push(card.uid);
   return card;
 }
 
@@ -1469,7 +1585,209 @@ function rollShipDice() {
   for (let i = 0; i < count; i++) state.zones.main.push(makeDie('main').id);
 }
 
+function dealShipDamage(amount) {
+  let left = Math.max(0, amount);
+  const shield = Math.min(state.ship.shield, left);
+  state.ship.shield -= shield;
+  left -= shield;
+  state.ship.hp = Math.max(0, state.ship.hp - left);
+  if (state.ship.hp === 0) pushLog('Hull breached');
+}
+
+function settleWeaponRing() {
+  if (!state.weapons || !ringReady(state.weapons, state.dice)) return;
+  for (const id of state.weapons.slots) {
+    if (id) state.dice.delete(id);
+  }
+  state.weapons.slots = Array(6).fill(null);
+  state.weapons.level = Math.min(LEVEL_MAX, state.weapons.level + 1);
+  state.weapons.glowUntil = performance.now() + 900;
+  pushLog(`Weapon level ${state.weapons.level}`);
+}
+
+function removeEnemy(enemy, reason) {
+  removeEnemyMesh(enemy.key);
+  state.enemies.delete(enemy.key);
+  state.attackedEnemies?.delete(enemy.key);
+  state.astrium += 1;
+  if (state.openEnemy === enemy.key) {
+    state.openEnemy = null;
+    state.attack = null;
+  }
+  pushLog(`${enemy.name} ${reason} · +1 Astrium`);
+}
+
+function enemyVolley(minCol) {
+  for (const shot of volleyTargets(state, minCol)) {
+    if (shot.flee) {
+      removeEnemy(shot.enemy, 'fled');
+      continue;
+    }
+    if (shot.stunned) {
+      pushLog(`${shot.enemy.name} Stunned!`);
+      continue;
+    }
+    dealShipDamage(shot.damage);
+    pushLog(`${shot.enemy.name} deals ${shot.damage}`);
+  }
+}
+
+function applyStrike(enemy, amount) {
+  const result = strikeEnemy(enemy, amount);
+  if (result === 'destroy') {
+    removeEnemy(enemy, 'destroyed');
+    return;
+  }
+  pushLog(`${enemy.name} takes ${amount} (${enemy.hp}/${enemy.maxHp})`);
+}
+
+function enemyFrame(enemy) {
+  const center = hexCenter(enemy.col, enemy.row);
+  const pad = 1.25;
+  return frameFor({
+    minX: center.x - pad,
+    maxX: center.x + pad,
+    minY: center.y - pad,
+    maxY: center.y + pad,
+  });
+}
+
+function attackInFlight() {
+  const phase = state?.attack?.phase;
+  return phase === 'rolling' || phase === 'choose';
+}
+
+function canAttackEnemy(key) {
+  if (!state || state.mode !== 'play') return false;
+  if (state.openEnemy !== key) return false;
+  if (state.attackedEnemies?.has(key)) return false;
+  return anyWeaponHasAmmo(state.weapons);
+}
+
+function openEnemy(key) {
+  const enemy = state.enemies.get(key);
+  if (!enemy || state.mode !== 'play') return;
+  if (attackInFlight() && state.attack.enemyKey !== key) {
+    pushLog('Finish or skip the attack');
+    return;
+  }
+  state.openKey = null;
+  state.openEnemy = key;
+  if (!state.attack || state.attack.enemyKey !== key) {
+    state.attack = { enemyKey: key, picked: [], phase: 'ready', rolls: [], holdMs: 0, holding: false };
+  }
+  beginFocus(enemyFrame(enemy));
+  markDirty();
+}
+
+function toggleMissile(wedge) {
+  const attack = state.attack;
+  if (!attack || attack.phase !== 'choose') return;
+  const weapon = weaponOf(state.weapons.installed[wedge]);
+  if (!weaponHasAmmo(weapon)) {
+    pushLog('No ammo left on that weapon');
+    return;
+  }
+  const index = attack.picked.indexOf(wedge);
+  if (index >= 0) attack.picked.splice(index, 1);
+  else attack.picked.push(wedge);
+  attack.picked.sort((a, b) => a - b);
+  markDirty();
+}
+
+function beginAttack() {
+  const attack = state.attack;
+  const enemy = attack && state.enemies.get(attack.enemyKey);
+  if (!attack || attack.phase !== 'ready' || !enemy) return;
+  if (!canAttackEnemy(enemy.key)) {
+    if (state.attackedEnemies?.has(enemy.key)) pushLog('Already attacked this enemy this turn');
+    else if (!anyWeaponHasAmmo(state.weapons)) pushLog('No weapons with ammo');
+    return;
+  }
+  const now = performance.now();
+  attack.rolls = [];
+  state.weapons.installed.forEach((item, wedge) => {
+    const count = diceCountFor(item);
+    for (let i = 0; i < count; i++) {
+      attack.rolls.push({ wedge, die: i, value: rollFace(), t0: now });
+    }
+  });
+  attack.picked = [];
+  attack.holdMs = 0;
+  attack.holding = false;
+  attack.phase = 'rolling';
+  markDirty();
+}
+
+function skipAttack() {
+  const attack = state.attack;
+  const key = attack?.enemyKey;
+  if (!attack || attack.phase !== 'choose' || !key) return;
+  state.attackedEnemies.add(key);
+  state.attack = { enemyKey: key, picked: [], phase: 'ready', rolls: [], holdMs: 0, holding: false };
+  pushLog('Attack skipped');
+  markDirty();
+}
+
+function confirmAttack() {
+  const attack = state.attack;
+  const enemy = attack && state.enemies.get(attack.enemyKey);
+  if (!attack || attack.phase !== 'choose' || !enemy) return;
+  if (!attack.picked.length) {
+    pushLog('Choose weapons to attack, or hold to skip');
+    return;
+  }
+  const total = attackTotal(state.weapons, attack);
+  for (const wedge of attack.picked) {
+    const weapon = weaponOf(state.weapons.installed[wedge]);
+    weapon.ammo = Math.max(0, weapon.ammo - 1);
+    state.weapons.installed[wedge] = weapon;
+  }
+  const key = enemy.key;
+  state.attackedEnemies.add(key);
+  state.attack = null;
+  applyStrike(enemy, total);
+  if (state.openEnemy === key && state.enemies.has(key)) {
+    state.attack = { enemyKey: key, picked: [], phase: 'ready', rolls: [], holdMs: 0, holding: false };
+  } else if (!state.openEnemy) beginFocus(beltFrame());
+  markDirty();
+}
+
+function placeWeaponDie(dieId, index) {
+  const die = state.dice.get(dieId);
+  const weapons = state.weapons;
+  if (!die || !weapons || die.locked || state.mode !== 'play') return false;
+  if (index < 0 || index >= weapons.slots.length || weapons.slots[index]) return false;
+  if (die.value !== index + 1) {
+    pushLog(`That slot wants a ${index + 1}`);
+    return false;
+  }
+  if (crewHolding(dieId)) return false;
+  if (!takeFreeDie(die)) return false;
+  weapons.slots[index] = dieId;
+  return true;
+}
+
+function undoWeaponDie(index) {
+  const id = state.weapons?.slots[index];
+  const die = id && state.dice.get(id);
+  if (!die || die.locked) return false;
+  state.weapons.slots[index] = null;
+  returnDieHome(die);
+  return true;
+}
+
 function finishRound(toCol) {
+  const fromCol = state.cameraCol;
+  settleWeaponRing();
+  enemyVolley(fromCol);
+  state.attackedEnemies = new Set();
+  if (state.attack && (state.attack.phase === 'rolling' || state.attack.phase === 'choose')) state.attack = null;
+  pruneBoard(state, toCol);
+  if (state.openEnemy && !state.enemies.has(state.openEnemy)) {
+    state.openEnemy = null;
+    state.attack = null;
+  }
   state.cameraCol = toCol;
   visualCameraX = cameraXFor(toCol);
   let leftBehind = 0;
@@ -1506,6 +1824,10 @@ function finishRound(toCol) {
       if (die) die.locked = true;
     }
   }
+  for (const id of state.weapons.slots) {
+    const die = id && state.dice.get(id);
+    if (die) die.locked = true;
+  }
   state.energyBreakUsed = false;
   state.rerollUsed = false;
   state.armRelic = null;
@@ -1522,6 +1844,9 @@ function finishRound(toCol) {
   }
   rollShipDice();
   ensureSpawned(state.cameraCol);
+  const arrived = promoteWarnings(state, () => `e${seq++}`);
+  if (arrived.length) pushLog(arrived.map((enemy) => `${enemy.name} arrives`).join(' · '));
+  if (placeWarning(state, crewAt)) pushLog('A raider is inbound');
   const bits = [`Round ${state.round}`, `energy ${state.energy}`];
   if (drawn.length) bits.push(`drew ${drawn.join(', ')}`);
   if (leftBehind) bits.push(`${leftBehind} crew discarded`);
@@ -1537,6 +1862,8 @@ function startFly() {
   closeDigPop();
   state.mode = 'fly';
   state.openKey = null;
+  state.openEnemy = null;
+  if (state.attack?.phase === 'ready') state.attack = null;
   focusAnim = null;
   applyFrame(beltFrame());
   const toCol = state.cameraCol + 1;
@@ -1551,6 +1878,92 @@ function startFly() {
   markDirty();
 }
 
+function clearEnemyMeshes() {
+  if (!state?.enemyMeshes) return;
+  for (const mesh of state.enemyMeshes.values()) {
+    scene.remove(mesh);
+    mesh.traverse((obj) => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) {
+        if (Array.isArray(obj.material)) obj.material.forEach((mat) => mat.dispose());
+        else obj.material.dispose();
+      }
+    });
+  }
+  state.enemyMeshes.clear();
+}
+
+function removeEnemyMesh(key) {
+  const mesh = state?.enemyMeshes?.get(key);
+  if (!mesh) return;
+  scene.remove(mesh);
+  mesh.traverse((obj) => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      if (Array.isArray(obj.material)) obj.material.forEach((mat) => mat.dispose());
+      else obj.material.dispose();
+    }
+  });
+  state.enemyMeshes.delete(key);
+}
+
+// The portrait up leans ±20° and the standoff breathes by 10% of the ship.
+// A new raider starts one length further along that up and eases down in a second.
+const RAIDER_POSE_X = 0.88;
+const RAIDER_POSE_Y = -0.52;
+const RAIDER_SCALE = 0.38;
+const RAIDER_HOVER = 0.35;
+const RAIDER_SWAY = (20 * Math.PI) / 180;
+const RAIDER_DROP_MS = 1000;
+const raiderUp = new THREE.Vector3();
+const raiderLean = new THREE.Vector3(0, 0, 1);
+const raiderBox = new THREE.Box3();
+const raiderSize = new THREE.Vector3();
+const RAIDER_UP = new THREE.Vector3(0, 1, 0)
+  .applyEuler(new THREE.Euler(RAIDER_POSE_X, RAIDER_POSE_Y, 0, 'XYZ'))
+  .normalize();
+
+function syncEnemyMesh(enemy) {
+  if (!state.enemyMeshes) state.enemyMeshes = new Map();
+  let mesh = state.enemyMeshes.get(enemy.key);
+  if (!mesh) {
+    mesh = createRaiderModel(enemy.model || 0);
+    mesh.scale.multiplyScalar(RAIDER_SCALE);
+    mesh.userData.baseScale = mesh.scale.x;
+    raiderBox.setFromObject(mesh);
+    raiderBox.getSize(raiderSize);
+    mesh.userData.span = Math.max(raiderSize.x, raiderSize.y, raiderSize.z);
+    scene.add(mesh);
+    state.enemyMeshes.set(enemy.key, mesh);
+  }
+  if (!enemy.motion) {
+    enemy.motion = {
+      t0: performance.now(),
+      sway: Math.random() * Math.PI * 2,
+      bob: Math.random() * Math.PI * 2,
+    };
+  }
+  const now = performance.now();
+  const sec = now * 0.001;
+  const sway = reduceMotion ? 0 : Math.sin(sec * 1.7 + enemy.motion.sway);
+  const bob = reduceMotion ? 0 : Math.sin(sec * 2.6 + enemy.motion.bob);
+  const drop = reduceMotion ? 1 : Math.min(1, (now - enemy.motion.t0) / RAIDER_DROP_MS);
+  const settle = 1 - (1 - drop) ** 3;
+  const lean = sway * RAIDER_SWAY;
+  const span = mesh.userData.span || RAIDER_SCALE * 2;
+  const along = RAIDER_HOVER + bob * span * 0.1 + (1 - settle) * span;
+  raiderUp.copy(RAIDER_UP).applyAxisAngle(raiderLean, lean);
+  const center = hexCenter(enemy.col, enemy.row);
+  mesh.position.set(
+    center.x + raiderUp.x * along,
+    -center.y + raiderUp.y * along,
+    raiderUp.z * along,
+  );
+  mesh.rotation.set(RAIDER_POSE_X, RAIDER_POSE_Y, lean, 'XYZ');
+  mesh.scale.setScalar(mesh.userData.baseScale * (1 + bob * 0.1));
+  mesh.visible = true;
+}
+
 function clearMeshes() {
   buildGen += 1;
   building = false;
@@ -1563,6 +1976,7 @@ function clearMeshes() {
     disposeAsteroid(mesh);
   }
   meshes.clear();
+  clearEnemyMeshes();
 }
 
 function enqueueMesh(rock) {
@@ -1664,6 +2078,18 @@ function createRun() {
     dice: new Map(),
     cargo: [],
     satellites: new Map(),
+    enemies: new Map(),
+    warnings: new Map(),
+    enemyIndex: 0,
+    enemyMeshes: new Map(),
+    attackedEnemies: new Set(),
+    weapons: freshWeapons(),
+    openEnemy: null,
+    attack: null,
+    craftOpen: false,
+    craftPick: null,
+    craftOre: null,
+    craftBankUid: null,
     nextSatCol: SATELLITE_EVERY,
     energyBreakUsed: false,
     armRelic: null,
@@ -1675,6 +2101,7 @@ function createRun() {
   for (let i = 0; i < 5; i++) drawOne();
   rollShipDice();
   ensureSpawned(0);
+  placeWarning(state, crewAt);
   pushLog(`Round 1 · crew colors ${colors.map((id) => CREW[id].label).join(', ')}`);
   visualCameraX = cameraXFor(0);
   fly = null;
@@ -1691,6 +2118,22 @@ function showTitle() {
   departAnim = null;
   titleScreen.hidden = false;
   gameScreen.hidden = true;
+  openPile = null;
+  pileSig = '';
+  drawArrivals.length = 0;
+  gameScreen.classList.remove('is-pile');
+  const pileLock = document.getElementById('pileLock');
+  if (pileLock) pileLock.hidden = true;
+  const pilePop = document.getElementById('pilePop');
+  if (pilePop) {
+    pilePop.hidden = true;
+    pilePop.innerHTML = '';
+  }
+  const craftPop = document.getElementById('craftPop');
+  if (craftPop) {
+    craftPop.hidden = true;
+    craftPop.innerHTML = '';
+  }
   surveyEl.hidden = true;
   focusAnim = null;
   focusInfo.hidden = true;
@@ -1794,18 +2237,25 @@ function syncView() {
   renderer.setSize(cssW, cssH, false);
   view.cssW = cssW;
   view.cssH = cssH;
-  if (focusAnim) {
-    const rock = state?.openKey && state.asteroids.get(state.openKey);
-    focusAnim.to = rock ? frameFor(focusBounds(rock)) : beltFrame();
-  } else if (state?.openKey && state.asteroids.has(state.openKey)) {
-    applyFrame(frameFor(focusBounds(state.asteroids.get(state.openKey))));
-  } else {
-    applyFrame(beltFrame());
-  }
+  const held = focusAnim?.tag === 'depart' ? null : heldFrame();
+  if (focusAnim) focusAnim.to = held || beltFrame();
+  else applyFrame(held || beltFrame());
 }
 
 function fitHeight() {
   return Math.max(1, view.cssH - DICE_BAR);
+}
+
+function heldFrame() {
+  if (state?.openKey) {
+    const rock = state.asteroids.get(state.openKey);
+    if (rock) return frameFor(focusBounds(rock));
+  }
+  if (state?.openEnemy) {
+    const enemy = state.enemies.get(state.openEnemy);
+    if (enemy) return enemyFrame(enemy);
+  }
+  return null;
 }
 
 function beltFrame() {
@@ -1903,6 +2353,10 @@ function beginFocus(to, tag) {
 function openRock(key) {
   const rock = state?.asteroids.get(key);
   if (!rock || state.mode !== 'play') return;
+  if (attackInFlight()) {
+    pushLog('Finish or skip the attack');
+    return;
+  }
   if (digAnim && digAnim.reports[digAnim.index]?.rockKey !== key) return;
   state.openKey = key;
   beginFocus(frameFor(focusBounds(rock)));
@@ -1920,8 +2374,13 @@ function focusDigRock(key) {
 
 function closeFocus() {
   if (!state) return;
+  const wasEnemy = !!state.openEnemy;
+  const wasRock = !!state.openKey;
+  state.openEnemy = null;
+  // Mid-attack zoom-out keeps the rolls; only clear a ready (not yet rolled) attack.
+  if (state.attack?.phase === 'ready') state.attack = null;
   if (digAnim) closeDigPop();
-  if (!state.openKey && !focusAnim) return;
+  if (!wasRock && !focusAnim && !wasEnemy && !attackInFlight()) return;
   state.openKey = null;
   beginFocus(beltFrame());
   markDirty();
@@ -1949,7 +2408,7 @@ function stepFocus(dir) {
 }
 
 function syncCamera() {
-  if (!focusAnim && !state?.openKey) view.cameraX = visualCameraX;
+  if (!focusAnim && !state?.openKey && !state?.openEnemy) view.cameraX = visualCameraX;
   const worldLeft = view.cameraX + (0 - view.originSX) / view.scale;
   const worldRight = view.cameraX + (view.cssW - view.originSX) / view.scale;
   const worldTop = view.worldMinY + (0 - view.originSY) / view.scale;
@@ -2149,6 +2608,23 @@ function drawHalf(ctx, cx, cy, r, north, top, shift, text, font, faded, stroke) 
   depthText(ctx, x + north.x * sign * r * 0.42, y + north.y * sign * r * 0.42, text, font, faded);
 }
 
+function drawRetina(ctx, x, y, r) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(214, 236, 255, 0.95)';
+  ctx.lineWidth = Math.max(2, r * 0.09);
+  ctx.lineCap = 'butt';
+  const segments = 12;
+  const step = (Math.PI * 2) / segments;
+  const gap = step * 0.36;
+  for (let i = 0; i < segments; i++) {
+    const start = -Math.PI / 2 + i * step + gap / 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, start, start + step - gap);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawRadar(ctx, x, y, r, t) {
   const sweep = Math.max(0, Math.min(1, t));
   ctx.save();
@@ -2279,8 +2755,10 @@ function drawCore(ctx, cx, cy, north, shift, half, topHex, bottomHex, open) {
 
 function cellShown(col, row, focusRock, first, last) {
   if (row < 0 || row >= ROW_COUNT) return false;
-  if (!focusRock) return col >= first && col <= last;
-  return hexDistance(col, row, focusRock.col, focusRock.row) <= 1;
+  const enemy = !focusRock && state?.openEnemy ? state.enemies.get(state.openEnemy) : null;
+  const anchor = focusRock || enemy;
+  if (!anchor) return col >= first && col <= last;
+  return hexDistance(col, row, anchor.col, anchor.row) <= 1;
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -2316,6 +2794,16 @@ function drawDieFace(ctx, x, y, size, value) {
   ctx.strokeStyle = 'rgba(48, 28, 14, 0.55)';
   ctx.stroke();
   drawPips(ctx, x, y, size, value, '#1c140e');
+}
+
+function crewReadoutPx(mul) {
+  const zoom = Math.max(0, Math.min(1, (mul || 1) - 1));
+  return 34 + zoom * 16;
+}
+
+function crewReadoutFont(mul, scale = 1) {
+  const zoom = Math.max(0, Math.min(1, (mul || 1) - 1));
+  return Math.max(12, Math.round((13 + zoom * 6) * (scale || 1)));
 }
 
 function drillBadgeMul(beltScale) {
@@ -2383,7 +2871,7 @@ function syncDrillBadges() {
       continue;
     }
     el.hidden = false;
-    const width = 22 * item.mul;
+    const width = crewReadoutPx(item.mul);
     const height = width * (DRILL_BADGE_H / DRILL_BADGE_W);
     const scale = item.scale || 1;
     el.style.width = `${width * scale}px`;
@@ -2396,7 +2884,7 @@ function syncDrillBadges() {
     el.querySelector('path').style.strokeWidth = String(5.2 + zoom * 1.82);
     const span = el.querySelector('span');
     span.textContent = item.hollow ? '' : String(item.value);
-    span.style.fontSize = `${Math.max(8, Math.round(8 * item.mul * scale))}px`;
+    span.style.fontSize = `${crewReadoutFont(item.mul, scale)}px`;
   }
 }
 
@@ -2409,16 +2897,16 @@ function drawDrillBadge(_ctx, cx, cy, value, mul, hollow, angle, shaking, scale,
 let hpBadgeQueue = [];
 
 function hpBadgeWidth(mul) {
-  return 22 * (mul || 1);
+  return crewReadoutPx(mul);
 }
 
 function hpAnchor(ch, mul) {
   const center = hexCenter(ch.col, ch.row);
   const screen = worldToScreen(center.x, center.y);
   const radius = HEX_R * view.scale;
-  const angle = -Math.PI / 3;
+  const angle = crewMirrored(ch) ? 0 : Math.PI;
   const size = hpBadgeWidth(mul);
-  const dist = Math.max(radius * 0.36, radius - size * 0.62);
+  const dist = Math.max(radius * 0.48, radius - size * 0.5);
   return {
     x: screen.x + Math.cos(angle) * dist,
     y: screen.y + Math.sin(angle) * dist,
@@ -2501,7 +2989,7 @@ function syncHpBadges() {
     el.classList.toggle('is-shaking', !!item.shake);
     const span = el.querySelector('span');
     span.textContent = String(item.value);
-    span.style.fontSize = `${Math.max(8, Math.round(8 * item.mul))}px`;
+    span.style.fontSize = `${crewReadoutFont(item.mul)}px`;
   }
 }
 
@@ -2753,6 +3241,14 @@ function drawDigLinks(ctx, radius, mul, focusRock, first, last) {
     }
     drawDrillBadge(ctx, cx, cy, digValue, mul, link.hollow, drawn.anchor.angle, digShake, scale, spin);
   }
+  const incoming = hoverCrew();
+  if (incoming?.asteroidKey && cellShown(incoming.col, incoming.row, focusRock, first, last)) {
+    const host = state.asteroids.get(incoming.asteroidKey);
+    if (host) {
+      const anchor = digAnchor(incoming, host);
+      drawDrillBadge(ctx, anchor.screen.x, anchor.screen.y, mainAmount(incoming), mul, false, anchor.angle);
+    }
+  }
   for (const link of links) {
     if (link.flight == null || !link.drawn) continue;
     const spot = bezierPoint(link.drawn.curve, easeOut(Math.min(1, link.flight)));
@@ -2781,10 +3277,10 @@ function drawEmptySlot(ctx, x, y, size, label, hot, face) {
     ctx.fillStyle = '#f4f1e8';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    let px = Math.max(10, size * 0.26);
+    let px = Math.max(12, size * 0.36);
     ctx.font = `700 ${px}px Trebuchet MS, sans-serif`;
-    const limit = size * 0.82;
-    while (px > 7 && ctx.measureText(label).width > limit) {
+    const limit = size * 0.9;
+    while (px > 9 && ctx.measureText(label).width > limit) {
       px -= 1;
       ctx.font = `700 ${px}px Trebuchet MS, sans-serif`;
     }
@@ -3017,12 +3513,18 @@ function drawOverlay() {
       const screen = worldToScreen(center.x, center.y);
       const rock = state.asteroids.get(keyOf(col, row));
       const spot = legal.find((item) => item.col === col && item.row === row);
-      if (spot && !draggingLineScout()) {
+      if (spot) {
         traceHex(ctx, screen.x, screen.y, radius);
+        const hot = drag.hover && drag.hover.col === col && drag.hover.row === row;
         ctx.fillStyle = rarityUi(spot.host.rarity);
-        ctx.globalAlpha = 0.28;
+        ctx.globalAlpha = hot ? 0.55 : 0.28;
         ctx.fill();
         ctx.globalAlpha = 1;
+        if (hot) {
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#e4c48a';
+          ctx.stroke();
+        }
       }
       if (rock && !meshes.has(rock.key)) {
         ctx.fillStyle = rockScouted(rock) ? rarityUi(rock.rarity) : (sideOpen(rock, 'top') ? mineralById[rock.topMineral].hex : (sideOpen(rock, 'bottom') ? mineralById[rock.bottomMineral].hex : HIDDEN_ROCK));
@@ -3034,17 +3536,19 @@ function drawOverlay() {
       }
     }
   }
-  for (const cell of dragScoutCells()) {
-    if (!cellShown(cell.col, cell.row, focusRock, first, last)) continue;
-    const center = hexCenter(cell.col, cell.row);
-    const screen = worldToScreen(center.x, center.y);
-    traceHex(ctx, screen.x, screen.y, radius);
-    ctx.fillStyle = 'rgba(255, 186, 110, 0.42)';
-    ctx.fill();
+  const range = dragRange();
+  if (range) {
+    for (const cell of cellsInRange(range.col, range.row, range.range)) {
+      if (!cellShown(cell.col, cell.row, focusRock, first, last)) continue;
+      const center = hexCenter(cell.col, cell.row);
+      const screen = worldToScreen(center.x, center.y);
+      traceHex(ctx, screen.x, screen.y, radius);
+      ctx.fillStyle = 'rgba(186, 220, 255, 0.16)';
+      ctx.fill();
+    }
   }
   drawHexGrid(ctx, col0, col1, focusRock, first, last);
   for (const spot of legal) {
-    if (draggingLineScout()) continue;
     if (!cellShown(spot.col, spot.row, focusRock, first, last)) continue;
     const center = hexCenter(spot.col, spot.row);
     const screen = worldToScreen(center.x, center.y);
@@ -3083,6 +3587,10 @@ function drawOverlay() {
     if (!cellShown(rock.col, rock.row, focusRock, first, last)) continue;
     const center = hexCenter(rock.col, rock.row);
     const screen = worldToScreen(center.x, center.y);
+    if (range && !rock.scouted) {
+      const dist = hexDistance(range.col, range.row, rock.col, rock.row);
+      if (dist > 0 && dist <= range.range) drawRetina(ctx, screen.x, screen.y, radius * 0.82);
+    }
     drawDepths(ctx, rock, screen, radius, badgeMul, focusRock, first, last);
     const scan = scanAnims.find((anim) => anim.key === rock.key);
     if (scan) {
@@ -3153,9 +3661,144 @@ function drawOverlay() {
     if (!drawnKeys.has(key)) slotSprings.delete(key);
   }
   drawPhase(focusRock, first, last);
+  drawBoardThreats(ctx, radius, first, last);
   queueHpBadges(badgeMul, focusRock, first, last);
   syncDrillBadges();
   syncHpBadges();
+}
+
+function drawBoardThreats(ctx, radius, first, last) {
+  const focusRock = state.openKey ? state.asteroids.get(state.openKey) : null;
+  const mark = (col, row) => worldToScreen(hexCenter(col, row).x, hexCenter(col, row).y);
+  for (const warning of state.warnings.values()) {
+    if (!cellShown(warning.col, warning.row, focusRock, first, last)) continue;
+    const spot = mark(warning.col, warning.row);
+    ctx.beginPath();
+    ctx.arc(spot.x, spot.y, Math.max(10, radius * 0.34), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(90, 16, 18, 0.92)';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ff4d4d';
+    ctx.stroke();
+    ctx.fillStyle = '#ff4d4d';
+    ctx.font = `700 ${Math.max(14, radius * 0.42)}px Trebuchet MS, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', spot.x, spot.y + 1);
+  }
+  ensureShipIcons();
+  const liveKeys = new Set();
+  const attack = state.attack;
+  const attackKey = attackInFlight() ? attack.enemyKey : null;
+  for (const enemy of state.enemies.values()) {
+    liveKeys.add(enemy.key);
+    syncEnemyMesh(enemy);
+    if (!cellShown(enemy.col, enemy.row, focusRock, first, last)) continue;
+    const spot = mark(enemy.col, enemy.row);
+    const focused = state.openEnemy === enemy.key || attackKey === enemy.key;
+    ctx.lineWidth = focused ? 2.5 : 1.5;
+    ctx.strokeStyle = focused ? '#f4f1e8' : '#ff5a5a';
+    traceHex(ctx, spot.x, spot.y, radius * 0.78);
+    ctx.stroke();
+    drawEnemyHpBar(ctx, spot.x, spot.y + radius * 0.62, radius * 1.2, enemy);
+  }
+  if (state.enemyMeshes) {
+    for (const key of [...state.enemyMeshes.keys()]) {
+      if (!liveKeys.has(key)) removeEnemyMesh(key);
+    }
+  }
+  const enemyKey = state.openEnemy || attackKey;
+  const enemy = enemyKey ? state.enemies.get(enemyKey) : null;
+  if (!enemy) return;
+  const showWedges = !!state.openEnemy || attackInFlight();
+  if (!showWedges) return;
+  for (const cell of wedgesAround(enemy.col, enemy.row)) {
+    if (!cellShown(cell.col, cell.row, null, first, last)) continue;
+    const spot = mark(cell.col, cell.row);
+    const weapon = weaponOf(state.weapons.installed[cell.wedge]);
+    const picked = attack?.picked.includes(cell.wedge);
+    const spent = !weaponHasAmmo(weapon);
+    const color = highlightColor(weapon);
+    traceHex(ctx, spot.x, spot.y, radius * 0.72);
+    ctx.fillStyle = picked ? 'rgba(228, 196, 138, 0.35)' : 'rgba(8, 12, 20, 0.55)';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = spent ? 'rgba(255,255,255,0.25)' : color;
+    ctx.stroke();
+    const damage = weaponBaseDamage(weapon, state.weapons.level);
+    drawAmmoSprites(ctx, spot.x, spot.y - radius * 0.28, radius * 0.55, weapon);
+    ctx.fillStyle = spent ? 'rgba(255,255,255,0.45)' : '#fff';
+    ctx.font = `700 ${Math.max(11, radius * 0.2)}px Trebuchet MS, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`✸ ${damage}`, spot.x, spot.y + radius * 0.22);
+    if (attack?.phase === 'choose' && !spent) {
+      hits.push({ x: spot.x - radius * 0.7, y: spot.y - radius * 0.7, w: radius * 1.4, h: radius * 1.4, kind: 'missile', wedge: cell.wedge });
+    }
+    const rolls = attack?.rolls.filter((item) => item.wedge === cell.wedge) || [];
+    // Wedges 0–2 (top / top-right / bottom-right) sit dice to the right; 3–5 to the left.
+    const side = cell.wedge <= 2 ? 1 : -1;
+    rolls.forEach((roll, index) => {
+      const here = hexCenter(cell.col, cell.row);
+      const age = Math.min(1, (performance.now() - roll.t0) / 700);
+      const spread = (index - (rolls.length - 1) / 2) * HEX_R * 0.32;
+      const out = worldToScreen(
+        here.x + side * HEX_R * 0.95 * age,
+        here.y + spread,
+      );
+      const spinning = attack.phase === 'rolling' && age < 1;
+      const face = spinning ? 1 + Math.floor((performance.now() / 70) % 6) : roll.value;
+      const size = Math.max(20, radius * 0.38);
+      drawDieFace(ctx, out.x - size / 2, out.y - size / 2, size, face);
+      if (spent) {
+        ctx.fillStyle = 'rgba(40,44,52,0.55)';
+        ctx.fillRect(out.x - size / 2, out.y - size / 2, size, size);
+      }
+    });
+  }
+}
+
+function drawEnemyHpBar(ctx, x, y, width, enemy) {
+  const h = Math.max(6, width * 0.08);
+  const left = x - width / 2;
+  const pct = enemy.maxHp > 0 ? enemy.hp / enemy.maxHp : 0;
+  ctx.fillStyle = '#1c2433';
+  ctx.fillRect(left, y, width, h);
+  ctx.fillStyle = '#ff5a5a';
+  ctx.fillRect(left, y, width * pct, h);
+  for (const mark of HP_MARKS) {
+    const mx = left + width * (mark / 100);
+    ctx.fillStyle = enemy.markings?.[mark] ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.2)';
+    ctx.fillRect(mx - 1, y - 1, 2, h + 2);
+  }
+  ctx.fillStyle = '#fff';
+  ctx.font = `700 ${Math.max(9, width * 0.11)}px Trebuchet MS, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText(`${enemy.hp}/${enemy.maxHp}`, x, y + h + 2);
+}
+
+function drawAmmoSprites(ctx, x, y, size, weapon) {
+  const w = weaponOf(weapon);
+  const casing = !w.oreType && w.id !== 'basic';
+  const icon = missileIcon(w.model ?? 0, { casing });
+  const gap = size * 0.08;
+  const total = w.maxAmmo || AMMO_DEFAULT;
+  const startX = x - (total * size + (total - 1) * gap) / 2;
+  for (let i = 0; i < total; i++) {
+    const spent = i >= w.ammo;
+    const dx = startX + i * (size + gap);
+    if (icon?.complete) {
+      if (spent) ctx.filter = 'grayscale(1) brightness(0.55)';
+      ctx.drawImage(icon, dx, y - size / 2, size, size);
+      ctx.filter = 'none';
+    } else {
+      ctx.fillStyle = spent ? 'rgba(120,120,120,0.45)' : highlightColor(w);
+      ctx.beginPath();
+      ctx.ellipse(dx + size / 2, y, size * 0.28, size * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 }
 
 function hidePhaseLayer() {
@@ -3763,10 +4406,38 @@ function stockShop() {
     (id) => DEFS[id].rarity,
   );
   const relicPools = poolsByRarity(Object.keys(RELICS), (id) => RELICS[id].rarity);
+  const casingPool = casingPools();
   const fill = (trackLevel, pools, make) => shopColumns(trackLevel).map((slot) => {
     const id = rollShopRarity(slot.level, pools);
     return id ? make(id, slot) : null;
   }).filter(Boolean);
+  const casingColumns = shopColumns(Math.max(state.amenity.level, state.cpu.level));
+  let casings = casingColumns.map((slot) => {
+    const id = rollShopRarity(slot.level, casingPool);
+    if (!id) return null;
+    const level = Math.max(1, Math.min(3, Math.ceil(slot.level / 5)));
+    const def = scaledCasing(id, level);
+    return {
+      slot: slot.id,
+      slotLevel: slot.level,
+      casingId: id,
+      level: def.level,
+      price: def.shopCost,
+      bought: false,
+    };
+  }).filter(Boolean);
+  if (!casings.length) {
+    const fallback = casingDefs()[0];
+    const def = scaledCasing(fallback.id, 1);
+    casings = [{
+      slot: 'A',
+      slotLevel: 1,
+      casingId: fallback.id,
+      level: 1,
+      price: def.shopCost,
+      bought: false,
+    }];
+  }
   return {
     retired: false,
     crew: fill(state.amenity.level, crewPools, (defId, slot) => ({
@@ -3784,6 +4455,7 @@ function stockShop() {
       price: RELICS[relicId].cost,
       bought: false,
     })),
+    casings,
   };
 }
 
@@ -3798,11 +4470,26 @@ function buyShop(row, index) {
     pushLog('Cargo is full');
     return;
   }
+  if (row === 'casings' && state.weapons.bank.length >= BANK_MAX) {
+    pushLog('The crafted bay is full');
+    return;
+  }
   state.astrium -= offer.price;
   offer.bought = true;
   if (row === 'crew') {
     state.discard.push({ uid: `c${seq++}`, defId: offer.defId, color: offer.color });
     pushLog(`Hired ${DEFS[offer.defId].name} · sent to discard`);
+  } else if (row === 'casings') {
+    const def = scaledCasing(offer.casingId, offer.level);
+    state.weapons.bank.push({
+      uid: `m${seq++}`,
+      kind: 'casing',
+      id: offer.casingId,
+      level: offer.level,
+      cost: def.cost,
+      oreType: null,
+    });
+    pushLog(`Bought ${def.name} casing lvl ${def.level}`);
   } else {
     state.cargo.push({ uid: `r${seq++}`, id: offer.relicId, bearer: null });
     pushLog(`Bought ${RELICS[offer.relicId].name}`);
@@ -3843,6 +4530,8 @@ function beginAstrium() {
   if (!state.shop) state.shop = stockShop();
   state.mode = 'astrium';
   state.openKey = null;
+  state.openEnemy = null;
+  if (state.attack?.phase === 'ready') state.attack = null;
   focusAnim = null;
   applyFrame(beltFrame());
   markDirty();
@@ -3858,6 +4547,112 @@ function dieHtml(die, placed) {
   return `<button type="button" class="die" data-die="${die.id}" data-placed="${placed ? '1' : '0'}" data-locked="${die.locked ? '1' : '0'}" aria-label="Die showing ${die.value}">${dieFaceHtml(die.value)}</button>`;
 }
 
+function compositionText(rock) {
+  const top = sideOpen(rock, 'top') ? mineralById[rock.topMineral].name : null;
+  const bottom = sideOpen(rock, 'bottom') ? mineralById[rock.bottomMineral].name : null;
+  if (!top && !bottom) return 'UNKNOWN';
+  if (top && bottom) return top === bottom ? top : `${top} / ${bottom}`;
+  return `${top || bottom} / UNKNOWN`;
+}
+
+function digProgressText(rock) {
+  const total = rock.deckSize || rock.deck.length;
+  const dug = Math.max(0, total - rock.deck.length);
+  return `${dug}/${total}`;
+}
+
+function hexBox(col, row) {
+  const center = hexCenter(col, row);
+  const screen = worldToScreen(center.x, center.y);
+  const radius = HEX_R * view.scale;
+  return { x: screen.x - radius, y: screen.y - radius, w: radius * 2, h: radius * 2 };
+}
+
+function mapHover(px, py) {
+  for (const ch of crewList()) {
+    const actor = crewActors.get(ch.uid);
+    if (!actor || actor.el.hidden) continue;
+    const w = SPRITE_W * actor.scale;
+    const h = SPRITE_H * actor.scale;
+    if (px >= actor.x && px <= actor.x + w && py >= actor.y && py <= actor.y + h) {
+      return { kind: 'crew', crew: ch, box: { x: actor.x, y: actor.y, w, h } };
+    }
+  }
+  const hex = hexAt(px, py);
+  if (!hex) return null;
+  const { first, last } = columnWindow();
+  const focusRock = state.openKey ? state.asteroids.get(state.openKey) : null;
+  if (!cellShown(hex.col, hex.row, focusRock, first, last)) return null;
+  const ch = crewAt(hex.col, hex.row);
+  if (ch) return { kind: 'crew', crew: ch, box: hexBox(hex.col, hex.row) };
+  const rock = state.asteroids.get(keyOf(hex.col, hex.row));
+  if (rock) return { kind: 'rock', rock, box: hexBox(hex.col, hex.row) };
+  return null;
+}
+
+function placeMapTip(tip, box) {
+  const view = overlay.getBoundingClientRect();
+  const gap = 16;
+  tip.style.left = '0px';
+  tip.style.top = '0px';
+  const size = tip.getBoundingClientRect();
+  const anchorLeft = view.left + box.x;
+  const anchorTop = view.top + box.y;
+  let left = anchorLeft + box.w + gap;
+  let top = anchorTop + box.h / 2 - size.height / 2;
+  if (left + size.width > window.innerWidth - 8) left = anchorLeft - gap - size.width;
+  if (top < 8) top = 8;
+  if (top + size.height > window.innerHeight - 8) top = Math.max(8, window.innerHeight - 8 - size.height);
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+}
+
+function syncMapTip() {
+  const tip = document.getElementById('mapTip');
+  if (!tip) return;
+  const hide = (resetHold) => {
+    tip.hidden = true;
+    mapTipSig = '';
+    if (resetHold) mapTipHold = null;
+  };
+  if (!mapPointer || !state || state.mode !== 'play' || drag || openPile || state.craftOpen || gameScreen.hidden) {
+    hide(true);
+    return;
+  }
+  if (document.elementFromPoint(mapPointer.x, mapPointer.y) !== overlay) {
+    hide(true);
+    return;
+  }
+  const point = localPoint({ clientX: mapPointer.x, clientY: mapPointer.y });
+  const hover = mapHover(point.x, point.y);
+  if (!hover) {
+    hide(true);
+    return;
+  }
+  const id = hover.kind === 'crew' ? `c:${hover.crew.uid}` : `r:${hover.rock.key}`;
+  const now = performance.now();
+  if (!mapTipHold || mapTipHold.id !== id) {
+    mapTipHold = { id, t0: now };
+    hide(false);
+    return;
+  }
+  if (now - mapTipHold.t0 < 1000) {
+    hide(false);
+    return;
+  }
+  const sig = hover.kind === 'crew'
+    ? `${id}:${mainAmount(hover.crew)}`
+    : `${id}:${compositionText(hover.rock)}:${digProgressText(hover.rock)}`;
+  if (sig !== mapTipSig) {
+    mapTipSig = sig;
+    tip.innerHTML = hover.kind === 'crew'
+      ? `<p class="map-tip__name">${esc(DEFS[hover.crew.defId].name)}</p><p>${esc(DEFS[hover.crew.defId].ability)}</p><p>Power ${mainAmount(hover.crew)}</p>`
+      : `<p class="map-tip__name">${esc(compositionText(hover.rock))}</p><p>Dig ${digProgressText(hover.rock)}</p>`;
+  }
+  tip.hidden = false;
+  placeMapTip(tip, hover.box);
+}
+
 function hitAt(px, py) {
   for (let i = hits.length - 1; i >= 0; i--) {
     const hit = hits[i];
@@ -3866,10 +4661,92 @@ function hitAt(px, py) {
   return null;
 }
 
+function enemyMeterHtml(enemy) {
+  const pct = enemy.maxHp > 0 ? (100 * enemy.hp) / enemy.maxHp : 0;
+  const ticks = HP_MARKS.map((mark) => {
+    const on = enemy.markings?.[mark] ? ' is-live' : ' is-spent';
+    return `<i class="meter__tick${on}" style="left:${mark}%" title="${mark}%"></i>`;
+  }).join('');
+  const tiers = HP_MARKS.map((mark) => {
+    const done = !enemy.markings?.[mark];
+    return `<li class="${done ? 'is-done' : ''}">${mark}%</li>`;
+  }).join('');
+  return `
+    <div class="meter" aria-label="Enemy HP">
+      <div class="meter__fill" style="width:${pct}%;background:#ff5a5a"></div>
+      ${ticks}
+    </div>
+    <ul class="tiers">${tiers}</ul>
+    <p class="muted">HP ${enemy.hp} / ${enemy.maxHp}</p>
+  `;
+}
+
+function attackActionHtml() {
+  const attack = state?.attack;
+  const enemyKey = state?.openEnemy || attack?.enemyKey;
+  const enemy = enemyKey ? state.enemies.get(enemyKey) : null;
+  if (!enemy || !attack) return '';
+  const picked = attack.picked?.length || 0;
+  if (attack.phase === 'ready' && state.openEnemy === enemy.key) {
+    const blocked = state.attackedEnemies?.has(enemy.key)
+      ? 'Already attacked'
+      : (!anyWeaponHasAmmo(state.weapons) ? 'No ammo' : '');
+    if (blocked) return `<span class="focus-attack__note">${esc(blocked)}</span>`;
+    return `<button type="button" data-attack-start ${canAttackEnemy(enemy.key) ? '' : 'disabled'}>Attack!</button>`;
+  }
+  if (attack.phase === 'choose') {
+    const hold = Math.min(1, (attack.holdMs || 0) / SKIP_HOLD_MS);
+    return `
+      <button type="button" data-attack-fire ${picked ? '' : 'disabled'}>Fire ${picked || ''}</button>
+      <button type="button" class="hold-skip" data-skip-hold>
+        <span class="hold-skip__fill" style="width:${(hold * 100).toFixed(1)}%"></span>
+        <span class="hold-skip__label">Hold to Skip</span>
+      </button>
+    `;
+  }
+  if (attack.phase === 'rolling') return `<span class="focus-attack__note">Rolling…</span>`;
+  return '';
+}
+
+function renderFocusAttack() {
+  const slot = document.getElementById('focusAttack');
+  const back = document.getElementById('focusBack');
+  if (!slot || !back) return;
+  const focused = !!(state?.openEnemy || state?.openKey);
+  const midAttack = attackInFlight();
+  const showNav = focused || midAttack;
+  focusNav.hidden = !showNav;
+  back.hidden = !focused;
+  const html = attackActionHtml();
+  slot.hidden = !html;
+  slot.innerHTML = html;
+}
+
 function renderFocus() {
+  renderFocusAttack();
+  const enemy = state?.openEnemy ? state.enemies.get(state.openEnemy) : null;
+  if (enemy) {
+    focusInfo.hidden = false;
+    const attack = state.attack;
+    const activatedValues = attack?.phase === 'choose'
+      ? attack.rolls.filter((roll) => attack.picked.includes(roll.wedge)).map((roll) => roll.value)
+      : [];
+    const pair = activatedValues.length >= 2 && attackHasPair(activatedValues);
+    const trio = activatedValues.length >= 3 && attackHasTrio(activatedValues);
+    const notes = [
+      attack?.phase === 'choose' ? 'Choose weapons to attack.' : '',
+      pair ? 'Pair ready' : '',
+      trio ? 'Trio ready' : '',
+    ].filter(Boolean).join(' · ');
+    focusInfo.innerHTML = `
+      <div class="focus-info__head"><strong>${esc(enemy.name)} ${enemy.level}</strong></div>
+      ${enemyMeterHtml(enemy)}
+      ${notes ? `<p class="muted">${esc(notes)}</p>` : ''}
+    `;
+    return;
+  }
   const rock = state?.openKey ? state.asteroids.get(state.openKey) : null;
   focusInfo.hidden = !rock;
-  focusNav.hidden = !rock;
   if (!rock) {
     scrollDrawn = false;
     return;
@@ -4752,6 +5629,76 @@ function renderPopup() {
   dialogEl.innerHTML = '';
 }
 
+const NEBULA_SEED = 23;
+const nebulaCache = new Map();
+let nebulaBaker = null;
+
+function nebulaBackground(accent) {
+  if (nebulaCache.has(accent)) return nebulaCache.get(accent);
+  try {
+    if (!nebulaBaker) {
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2);
+      camera.position.z = 1;
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          seed: { value: NEBULA_SEED },
+          aspect: { value: 1 },
+          tint: { value: new THREE.Color(accent) },
+        },
+        vertexShader: 'varying vec2 uvv;void main(){uvv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+        fragmentShader: `precision highp float;varying vec2 uvv;uniform float seed,aspect;uniform vec3 tint;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+seed*17.3)*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=mat2(1.6,-1.2,1.2,1.6)*p;a*=.5;}return s;}
+void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float r=fb(p+4.*q);float cloud=pow(smoothstep(.25,.8,r),1.7);vec3 c=vec3(.012,.017,.045)+cloud*(tint*.85+vec3(.12,.08,.24));c+=pow(cloud,3.)*.5;vec2 st=uvv*vec2(150.*aspect,150.);float h=hash(floor(st));float star=step(.988,h)*smoothstep(.17,0.,length(fract(st)-.5));c+=star*vec3(.8,.9,1.);gl_FragColor=vec4(c,1.);}`,
+      });
+      scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
+      nebulaBaker = { renderer, scene, camera, mat };
+    }
+    const { renderer, scene, camera, mat } = nebulaBaker;
+    const w = 426;
+    const h = 232;
+    renderer.setSize(w, h, false);
+    mat.uniforms.seed.value = NEBULA_SEED;
+    mat.uniforms.aspect.value = w / h;
+    mat.uniforms.tint.value.set(accent);
+    renderer.render(scene, camera);
+    const url = renderer.domElement.toDataURL('image/jpeg', 0.86);
+    nebulaCache.set(accent, url);
+    return url;
+  } catch (_) {
+    nebulaCache.set(accent, '');
+    return '';
+  }
+}
+
+function crewMark(color) {
+  const frame = 'viewBox="-20 -22 40 46" aria-hidden="true"';
+  if (color === 'red') {
+    return `<svg ${frame}><path fill="currentColor" d="M0-15C12-5 16 4 10 11C2 20-15 12-12 1Q-8-5-5-8Q-5 0 0-15Z"/></svg>`;
+  }
+  if (color === 'blue') {
+    return `<svg ${frame}><path fill="currentColor" d="M0-15C4-7 13 1 12 7C10 20-12 18-12 7C-13 1-4-7 0-15Z"/></svg>`;
+  }
+  if (color === 'green') {
+    return `<svg ${frame}><path fill="currentColor" d="M-12 12Q-20-13 14-14Q15 15-12 12Z"/><path d="M-12 12L8-8" fill="none" stroke="#163b28" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+  }
+  if (color === 'white') {
+    return `<svg ${frame}><path fill="currentColor" fill-rule="evenodd" d="M14 0A14 14 0 1 0-14 0A14 14 0 1 0 14 0M18-5A12 12 0 1 1-6-5A12 12 0 1 1 18-5Z"/></svg>`;
+  }
+  return `<svg ${frame}><ellipse cx="0" cy="0" rx="15" ry="8" fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(-25.8)"/><circle cx="0" cy="0" r="7" fill="currentColor"/></svg>`;
+}
+
+function toughnessShield(hp) {
+  return `<svg class="dossier__hp" viewBox="-2 -8 104 112" role="img" aria-label="Toughness ${hp}">
+    <path d="M8 6Q50-3.5 92 6Q98 10 96 25C96 62 78 82 50 99C22 82 4 62 4 25Q2 10 8 6Z"/>
+    <text x="50" y="43" text-anchor="middle" dominant-baseline="central">${hp}</text>
+  </svg>`;
+}
+
 function abilityName(ability) {
   const tagged = /^(?:Activate|Deploy) - (.+)$/.exec(ability);
   if (tagged) return tagged[1];
@@ -4765,9 +5712,290 @@ function abilityName(ability) {
 function slotMarks(def) {
   if (def.pattern === 'counter') return [`${def.threshold}+`];
   if (def.pattern === 'exact') return def.faces.map(String);
-  if (def.pattern === 'straight') return ['a', 'b', 'c'].slice(0, def.slots);
   if (SLOT_LABELS[def.pattern]) return SLOT_LABELS[def.pattern].slice(0, def.slots);
   return Array(def.slots).fill('X');
+}
+
+function dossierHtml(card, retire) {
+  const def = DEFS[card.defId];
+  const cost = energyCost(def);
+  const broke = !DEBUG && cost > state.energy;
+  const ink = CARD_INK[card.color] || CARD_INK.blue;
+  const nebula = nebulaBackground(ink.accent);
+  const faces = slotMarks(def).map((mark) => (
+    /^[1-6]$/.test(mark)
+      ? `<span class="dossier__die">${dieFaceHtml(Number(mark))}</span>`
+      : `<span class="dossier__pip">${esc(mark)}</span>`
+  )).join('');
+  const retireBtn = retire
+    ? `<button type="button" class="dossier__retire" data-retire="${card.uid}">Retire · ✦ ${amountText(def.cost)}</button>`
+    : '';
+  return `<article class="dossier ${broke ? 'is-broke' : 'is-playable'}" data-card="${card.uid}" style="--accent:${ink.accent};--light:${ink.light};--dark:${ink.dark}">
+      <header class="dossier__namebar"><h3 class="dossier__name">${esc(def.name)}</h3></header>
+      <div class="dossier__frame" style="${nebula ? `background-image:url('${nebula}')` : ''}">
+        <img src="${BODY_SRC[card.color]}" alt="" draggable="false">
+        <img src="img/h0.png" alt="" draggable="false">
+      </div>
+      <div class="dossier__banner" style="color:${ink.light}">${crewMark(card.color)}</div>
+      <div class="dossier__cost" title="Requires ${cost} energy">${cost}</div>
+      <div class="dossier__drag"></div>
+      <p class="dossier__ability">${esc(def.ability)}</p>
+      <footer class="dossier__foot">
+        <div class="dossier__active">${faces}<span class="dossier__gt">›</span><span class="dossier__power">${def.base}</span></div>
+      </footer>
+      ${toughnessShield(def.hp)}
+      ${retireBtn}
+    </article>`;
+}
+
+function ammoHtml(weapon) {
+  const w = weaponOf(weapon);
+  const casing = !w.oreType && w.id !== 'basic';
+  const icon = missileIcon(w.model ?? 0, { casing });
+  const src = icon?.src || '';
+  const cells = Array.from({ length: w.maxAmmo || AMMO_DEFAULT }, (_, index) => {
+    const spent = index >= w.ammo;
+    return `<span class="ammo-pip${spent ? ' is-spent' : ''}" style="--accent:${highlightColor(w)}">${src ? `<img src="${src}" alt="">` : ''}</span>`;
+  }).join('');
+  return `<span class="ammo-row" title="Ammo ${w.ammo}/${w.maxAmmo}">${cells}</span>`;
+}
+
+function renderWeaponBay() {
+  const root = document.getElementById('weaponRing');
+  const level = document.getElementById('weaponLevel');
+  if (!root || !state?.weapons) return;
+  ensureShipIcons();
+  const weapons = state.weapons;
+  const layout = ringLayout();
+  const activatedValues = state.attack?.phase === 'choose'
+    ? state.attack.rolls.filter((roll) => state.attack.picked.includes(roll.wedge)).map((roll) => roll.value)
+    : [];
+  const pair = activatedValues.length >= 2 && attackHasPair(activatedValues);
+  const dragDie = drag && drag.kind === 'die' ? state.dice.get(drag.dieId) : null;
+  if (level) {
+    level.textContent = String(weapons.level).padStart(2, '0');
+    level.parentElement.classList.toggle('is-glow', performance.now() < weapons.glowUntil);
+  }
+  const lines = layout.wedges.map((wedge) => (
+    `<line x1="${wedge.line.x1}" y1="${wedge.line.y1}" x2="${wedge.line.x2}" y2="${wedge.line.y2}"></line>`
+  )).join('');
+  const fills = layout.wedges.map((wedge, index) => {
+    const lit = !!weapons.slots[index];
+    const weapon = weaponOf(weapons.installed[index]);
+    const paired = pair && weapon.ability?.type === 'pair';
+    const hot = !lit && dragDie && !dragDie.locked && dragDie.value === wedge.face;
+    return `<polygon points="${wedge.points}" data-weapon-wedge="${index}" data-face="${wedge.face}" class="${lit ? 'is-lit' : ''}${paired ? ' is-pair' : ''}${hot ? ' is-hot' : ''}"></polygon>`;
+  }).join('');
+  const slots = layout.wedges.map((wedge, index) => {
+    const id = weapons.slots[index];
+    const die = id && state.dice.get(id);
+    const hot = !die && dragDie && dragDie.value === wedge.face && !dragDie.locked;
+    return `<button type="button" class="weapon-slot${die ? ' is-filled' : ''}${hot ? ' is-hot' : ''}" data-weapon-slot="${index}" data-face="${wedge.face}" style="left:${wedge.slot.x}%;top:${wedge.slot.y}%" aria-label="Weapon slot ${wedge.face}">${die ? dieFaceHtml(die.value) : wedge.face}</button>`;
+  }).join('');
+  const labels = layout.wedges.map((wedge, index) => {
+    const weapon = weaponOf(weapons.installed[index]);
+    const damage = weaponBaseDamage(weapon, weapons.level);
+    const spent = !weaponHasAmmo(weapon) ? ' is-used' : '';
+    return `<div class="weapon-label${spent}" style="left:${wedge.label.x}%;top:${wedge.label.y}%"><b>✸ ${damage}</b>${ammoHtml(weapon)}<span>${esc(weapon.name)}</span></div>`;
+  }).join('');
+  root.innerHTML = `
+    <svg class="weapon-ring__svg" viewBox="0 0 100 100" aria-hidden="true">${fills}${lines}</svg>
+    ${slots}
+    ${labels}
+  `;
+}
+
+function renderCraft() {
+  const pop = document.getElementById('craftPop');
+  if (!pop) return;
+  document.getElementById('btnCraft')?.classList.toggle('is-open', !!state?.craftOpen);
+  if (!state?.craftOpen) {
+    pop.hidden = true;
+    pop.innerHTML = '';
+    return;
+  }
+  ensureShipIcons();
+  placeOverMap(pop);
+  pop.hidden = false;
+  const recipes = casingDefs().map((base) => scaledCasing(base.id, 1));
+  const rows = recipes.map((casing) => {
+    const afford = canAfford(state, casing.cost);
+    const selected = state.craftPick === casing.id;
+    const icon = missileIcon(casing.model ?? 0, { casing: true });
+    return `<article class="craft-recipe${afford ? '' : ' is-poor'}${selected ? ' is-pick' : ''}">
+      <div class="craft-recipe__art">${icon ? `<img src="${icon.src}" alt="">` : ''}</div>
+      <div>
+        <h3>${esc(casing.name)} casing</h3>
+        <p class="craft-recipe__cost">${esc(costText(casing.cost))} · ${esc(casing.rarity)}</p>
+        <p class="craft-recipe__text">✸ ${casing.damage} · ${esc(casing.text)}</p>
+      </div>
+      <button type="button" data-craft="${casing.id}" ${afford ? '' : 'disabled'}>${selected ? 'Selected' : 'Craft'}</button>
+    </article>`;
+  }).join('');
+  const craftLevel = state.craftBankUid
+    ? (state.weapons.bank.find((item) => item.uid === state.craftBankUid)?.level || 1)
+    : 1;
+  const orePick = state.craftPick
+    ? `<div class="craft-replace"><p>Pay with which ore?</p>${activeMinerals().map((mineral) => {
+      const def = scaledCasing(state.craftPick, craftLevel);
+      const ok = canAffordOreAmount(state, def.cost, mineral.id);
+      const on = state.craftOre === mineral.id ? ' is-on' : '';
+      return `<button type="button" class="${on}" data-craft-ore="${mineral.id}" ${ok ? '' : 'disabled'}>${esc(mineral.name)} ${def.cost}</button>`;
+    }).join('')}</div>
+    <div class="craft-replace"><p>Install on which slot?</p>${state.weapons.installed.map((item, index) => (
+      `<button type="button" data-replace="${index}" ${state.craftOre ? '' : 'disabled'}>${index + 1} · ${esc(weaponOf(item).name)}</button>`
+    )).join('')}</div>`
+    : '';
+  const bank = Array.from({ length: BANK_MAX }, (_, index) => {
+    const item = state.weapons.bank[index];
+    if (!item) return '<div class="craft-bank__slot"></div>';
+    if (item.kind === 'casing') {
+      const def = scaledCasing(item.id, item.level || 1);
+      return `<div class="craft-bank__slot is-filled"><span>${esc(def.name)} casing ${def.level}</span><button type="button" data-bank-craft="${item.uid}">Craft</button><button type="button" data-salvage="${item.uid}">Salvage</button></div>`;
+    }
+    const label = weaponOf(item.weapon || item).name;
+    return `<div class="craft-bank__slot is-filled"><span>${esc(label)}</span><button type="button" data-salvage="${item.uid}">Salvage</button></div>`;
+  }).join('');
+  pop.innerHTML = `
+    <div class="craft-pop__head"><h2>Weapon casings</h2><button type="button" data-craft-close>Close</button></div>
+    <div class="craft-pop__scroll">
+      ${rows}
+      ${orePick}
+      <h3 class="craft-bank__title">Bay</h3>
+      <div class="craft-bank">${bank}</div>
+    </div>
+  `;
+}
+
+function placeOverMap(el) {
+  if (!el || !viewEl) return;
+  const rect = viewEl.getBoundingClientRect();
+  el.style.left = `${rect.left}px`;
+  el.style.top = `${rect.top}px`;
+  el.style.width = `${rect.width}px`;
+  el.style.height = `${rect.height}px`;
+}
+
+function placePilePop() {
+  placeOverMap(document.getElementById('pilePop'));
+  if (state?.craftOpen) placeOverMap(document.getElementById('craftPop'));
+}
+
+function renderPilePop() {
+  const pop = document.getElementById('pilePop');
+  if (!pop) return;
+  const open = openPile === 'deck' || openPile === 'discard';
+  const boardLock = !!(open || state?.craftOpen);
+  gameScreen.classList.toggle('is-pile', boardLock && !!state);
+  const lock = document.getElementById('pileLock');
+  if (lock) lock.hidden = !boardLock || !state;
+  document.getElementById('deckPile')?.classList.toggle('is-open', openPile === 'deck');
+  document.getElementById('discardPile')?.classList.toggle('is-open', openPile === 'discard');
+  const pile = openPile === 'deck' ? state?.deck : openPile === 'discard' ? state?.discard : null;
+  if (!pile) {
+    pileSig = '';
+    pop.hidden = true;
+    pop.innerHTML = '';
+    return;
+  }
+  placePilePop();
+  const sig = `${openPile}:${pile.map((card) => card.uid).join(',')}`;
+  if (sig === pileSig && !pop.hidden) return;
+  const scrollTop = pop.querySelector('.pile-pop__scroll')?.scrollTop || 0;
+  pileSig = sig;
+  const title = openPile === 'deck' ? 'Deck' : 'Discard';
+  const cards = [...pile].reverse();
+  pop.hidden = false;
+  pop.innerHTML = `
+    <div class="pile-pop__head">
+      <h2>${title} <span class="muted">${cards.length}</span></h2>
+    </div>
+    <div class="pile-pop__scroll">
+      ${cards.length
+        ? cards.map((card) => `<div class="pile-pop__card">${dossierHtml(card, false)}</div>`).join('')
+        : '<p class="muted pile-pop__empty">Empty</p>'}
+    </div>
+  `;
+  const scroller = pop.querySelector('.pile-pop__scroll');
+  if (scroller) scroller.scrollTop = scrollTop;
+}
+
+function togglePile(which) {
+  if (state) {
+    state.craftOpen = false;
+    state.craftPick = null;
+  }
+  openPile = openPile === which ? null : which;
+  if (!openPile) pileSig = '';
+  renderPilePop();
+  if (state?.craftOpen === false) renderCraft();
+}
+
+function toggleCraft() {
+  if (!state || state.mode === 'fly') return;
+  if (state.attack && (state.attack.phase === 'rolling' || state.attack.phase === 'choose')) {
+    pushLog('Finish or skip the attack');
+    markDirty();
+    return;
+  }
+  openPile = null;
+  pileSig = '';
+  state.craftOpen = !state.craftOpen;
+  if (!state.craftOpen) {
+    state.craftPick = null;
+    state.craftOre = null;
+  }
+  markDirty();
+}
+
+function craftReplace(index) {
+  const casingId = state.craftPick;
+  const oreType = state.craftOre;
+  if (!casingId || !oreType || index < 0 || index >= state.weapons.installed.length) return;
+  const bankItem = state.craftBankUid
+    ? state.weapons.bank.find((item) => item.uid === state.craftBankUid)
+    : null;
+  const level = bankItem?.level || 1;
+  const def = scaledCasing(casingId, level);
+  if (!canAffordOreAmount(state, def.cost, oreType)) return;
+  if (!bankItem && state.weapons.bank.length >= BANK_MAX) {
+    pushLog('The crafted bay is full');
+    return;
+  }
+  payOreAmount(state, def.cost, oreType);
+  if (bankItem) {
+    state.weapons.bank = state.weapons.bank.filter((item) => item.uid !== bankItem.uid);
+  }
+  const previous = weaponOf(state.weapons.installed[index]);
+  state.weapons.bank.push({
+    uid: `m${seq++}`,
+    kind: 'weapon',
+    id: previous.id,
+    weapon: { ...previous },
+    cost: previous.cost,
+    oreType: previous.oreType,
+  });
+  const crafted = makeWeapon(casingId, level, oreType, AMMO_DEFAULT);
+  crafted.damage = def.damage;
+  crafted.ability = def.ability;
+  crafted.cost = def.cost;
+  crafted.level = def.level;
+  crafted.name = `${ORE_NAMES[oreType] || oreType} ${def.name}`;
+  state.weapons.installed[index] = crafted;
+  pushLog(`${crafted.name} replaces slot ${index + 1}`);
+  state.craftPick = null;
+  state.craftOre = null;
+  state.craftBankUid = null;
+  markDirty();
+}
+
+function salvageMissile(uid) {
+  const index = state.weapons.bank.findIndex((item) => item.uid === uid);
+  if (index < 0) return;
+  const [item] = state.weapons.bank.splice(index, 1);
+  const gained = salvageOre(state, item.cost, item.oreType);
+  pushLog(gained.length ? `Salvaged ${gained.join(', ')}` : 'Nothing to salvage');
+  markDirty();
 }
 
 function renderDom() {
@@ -4776,11 +6004,17 @@ function renderDom() {
   const shopWait = document.getElementById('shopWait');
   if (shopWait) shopWait.textContent = shopWaitText();
   const energyEl = document.getElementById('energy');
-  const extraEnergy = Math.max(0, state.energy - MAX_ENERGY);
-  energyEl.title = extraEnergy ? `Energy ${state.energy}` : `Energy ${state.energy} of ${MAX_ENERGY}`;
-  energyEl.innerHTML = Array.from({ length: MAX_ENERGY }, (_, i) => (
-    `<i class="${i < state.energy ? 'is-on' : ''}"></i>`
-  )).join('') + (extraEnergy ? `<b class="pips__extra">+${extraEnergy}</b>` : '');
+  const energyNum = document.getElementById('energyNum');
+  const energyMax = document.getElementById('energyMax');
+  if (energyNum) energyNum.textContent = String(state.energy);
+  if (energyMax) energyMax.textContent = `/${MAX_ENERGY}`;
+  if (energyEl) energyEl.title = `Energy ${state.energy} of ${MAX_ENERGY}`;
+  const deckCount = document.getElementById('deckCount');
+  const discardCount = document.getElementById('discardCount');
+  if (deckCount) deckCount.textContent = String(state.deck.length);
+  if (discardCount) discardCount.textContent = String(state.discard.length);
+  document.getElementById('deckPile')?.setAttribute('aria-label', `Deck, ${state.deck.length} cards`);
+  document.getElementById('discardPile')?.setAttribute('aria-label', `Discard, ${state.discard.length} cards`);
   document.getElementById('stores').innerHTML = `
     <span class="store store--astrium" title="Astrium">✦ ${amountText(state.astrium)}</span>
     <span class="store" title="Ship shield and hull">Shield ${state.ship.shield}/${shieldMax()} · Hull ${state.ship.hp}</span>
@@ -4792,32 +6026,12 @@ function renderDom() {
     }).join('')}</div>
   `;
   const retiring = state.mode === 'astrium' && state.shop && !state.shop.retired;
-  handEl.innerHTML = state.hand.map((card) => {
-    const def = DEFS[card.defId];
-    const crew = CREW[card.color];
-    const cost = energyCost(def);
-    const broke = !DEBUG && cost > state.energy;
-    const slots = slotMarks(def).map((mark) => `<span class="mini-slot">${esc(mark)}</span>`).join('');
-    const dots = Array.from({ length: cost }, () => '<i></i>').join('');
-    const retire = retiring
-      ? `<button type="button" class="dossier__retire" data-retire="${card.uid}">Retire · ✦ ${amountText(def.cost)}</button>`
-      : '';
-    return `<article class="dossier ${broke ? 'is-broke' : 'is-playable'}" data-card="${card.uid}">
-      <div class="dossier__frame" style="border-color:${crew.hex}">
-        <img src="${BODY_SRC[card.color]}" alt="" draggable="false">
-        <img src="img/h0.png" alt="" draggable="false">
-      </div>
-      <div class="dossier__body">
-        <div class="dossier__top">
-          <h3 class="dossier__name">${esc(def.name)}</h3>
-          <div class="dossier__cost" title="Requires ${cost} energy">${dots}</div>
-        </div>
-        <div class="dossier__ability" title="${esc(def.ability)}">${esc(abilityName(def.ability))}</div>
-        <div class="dossier__active">${slots}<span class="dossier__gt">&gt;</span><span class="dossier__power">${def.base}</span></div>
-        ${retire}
-      </div>
-    </article>`;
-  }).join('') || '<p class="muted">No crew in hand.</p>';
+  const previousHand = new Map();
+  for (const card of handCardEls()) {
+    previousHand.set(card.dataset.card, { left: card.style.left, transform: card.style.transform });
+  }
+  const arrivals = drawArrivals.splice(0);
+  handEl.innerHTML = state.hand.map((card) => dossierHtml(card, retiring)).join('') || '<p class="muted">No crew in hand.</p>';
   const cargoEl = document.getElementById('cargo');
   if (cargoEl) {
     const bearers = [...state.hand, ...state.discard, ...crewList()];
@@ -4850,11 +6064,11 @@ function renderDom() {
   viewEl.classList.toggle('is-shop', state.mode === 'astrium');
   renderShop();
   renderFocus();
+  renderWeaponBay();
+  renderCraft();
   renderPopup();
-  if (scrollHand) {
-    scrollHand = false;
-    requestAnimationFrame(() => { handEl.scrollLeft = handEl.scrollWidth; });
-  }
+  renderPilePop();
+  settleHand(previousHand, arrivals);
 }
 
 function shopOfferHtml(offer, row, index) {
@@ -4871,6 +6085,17 @@ function shopOfferHtml(offer, row, index) {
       <span>${esc(CREW[offer.color].label)} · ${esc(def.rarity)} · slot ${esc(offer.slot)}</span>
       <span>${esc(def.ability)}</span>
       <span class="shop-card__price">${offer.bought ? 'Hired' : price}</span>
+    </button>`;
+  }
+  if (row === 'casings') {
+    const def = scaledCasing(offer.casingId, offer.level);
+    const icon = missileIcon(def.model ?? 0, { casing: true });
+    return `<button type="button" class="shop-card${offer.bought ? ' is-bought' : ''}" data-shop="casings" data-index="${index}"${bought}>
+      <span class="shop-card__mark shop-card__mark--missile" aria-hidden="true">${icon ? `<img src="${icon.src}" alt="">` : '✸'}</span>
+      <strong>${esc(def.name)} casing</strong>
+      <span>${esc(def.rarity)} · lvl ${def.level} · slot ${esc(offer.slot)}</span>
+      <span>✸ ${def.damage} · ${esc(costText(def.cost))} to craft · ${esc(def.text)}</span>
+      <span class="shop-card__price">${offer.bought ? 'Bought' : price}</span>
     </button>`;
   }
   const relic = RELICS[offer.relicId];
@@ -4905,6 +6130,10 @@ function renderShop() {
       <section>
         <h3>Relics · CPU ${state.cpu.level}</h3>
         <div class="shop__row">${state.shop.relics.map((offer, index) => shopOfferHtml(offer, 'relics', index)).join('')}</div>
+      </section>
+      <section>
+        <h3>Casings</h3>
+        <div class="shop__row">${(state.shop.casings || []).map((offer, index) => shopOfferHtml(offer, 'casings', index)).join('')}</div>
       </section>
     </div>
   `;
@@ -5019,13 +6248,18 @@ function stepActor(actor, dt, now) {
   }
   actor.body.style.transform = `rotate(${actor.angle}rad)`;
   setEyes(actor, actor.blinkUntil > now);
-  actor.el.style.transform = `translate(${actor.x}px, ${actor.y}px) scale(${actor.scale})`;
+  const scale = actor.scale;
+  actor.el.style.transform = actor.mirror
+    ? `translate(${actor.x + SPRITE_W * scale}px, ${actor.y}px) scale(${-scale}, ${scale})`
+    : `translate(${actor.x}px, ${actor.y}px) scale(${scale})`;
 }
 
 function helmetItem(actor, originX, originY, opacity, zBias) {
   const scale = actor.scale;
+  const rawX = originX + actor.x + (AXIS_X + HELMET.x) * scale;
+  const centerX = originX + actor.x + (SPRITE_W * scale) / 2;
   return {
-    screenX: originX + actor.x + (AXIS_X + HELMET.x) * scale,
+    screenX: actor.mirror ? centerX - (rawX - centerX) : rawX,
     screenY: originY + actor.y + (AXIS_Y + HELMET.y) * scale,
     z: HELMET.z * scale + zBias,
     scaleX: HELMET.scaleX * scale,
@@ -5079,7 +6313,18 @@ function updateCrewSprites(now, dt) {
     setActorColor(actor, ch.color);
     const center = hexCenter(ch.col, ch.row);
     const leaving = crewIsLeaving(ch.uid) ? departPose(ch, now) : null;
-    const screen = worldToScreen(leaving ? leaving.x : center.x, leaving ? leaving.y : center.y);
+    const flight = arrivals.get(ch.uid);
+    let place = center;
+    if (flight && !leaving) {
+      const t = Math.min(1, (now - flight.t0) / flight.dur);
+      const eased = 1 - (1 - t) ** 3;
+      place = {
+        x: flight.x + (center.x - flight.x) * eased,
+        y: flight.y + (center.y - flight.y) * eased,
+      };
+      if (t >= 1) arrivals.delete(ch.uid);
+    }
+    const screen = worldToScreen(leaving ? leaving.x : place.x, leaving ? leaving.y : place.y);
     actor.trackX = leaving ? leaving.x : center.x;
     actor.el.style.opacity = leaving ? String(leaving.opacity) : '';
     const { baseTop } = crewDiceLayout(screen, ch.slots.length);
@@ -5087,6 +6332,7 @@ function updateCrewSprites(now, dt) {
     actor.x = screen.x - (SPRITE_W * scale) / 2 - (2 + zoom * 4);
     actor.y = baseTop - SPRITE_H * scale;
     actor.scale = scale;
+    actor.mirror = crewMirrored(ch);
     actor.el.style.filter = '';
     if (actor.fresh) {
       actor.prevX = actor.x;
@@ -5116,6 +6362,7 @@ function updateCrewSprites(now, dt) {
     actor.x = drag.clientX - GRAB_X * scale;
     actor.y = drag.clientY - GRAB_Y * scale;
     actor.scale = scale;
+    actor.mirror = false;
     if (drag.snap) actor.prevX = actor.x;
     drag.snap = false;
     actor.el.hidden = false;
@@ -5154,37 +6401,382 @@ function localPoint(event) {
   return { x: event.clientX - rect.left, y: event.clientY - rect.top };
 }
 
+function handCardEls() {
+  return [...handEl.querySelectorAll('.dossier')];
+}
+
+function handCentersX(widths, overlap, containerW) {
+  const n = widths.length;
+  if (n === 0) return [];
+  if (n === 1) return [containerW / 2];
+  let total = widths[0];
+  for (let i = 1; i < n; i++) total += widths[i] - overlap;
+  let cursor = (containerW - total) / 2;
+  const centers = [cursor + widths[0] / 2];
+  for (let i = 1; i < n; i++) {
+    cursor += widths[i - 1] - overlap;
+    centers.push(cursor + widths[i] / 2);
+  }
+  return centers;
+}
+
+function handArcLayouts(count) {
+  if (count <= 0) return [];
+  const hoverIndex = handFan ? handFan.index : handHover;
+  const w = Math.max(1, handEl.clientWidth);
+  const cardW = handCardEls()[0]?.offsetWidth || 231;
+  const expanded = hoverIndex >= 0 && hoverIndex < count;
+  const widths = Array.from({ length: count }, () => cardW);
+  const overlap = cardW * HAND_OVERLAP;
+  const arcRad = (HAND_ARC_DEG * Math.PI) / 180;
+  const radius = w / (2 * Math.sin(arcRad / 2));
+  const halfArc = arcRad / 2;
+  return handCentersX(widths, overlap, w).map((cx0, i) => {
+    let cx = cx0;
+    if (handFan && i === handFan.index) cx = handFan.centerX;
+    const relX = cx - w / 2;
+    const angleRad = Math.max(-halfArc, Math.min(halfArc, Math.asin(Math.max(-1, Math.min(1, relX / radius)))));
+    const rotate = halfArc === 0 ? 0 : (angleRad / halfArc) * HAND_ARC_MAX_ROTATE;
+    const arcDrop = radius * (1 - Math.cos(angleRad));
+    const isHover = expanded && i === hoverIndex;
+    let zIndex = 10 + i;
+    if (isHover) zIndex = 200;
+    if (handFan && i === handFan.index) zIndex = 250;
+    return {
+      left: cx - cardW / 2,
+      centerX: cx,
+      rotate,
+      translateY: isHover ? 0 : arcDrop,
+      scale: 1,
+      zIndex,
+    };
+  });
+}
+
+function cardPeek(card) {
+  const frame = card.querySelector('.dossier__frame');
+  if (!frame) return card.offsetHeight;
+  return card.clientTop + frame.offsetTop + frame.offsetHeight;
+}
+
+function layoutHandFan(instant) {
+  const cards = handCardEls();
+  let peek = 0;
+  for (const card of cards) {
+    if (card.classList.contains('is-deploying')) continue;
+    const next = cardPeek(card);
+    if (next) {
+      peek = next;
+      break;
+    }
+  }
+  if (peek) handPeekPx = peek;
+  else peek = handPeekPx;
+  if (peek) {
+    const border = handEl.offsetHeight - handEl.clientHeight;
+    const next = peek + border;
+    if (Math.abs(handEl.offsetHeight - next) > 1) handEl.style.height = `${next}px`;
+  }
+  const layouts = handArcLayouts(cards.length);
+  cards.forEach((card, i) => {
+    const layout = layouts[i];
+    if (!layout) return;
+    card.dataset.handIndex = String(i);
+    const deploying = !!(handFan && handFan.pull && handFan.index === i);
+    if (card.classList.contains('is-deploying') !== deploying) handCollapseUntil = performance.now() + HAND_COLLAPSE_MS;
+    const nextTransition = instant ? 'none' : '';
+    if (card.style.transition !== nextTransition) card.style.transition = nextTransition;
+    card.classList.toggle('is-deploying', deploying);
+    const raised = (handFan && handFan.index === i) || handHover === i;
+    const artBottom = deploying ? peek : (cardPeek(card) || peek);
+    const hidden = Math.max(0, card.offsetHeight - artBottom);
+    const lift = raised ? -(hidden + HAND_RAISE_MARGIN) : 0;
+    const dragY = handFan && handFan.index === i ? handFan.dragY : 0;
+    card.style.left = `${layout.left}px`;
+    card.style.zIndex = String(layout.zIndex);
+    card.style.transform = `translateY(${layout.translateY + lift + dragY}px) rotate(${layout.rotate}deg) scale(${layout.scale})`;
+    card.classList.toggle('is-dragging', !!(handFan && handFan.index === i));
+    card.classList.toggle('is-raised', raised);
+  });
+  handEl.classList.toggle('is-dragging', !!handFan);
+}
+
+function deckOriginInHand() {
+  const pile = document.getElementById('deckPile');
+  const hand = handEl.getBoundingClientRect();
+  const cardW = handCardEls()[0]?.offsetWidth || 231;
+  if (!pile || hand.width <= 0) return { left: 12, dy: -180 };
+  const box = pile.getBoundingClientRect();
+  return {
+    left: box.left + box.width / 2 - hand.left - cardW / 2,
+    dy: box.top + box.height / 2 - hand.top - 40,
+  };
+}
+
+function settleHand(previousHand, arrivals) {
+  layoutHandFan(true);
+  const flying = arrivals.length && !reduceMotion && !handFan;
+  if (!flying) {
+    requestAnimationFrame(() => {
+      if (handFan) return;
+      for (const card of handCardEls()) card.style.transition = '';
+    });
+    return;
+  }
+  const from = deckOriginInHand();
+  const finals = handCardEls().map((card) => ({
+    card,
+    left: card.style.left,
+    transform: card.style.transform,
+    z: card.style.zIndex,
+  }));
+  for (const item of finals) {
+    const uid = item.card.dataset.card;
+    const prev = previousHand.get(uid);
+    item.card.style.transition = 'none';
+    if (arrivals.includes(uid)) {
+      item.card.style.left = `${from.left}px`;
+      item.card.style.transform = `translateY(${from.dy}px) rotate(0deg) scale(1)`;
+      item.card.style.zIndex = '300';
+    } else if (prev?.left) {
+      item.card.style.left = prev.left;
+      if (prev.transform) item.card.style.transform = prev.transform;
+    }
+  }
+  for (const item of finals) item.card.getBoundingClientRect();
+  for (const item of finals) {
+    item.card.style.transition = '';
+    item.card.style.left = item.left;
+    item.card.style.transform = item.transform;
+    item.card.style.zIndex = item.z;
+  }
+}
+
+function pointerInHandZone(card, clientY) {
+  const rect = card.getBoundingClientRect();
+  if (rect.height <= 0) return true;
+  return (clientY - rect.top) / rect.height <= HAND_DRAG_ZONE;
+}
+
+function beginHandFan(cardUid, event) {
+  const cards = handCardEls();
+  const index = cards.findIndex((card) => card.dataset.card === cardUid);
+  if (index < 0) return;
+  const card = cards[index];
+  handHover = index;
+  const layout = handArcLayouts(cards.length)[index];
+  const rect = handEl.getBoundingClientRect();
+  handFan = {
+    index,
+    cardUid,
+    pointerId: event.pointerId,
+    grabOffsetX: event.clientX - rect.left - (layout?.centerX ?? 0),
+    centerX: layout?.centerX ?? 0,
+    dragY: 0,
+    pull: false,
+    denied: false,
+    lockedX: layout?.centerX ?? 0,
+    anchorY: pointerInHandZone(card, event.clientY) ? event.clientY : null,
+  };
+  try { card.setPointerCapture(event.pointerId); } catch (_) { /* window move still tracks the fan */ }
+  layoutHandFan();
+}
+
+function stepHandFan(event) {
+  if (!handFan || event.pointerId !== handFan.pointerId || !state) return;
+  const card = handCardEls()[handFan.index];
+  if (!card) return;
+  let zoneDy = 0;
+  let clamped = 0;
+  if (pointerInHandZone(card, event.clientY)) {
+    if (handFan.anchorY == null) handFan.anchorY = event.clientY;
+    zoneDy = event.clientY - handFan.anchorY;
+    clamped = Math.max(-HAND_DRAG_MAX, Math.min(HAND_DRAG_MAX, zoneDy));
+  } else {
+    handFan.anchorY = null;
+  }
+  const pullTrigger = HAND_DRAG_MAX + HAND_PULL_LEEWAY;
+  if (!handFan.pull && zoneDy <= -pullTrigger) {
+    const held = state.hand.find((item) => item.uid === handFan.cardUid);
+    const cost = held ? energyCost(DEFS[held.defId]) : 0;
+    const can = held && state.mode === 'play' && (DEBUG || cost <= state.energy);
+    if (can) {
+      handFan.pull = true;
+      handFan.lockedX = handFan.centerX;
+      if (!drag || drag.cardUid !== handFan.cardUid) startCardDrag(handFan.cardUid, event);
+    } else if (held && state.mode === 'play' && !handFan.denied) {
+      handFan.denied = true;
+      pushLog(`Need ${cost} energy for ${DEFS[held.defId].name}`);
+    }
+  }
+  if (handFan.pull) {
+    handFan.centerX = handFan.lockedX;
+    handFan.dragY = -HAND_DRAG_MAX;
+    if (zoneDy > -pullTrigger + 6) {
+      handFan.pull = false;
+      if (drag && drag.kind === 'card') cancelDrag();
+      handFan.dragY = clamped;
+    }
+  } else {
+    handFan.centerX = handFan.lockedX;
+    handFan.dragY = clamped;
+  }
+  layoutHandFan();
+}
+
+function endHandFan() {
+  const card = handFan ? handCardEls()[handFan.index] : null;
+  if (card && handFan) {
+    try {
+      if (card.hasPointerCapture?.(handFan.pointerId)) card.releasePointerCapture(handFan.pointerId);
+    } catch (_) { /* capture may already be gone */ }
+    card.classList.remove('is-dragging');
+    card.style.transition = '';
+  }
+  handEl.classList.remove('is-dragging');
+  handFan = null;
+  handHover = -1;
+  if (card) void card.offsetWidth;
+  layoutHandFan();
+}
+
+function hideDropLine() {
+  const svg = document.getElementById('dropLine');
+  const path = document.getElementById('dropLinePath');
+  if (path) path.removeAttribute('d');
+  if (!svg) return;
+  svg.hidden = true;
+  svg.classList.remove('is-valid', 'is-invalid');
+}
+
 function cancelDrag() {
-  if (!drag) return;
   drag = null;
   ghostEl.hidden = true;
+  hideDropLine();
   if (dragActor) dragActor.el.hidden = true;
   document.body.classList.remove('is-dragging');
 }
 
+function hoverHex(event) {
+  if (!drag || drag.kind !== 'card') return null;
+  const point = localPoint(event);
+  const hex = hexAt(point.x, point.y);
+  if (!hex) return null;
+  return drag.legal.find((item) => item.col === hex.col && item.row === hex.row) || null;
+}
+
+function syncDropLine() {
+  const svg = document.getElementById('dropLine');
+  const path = document.getElementById('dropLinePath');
+  const orb = document.getElementById('dropLineOrb');
+  if (!svg || !drag || drag.kind !== 'card' || !handFan?.pull) {
+    hideDropLine();
+    return;
+  }
+  const card = handEl.querySelector(`[data-card="${drag.cardUid}"]`);
+  const from = card ? card.getBoundingClientRect() : null;
+  const x1 = from ? from.left + from.width / 2 : drag.clientX;
+  const y1 = from ? from.bottom : drag.clientY;
+  const midX = from ? from.left + from.width / 2 : drag.clientX;
+  const midY = from ? from.top + from.height / 2 : drag.clientY;
+  const x2 = drag.clientX;
+  const y2 = drag.clientY;
+  const cpx = 2 * midX - 0.5 * (x1 + x2);
+  const cpy = 2 * midY - 0.5 * (y1 + y2);
+  svg.setAttribute('viewBox', `0 0 ${window.innerWidth} ${window.innerHeight}`);
+  svg.hidden = false;
+  svg.classList.toggle('is-valid', !!drag.hover);
+  svg.classList.toggle('is-invalid', !drag.hover);
+  path.setAttribute('d', `M ${x1} ${y1} Q ${cpx} ${cpy} ${x2} ${y2}`);
+  orb.setAttribute('cx', String(x2));
+  orb.setAttribute('cy', String(y2));
+}
+
+function beginArrival(uid, event) {
+  const point = localPoint(event);
+  const world = screenToWorld(point.x, point.y);
+  arrivals.set(uid, {
+    x: world.x,
+    y: world.y,
+    t0: performance.now(),
+    dur: reduceMotion ? 1 : 460,
+  });
+}
+
+function handSlotIndex(clientX, clientY) {
+  const handRect = handEl.getBoundingClientRect();
+  if (clientY < handRect.top || clientY > handRect.bottom) return -1;
+  const x = clientX - handRect.left;
+  const cards = handCardEls();
+  let found = -1;
+  cards.forEach((card, i) => {
+    const left = parseFloat(card.style.left) || 0;
+    if (x >= left && x <= left + card.offsetWidth) found = i;
+  });
+  return found;
+}
+
+function updateHandHover(event) {
+  if (handFan) return;
+  const cards = handCardEls();
+  const visual = document.elementFromPoint(event.clientX, event.clientY)?.closest?.('.dossier');
+  let index = visual && cards.includes(visual) ? cards.indexOf(visual) : handSlotIndex(event.clientX, event.clientY);
+  if (index >= 0 && !visual) {
+    const card = cards[index];
+    const handRect = handEl.getBoundingClientRect();
+    const left = parseFloat(card.style.left) || 0;
+    const t = (event.clientX - handRect.left - left) / card.offsetWidth;
+    if (t < HAND_HOVER_EDGE || t > 1 - HAND_HOVER_EDGE) index = handHover === index ? -1 : handHover;
+  }
+  if (index === handHover) return;
+  handHover = index;
+  layoutHandFan();
+}
+
 function onPointerMove(event) {
+  mapPointer = { x: event.clientX, y: event.clientY };
+  stepHandFan(event);
+  if (!handFan) updateHandHover(event);
   if (!drag) return;
   drag.clientX = event.clientX;
   drag.clientY = event.clientY;
+  if (drag.kind === 'die') {
+    const die = state.dice.get(drag.dieId);
+    for (const el of document.querySelectorAll('[data-weapon-wedge], [data-weapon-slot]')) {
+      const index = Number(el.dataset.weaponWedge ?? el.dataset.weaponSlot);
+      const open = !state.weapons?.slots[index];
+      el.classList.toggle('is-hot', !!die && !die.locked && open && Number(el.dataset.face) === die.value);
+    }
+  }
+  drag.hover = hoverHex(event);
   drag.moved = true;
   if (drag.kind !== 'card' || !spritesReady) {
     ghostEl.style.left = `${event.clientX}px`;
     ghostEl.style.top = `${event.clientY}px`;
   }
+  syncDropLine();
 }
 
 function onPointerUp(event) {
-  if (!drag) return;
-  const current = drag;
-  cancelDrag();
-  if (current.kind === 'card') {
-    const point = localPoint(event);
-    const hex = hexAt(point.x, point.y);
-    const legal = hex && current.legal.find((item) => item.col === hex.col && item.row === hex.row);
-    if (legal) deploy(current.cardUid, hex.col, hex.row);
-  } else if (current.kind === 'die') {
+  if (drag && drag.kind === 'die') {
+    const current = drag;
+    cancelDrag();
     const point = localPoint(event);
     const hit = hitAt(point.x, point.y);
+    const under = document.elementFromPoint(event.clientX, event.clientY);
+    const slotEl = under?.closest?.('[data-weapon-slot]');
+    const wedgeEl = under?.closest?.('[data-weapon-wedge]');
+    const wedgeIndex = slotEl
+      ? Number(slotEl.dataset.weaponSlot)
+      : wedgeEl
+        ? Number(wedgeEl.dataset.weaponWedge)
+        : -1;
+    if (wedgeIndex >= 0) {
+      placeWeaponDie(current.dieId, wedgeIndex);
+      weaponDropAt = performance.now();
+      markDirty();
+      return;
+    }
     if (hit && hit.kind === 'slot') {
       const ch = state.crew.get(hit.charUid);
       const die = state.dice.get(current.dieId);
@@ -5192,8 +6784,25 @@ function onPointerUp(event) {
       else if (ch && die && !slotAccepts(ch, hit.slotIndex, die)) pushLog('That die does not fit this slot');
       else placeDie(current.dieId, hit.charUid, hit.slotIndex);
     }
+    markDirty();
+    return;
   }
-  markDirty();
+  const endingFan = !!(handFan && event.pointerId === handFan.pointerId);
+  if (!endingFan && !(drag && drag.kind === 'card')) return;
+  const current = drag && drag.kind === 'card' ? drag : null;
+  cancelDrag();
+  let placed = false;
+  if (current) {
+    const point = localPoint(event);
+    const hex = hexAt(point.x, point.y);
+    const legal = hex && current.legal.find((item) => item.col === hex.col && item.row === hex.row);
+    if (legal && deploy(current.cardUid, hex.col, hex.row)) {
+      beginArrival(current.cardUid, event);
+      placed = true;
+    }
+  }
+  if (endingFan) endHandFan();
+  if (placed) markDirty();
 }
 
 function startCardDrag(cardUid, event) {
@@ -5298,6 +6907,11 @@ document.getElementById('cargo').addEventListener('click', (event) => {
 
 btnEnd.addEventListener('click', () => {
   if (!state || state.mode === 'fly') return;
+  if (state.attack && (state.attack.phase === 'rolling' || state.attack.phase === 'choose')) {
+    pushLog('Finish or skip the attack');
+    markDirty();
+    return;
+  }
   if (state.mode === 'play' && mustExtract()) {
     pushLog('Extract the crew on the asteroid about to leave the map.');
     markDirty();
@@ -5332,13 +6946,87 @@ document.getElementById('rockDeck').addEventListener('click', (event) => {
   }
 });
 
+document.getElementById('deckPile')?.addEventListener('click', () => togglePile('deck'));
+document.getElementById('discardPile')?.addEventListener('click', () => togglePile('discard'));
+document.getElementById('btnCraft')?.addEventListener('click', () => toggleCraft());
+document.getElementById('weaponBay')?.addEventListener('click', (event) => {
+  const slot = event.target.closest('[data-weapon-slot]');
+  if (!slot || !state || performance.now() - weaponDropAt < 400) return;
+  const index = Number(slot.dataset.weaponSlot);
+  if (undoWeaponDie(index)) markDirty();
+  else if (state.weapons.slots[index]) pushLog('That die locked when the round ended');
+});
+document.getElementById('craftPop')?.addEventListener('click', (event) => {
+  if (event.target.closest('[data-craft-close]')) {
+    toggleCraft();
+    return;
+  }
+  const craft = event.target.closest('[data-craft]');
+  const replace = event.target.closest('[data-replace]');
+  const salvage = event.target.closest('[data-salvage]');
+  const ore = event.target.closest('[data-craft-ore]');
+  const bankCraft = event.target.closest('[data-bank-craft]');
+  if (craft) {
+    state.craftPick = state.craftPick === craft.dataset.craft ? null : craft.dataset.craft;
+    state.craftOre = null;
+    state.craftBankUid = null;
+    markDirty();
+    return;
+  }
+  if (bankCraft) {
+    const item = state.weapons.bank.find((entry) => entry.uid === bankCraft.dataset.bankCraft);
+    if (!item || item.kind !== 'casing') return;
+    state.craftPick = item.id;
+    state.craftBankUid = item.uid;
+    state.craftOre = null;
+    markDirty();
+    return;
+  }
+  if (ore) {
+    state.craftOre = ore.dataset.craftOre;
+    markDirty();
+    return;
+  }
+  if (replace) craftReplace(Number(replace.dataset.replace));
+  if (salvage) salvageMissile(salvage.dataset.salvage);
+});
+focusNav.addEventListener('click', (event) => {
+  if (!state) return;
+  if (event.target.closest('[data-attack-start]')) beginAttack();
+  else if (event.target.closest('[data-attack-fire]')) confirmAttack();
+});
+focusNav.addEventListener('pointerdown', (event) => {
+  const btn = event.target.closest('[data-skip-hold]');
+  if (!btn || !state?.attack || state.attack.phase !== 'choose') return;
+  event.preventDefault();
+  state.attack.holding = true;
+  state.attack.holdMs = 0;
+  state.attack.holdAt = performance.now();
+  const finish = () => {
+    if (!state?.attack) return;
+    state.attack.holding = false;
+    state.attack.holdMs = 0;
+    markDirty();
+  };
+  const onUp = () => {
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    finish();
+  };
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+});
+
 handEl.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
   if (event.target.closest('[data-retire]')) return;
   const card = event.target.closest('[data-card]');
-  if (!card) return;
+  if (!card || !state || state.mode === 'fly') return;
   event.preventDefault();
-  startCardDrag(card.dataset.card, event);
+  beginHandFan(card.dataset.card, event);
 });
+
+window.addEventListener('resize', () => layoutHandFan());
 
 handEl.addEventListener('click', (event) => {
   const btn = event.target.closest('[data-retire]');
@@ -5422,7 +7110,7 @@ dialogEl.addEventListener('click', (event) => {
 });
 
 overlay.addEventListener('pointerdown', (event) => {
-  if (!state || drag) return;
+  if (openPile || !state || drag) return;
   const point = localPoint(event);
   const hit = hitAt(point.x, point.y);
   if (state.mode === 'astrium') {
@@ -5459,7 +7147,21 @@ overlay.addEventListener('pointerup', (event) => {
     markDirty();
     return;
   }
+  const hitNow = hitAt(point.x, point.y);
+  if (hitNow?.kind === 'missile' && state.attack?.phase === 'choose') {
+    toggleMissile(hitNow.wedge);
+    return;
+  }
   const hex = hexAt(point.x, point.y);
+  if (hex && state.enemies.has(keyOf(hex.col, hex.row))) {
+    openEnemy(keyOf(hex.col, hex.row));
+    return;
+  }
+  if (state.openEnemy) {
+    const enemy = state.enemies.get(state.openEnemy);
+    if (!hex || !enemy || hexDistance(hex.col, hex.row, enemy.col, enemy.row) > 1) closeFocus();
+    return;
+  }
   const focus = state.openKey ? state.asteroids.get(state.openKey) : null;
   if (focus && (!hex || hexDistance(hex.col, hex.row, focus.col, focus.row) > 1)) {
     closeFocus();
@@ -5476,7 +7178,11 @@ overlay.addEventListener('pointerup', (event) => {
 });
 
 window.addEventListener('pointermove', onPointerMove);
+window.addEventListener('pointerout', (event) => {
+  if (!event.relatedTarget) mapPointer = null;
+});
 window.addEventListener('pointerup', onPointerUp);
+window.addEventListener('pointercancel', onPointerUp);
 window.addEventListener('pointercancel', () => cancelDrag());
 focusBack.addEventListener('click', () => closeFocus());
 document.getElementById('rockDeckCollect').addEventListener('click', () => collectDig());
@@ -5493,14 +7199,14 @@ function rockForHex(hex) {
 }
 
 viewEl.addEventListener('wheel', (event) => {
-  if (event.ctrlKey || !state || state.mode !== 'play') return;
+  if (openPile || event.ctrlKey || !state || state.mode !== 'play') return;
   if (event.deltaY === 0) return;
   const now = performance.now();
   if (now < wheelLock) {
     event.preventDefault();
     return;
   }
-  if (state.openKey) {
+  if (state.openKey || state.openEnemy) {
     if (event.deltaY > 0) {
       event.preventDefault();
       wheelLock = now + 420;
@@ -5510,7 +7216,14 @@ viewEl.addEventListener('wheel', (event) => {
   }
   if (event.deltaY > 0) return;
   const point = localPoint(event);
-  const rock = rockForHex(hexAt(point.x, point.y));
+  const hex = hexAt(point.x, point.y);
+  if (hex && state.enemies.has(keyOf(hex.col, hex.row))) {
+    event.preventDefault();
+    wheelLock = now + 420;
+    openEnemy(keyOf(hex.col, hex.row));
+    return;
+  }
+  const rock = rockForHex(hex);
   if (!rock) return;
   event.preventDefault();
   wheelLock = now + 420;
@@ -5518,7 +7231,8 @@ viewEl.addEventListener('wheel', (event) => {
 }, { passive: false });
 
 window.addEventListener('keydown', (event) => {
-  if (!state || !state.openKey) return;
+  if (openPile || state?.craftOpen) return;
+  if (!state || (!state.openKey && !state.openEnemy)) return;
   if (event.key === 'Escape' || event.key === 'ArrowDown') {
     event.preventDefault();
     closeFocus();
@@ -5529,12 +7243,15 @@ window.addEventListener('keydown', (event) => {
 
 new ResizeObserver(() => {
   if (!gameScreen.hidden) syncView();
+  if (openPile || state?.craftOpen) placePilePop();
 }).observe(viewEl);
 
 let lastSpin = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (gameScreen.hidden) {
+    const tip = document.getElementById('mapTip');
+    if (tip) tip.hidden = true;
     document.getElementById('spriteStage')?.classList.remove('is-on');
     hideSlotLayer();
     hidePhaseLayer();
@@ -5565,6 +7282,23 @@ function frame(now) {
       fly = null;
       finishRound(toCol);
     }
+  }
+  if (state?.attack?.phase === 'rolling' && state.attack.rolls.every((roll) => now - roll.t0 >= 700)) {
+    state.attack.phase = 'choose';
+    markDirty();
+  }
+  if (state?.attack?.phase === 'choose' && state.attack.holding) {
+    state.attack.holdMs = Math.min(SKIP_HOLD_MS, now - (state.attack.holdAt || now));
+    const fill = focusNav.querySelector('.hold-skip__fill');
+    if (fill) fill.style.width = `${((state.attack.holdMs / SKIP_HOLD_MS) * 100).toFixed(1)}%`;
+    if (state.attack.holdMs >= SKIP_HOLD_MS) {
+      state.attack.holding = false;
+      skipAttack();
+    }
+  }
+  if (state?.weapons?.glowUntil && now > state.weapons.glowUntil) {
+    state.weapons.glowUntil = 0;
+    markDirty();
   }
   syncCamera();
   stepStars();
@@ -5606,7 +7340,11 @@ function frame(now) {
   renderer.autoClear = true;
   tickDigPop(now);
   drawOverlay();
+  syncDropLine();
+  syncHoverPower();
+  if (handFan?.pull || performance.now() < handCollapseUntil) layoutHandFan();
   updateCrewSprites(now, delta);
+  syncMapTip();
   stepDepart(now);
   if (dirty) {
     dirty = false;
