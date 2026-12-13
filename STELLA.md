@@ -28,7 +28,7 @@ Player actions and game rules live in `js/main.js`, except belt placement, which
 - **`js/hex.js`** — the grid.
 - **`js/asteroid.js`** — the rock mesh and mineral colors.
 - **`js/head-sphere.js`** — the helmet glass.
-- **`js/nebula.js`** — the scrolling nebula behind the belt, using `nebula-settings.json`. The stars stay in `js/main.js`, using the 12 styles in `pixel-stars.json`. Three cylindrical hex layers sit behind the clouds, facing the screen as square pixels: 1px at 72% opacity, 2px at 81%, 3px at 67.5%, grid 1.4, smaller layers scrolling faster. `STAR_DEBUG` shows the color slider.
+- **`js/nebula.js`** — the scrolling nebula behind the belt, using `nebula-settings.json`. The stars stay in `js/main.js`, using the 12 styles in `pixel-stars.json`. Three cylindrical hex layers sit behind the clouds, facing the screen as square pixels: 1px at 72% opacity, 2px at 81%, 3px at 67.5%, grid 1.4, smaller layers scrolling faster.
 
 Dig, crew, and the store stay in `js/main.js` until a change touches them. Then that system moves to its own file and this list is updated.
 

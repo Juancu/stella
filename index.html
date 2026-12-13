@@ -31,19 +31,6 @@
       <div class="game-layout">
         <div class="stage">
         <div id="view" class="view">
-          <form id="nebulaTune" class="nebula-tune">
-            <label>Opacity <output id="nebulaOpacityOut"></output>
-              <input id="nebulaOpacity" type="range" min="0" max="100" value="100">
-            </label>
-            <label>Brightness <output id="nebulaBrightnessOut"></output>
-              <input id="nebulaBrightness" type="range" min="0" max="300" value="34">
-            </label>
-          </form>
-          <form id="starTune" class="nebula-tune star-tune" hidden>
-            <label>Color variation <output id="starColorOut"></output>
-              <input id="starColor" type="range" min="0" max="100" value="100">
-            </label>
-          </form>
           <p id="survey" class="survey" hidden>Shaping the belt…</p>
           <div id="focusInfo" class="focus-info" hidden></div>
           <canvas id="rockPebbles" class="rock-pebbles" hidden></canvas>
@@ -88,19 +75,17 @@
         </div>
         </div>
         <aside class="panel" aria-label="Ship">
-          <div class="crew-head">
-            <h3>Dice</h3>
-          </div>
-          <div id="diceBar" class="dice-bar">
-            <div class="dice-zone" data-zone="main">
-              <span class="dice-zone__label">Dice</span>
-              <div id="diceMain" class="dice-row"></div>
-            </div>
+          <header class="crew-head">
             <div class="round-note">
               <div class="round-note__title">Round <span id="roundNum">1</span></div>
               <p id="shopWait" class="round-note__shop">Shop in 2 Rounds</p>
             </div>
             <button type="button" id="btnEnd" class="btn-end">End Round</button>
+          </header>
+          <div id="diceBar" class="dice-bar">
+            <div class="dice-zone" data-zone="main">
+              <div id="diceMain" class="dice-row"></div>
+            </div>
           </div>
           <div id="stores" class="stores"></div>
           <details class="cargo-drawer">

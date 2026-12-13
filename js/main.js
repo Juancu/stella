@@ -74,7 +74,6 @@ import { createNebula } from './nebula.js';
 window.__stellaBooted = true;
 
 const DEBUG = true;
-const STAR_DEBUG = true;
 const MAX_ENERGY = 5;
 const HAND_MAX = 7;
 const CARGO_SLOTS = 9;
@@ -439,40 +438,6 @@ function stepStars() {
 }
 
 const nebula = createNebula();
-
-const nebulaOpacity = document.getElementById('nebulaOpacity');
-const nebulaBrightness = document.getElementById('nebulaBrightness');
-nebulaBrightness.value = String(Math.round(nebula.brightness * 100));
-
-function readNebulaTune() {
-  const opacity = Number(nebulaOpacity.value) / 100;
-  const brightness = Number(nebulaBrightness.value) / 100;
-  nebula.setOpacity(opacity);
-  nebula.setBrightness(brightness);
-  document.getElementById('nebulaOpacityOut').textContent = opacity.toFixed(2);
-  document.getElementById('nebulaBrightnessOut').textContent = brightness.toFixed(2);
-}
-
-readNebulaTune();
-const nebulaTune = document.getElementById('nebulaTune');
-nebulaTune.addEventListener('input', readNebulaTune);
-nebulaTune.addEventListener('submit', (event) => event.preventDefault());
-
-const starTune = document.getElementById('starTune');
-const starColor = document.getElementById('starColor');
-starColor.value = String(Math.round(starUniforms.variation.value * 100));
-
-function readStarTune() {
-  starUniforms.variation.value = Number(starColor.value) / 100;
-  document.getElementById('starColorOut').textContent = starUniforms.variation.value.toFixed(2);
-}
-
-if (STAR_DEBUG) {
-  starTune.hidden = false;
-  readStarTune();
-  starTune.addEventListener('input', readStarTune);
-  starTune.addEventListener('submit', (event) => event.preventDefault());
-}
 
 const HIDDEN_ROCK = '#3e4450';
 
@@ -1915,6 +1880,8 @@ const RAIDER_SCALE = 0.38;
 const RAIDER_HOVER = 0.35;
 const RAIDER_SWAY = (20 * Math.PI) / 180;
 const RAIDER_DROP_MS = 1000;
+const RAIDER_NUDGE_X = -0.12;
+const RAIDER_NUDGE_Y = -0.18;
 const raiderUp = new THREE.Vector3();
 const raiderLean = new THREE.Vector3(0, 0, 1);
 const raiderBox = new THREE.Box3();
@@ -1945,8 +1912,8 @@ function syncEnemyMesh(enemy) {
   }
   const now = performance.now();
   const sec = now * 0.001;
-  const sway = reduceMotion ? 0 : Math.sin(sec * 1.7 + enemy.motion.sway);
-  const bob = reduceMotion ? 0 : Math.sin(sec * 2.6 + enemy.motion.bob);
+  const sway = reduceMotion ? 0 : Math.sin(sec * 1.19 + enemy.motion.sway);
+  const bob = reduceMotion ? 0 : Math.sin(sec * 1.82 + enemy.motion.bob);
   const drop = reduceMotion ? 1 : Math.min(1, (now - enemy.motion.t0) / RAIDER_DROP_MS);
   const settle = 1 - (1 - drop) ** 3;
   const lean = sway * RAIDER_SWAY;
@@ -1955,8 +1922,8 @@ function syncEnemyMesh(enemy) {
   raiderUp.copy(RAIDER_UP).applyAxisAngle(raiderLean, lean);
   const center = hexCenter(enemy.col, enemy.row);
   mesh.position.set(
-    center.x + raiderUp.x * along,
-    -center.y + raiderUp.y * along,
+    center.x + raiderUp.x * along + RAIDER_NUDGE_X,
+    -center.y + raiderUp.y * along + RAIDER_NUDGE_Y,
     raiderUp.z * along,
   );
   mesh.rotation.set(RAIDER_POSE_X, RAIDER_POSE_Y, lean, 'XYZ');
@@ -3696,10 +3663,12 @@ function drawBoardThreats(ctx, radius, first, last) {
     if (!cellShown(enemy.col, enemy.row, focusRock, first, last)) continue;
     const spot = mark(enemy.col, enemy.row);
     const focused = state.openEnemy === enemy.key || attackKey === enemy.key;
-    ctx.lineWidth = focused ? 2.5 : 1.5;
-    ctx.strokeStyle = focused ? '#f4f1e8' : '#ff5a5a';
-    traceHex(ctx, spot.x, spot.y, radius * 0.78);
-    ctx.stroke();
+    if (focused) {
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#f4f1e8';
+      traceHex(ctx, spot.x, spot.y, radius * 0.78);
+      ctx.stroke();
+    }
     drawEnemyHpBar(ctx, spot.x, spot.y + radius * 0.62, radius * 1.2, enemy);
   }
   if (state.enemyMeshes) {
