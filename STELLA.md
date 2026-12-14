@@ -38,7 +38,7 @@ Player actions and game rules wire through `js/main.js`. Domain modules own focu
 
 | File | Owns |
 |------|------|
-| `js/main.js` | Dig / extract flow, crew deploy, dice placement, camera, overlay draw, hand input, boot, frame loop |
+| `js/main.js` | Dig / extract flow, crew deploy, dice placement, camera, overlay draw, map crew HP hex badges, crew tooltip (incl. HP), hand input, boot, frame loop |
 | `js/constants.js` | Shared UI constants (crew colors, sprite layout, pattern labels, pip faces) |
 | `js/belt.js` | Asteroid spawn placement, spacing, level / deck |
 | `js/hex.js` | Hex grid math |

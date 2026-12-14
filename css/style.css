@@ -2322,21 +2322,34 @@ h3 {
   filter: drop-shadow(0 0 3px rgba(126, 240, 255, 0.8));
 }
 
-.hp-badge circle {
-  fill: rgba(8, 14, 22, 0.92);
-  stroke: rgba(126, 240, 255, 0.8);
-  stroke-width: 7.02;
+.hp-badge__hex {
+  stroke: rgba(126, 240, 255, 0.85);
+  paint-order: stroke fill;
 }
 
-.hp-badge span {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, calc(-50% + 1px));
-  color: #f4f1e8;
-  font-family: var(--num);
-  font-weight: 400;
-  line-height: 1;
+.hp-badge__seg {
+  stroke: rgba(8, 14, 22, 0.55);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.hp-badge__seg.is-live {
+  fill: #e8eef8;
+}
+
+.hp-badge__seg.is-spent {
+  fill: rgba(88, 96, 110, 0.55);
+}
+
+.hp-badge__seg--over.is-live {
+  fill: #f5f8fc;
+  stroke: rgba(8, 14, 22, 0.7);
+  stroke-width: 1.35;
+}
+
+.hp-badge__seg--over.is-spent {
+  fill: rgba(68, 76, 90, 0.62);
+  stroke: rgba(20, 26, 36, 0.45);
 }
 
 @keyframes dig-shake {

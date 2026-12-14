@@ -36992,6 +36992,88 @@ void main() {
       y: screen.y + Math.sin(angle) * dist
     };
   }
+  function mixRgb(a, b, t) {
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * t),
+      Math.round(a[1] + (b[1] - a[1]) * t),
+      Math.round(a[2] + (b[2] - a[2]) * t)
+    ];
+  }
+  function hpTone(ratio) {
+    const t = Math.max(0, Math.min(1, ratio));
+    const red = [220, 72, 72];
+    const yellow = [228, 196, 90];
+    const green = [62, 188, 118];
+    const rgb = t >= 0.5 ? mixRgb(yellow, green, (t - 0.5) * 2) : mixRgb(red, yellow, t * 2);
+    return `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]})`;
+  }
+  function roundedHexPath(cx, cy, r, corner = 5.5) {
+    const pts = [];
+    for (let i = 0; i < 6; i += 1) {
+      const a = i * Math.PI / 3 - Math.PI / 6;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    const c = Math.min(corner, r * 0.26);
+    let d = "";
+    for (let i = 0; i < 6; i += 1) {
+      const prev = pts[(i + 5) % 6];
+      const curr = pts[i];
+      const next = pts[(i + 1) % 6];
+      const toPrev = [prev[0] - curr[0], prev[1] - curr[1]];
+      const toNext = [next[0] - curr[0], next[1] - curr[1]];
+      const lp = Math.hypot(toPrev[0], toPrev[1]) || 1;
+      const ln = Math.hypot(toNext[0], toNext[1]) || 1;
+      const p1 = [curr[0] + toPrev[0] / lp * c, curr[1] + toPrev[1] / lp * c];
+      const p2 = [curr[0] + toNext[0] / ln * c, curr[1] + toNext[1] / ln * c];
+      d += i === 0 ? `M${p1[0].toFixed(2)} ${p1[1].toFixed(2)}` : `L${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`;
+      d += `Q${curr[0].toFixed(2)} ${curr[1].toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+    }
+    return `${d}Z`;
+  }
+  function hpWedgePath(cx, cy, r, index, scale = 1) {
+    const step = Math.PI / 3;
+    const gap = 0.055;
+    const a0 = index * step - Math.PI / 6 + gap;
+    const a1 = (index + 1) * step - Math.PI / 6 - gap;
+    const rr = r * scale;
+    const hub = rr * 0.1;
+    const mid = (a0 + a1) / 2;
+    const x0 = cx + hub * Math.cos(mid);
+    const y0 = cy + hub * Math.sin(mid);
+    const x1 = cx + rr * Math.cos(a0);
+    const y1 = cy + rr * Math.sin(a0);
+    const x2 = cx + rr * Math.cos(a1);
+    const y2 = cy + rr * Math.sin(a1);
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}Z`;
+  }
+  function hpBadgeMarkup(hp, maxHp, strokeW) {
+    const cur = Math.max(0, Math.round(hp));
+    const max = Math.max(1, Math.round(maxHp));
+    const baseCount = Math.min(6, max);
+    const overCount = Math.max(0, max - 6);
+    const ratio = max > 0 ? cur / max : 0;
+    const fill2 = hpTone(ratio);
+    const cx = 48;
+    const cy = 48;
+    const hexR = 40;
+    const triR = 31.5;
+    const parts = [
+      `<path class="hp-badge__hex" d="${roundedHexPath(cx, cy, hexR)}" fill="${fill2}" stroke-width="${strokeW.toFixed(2)}"></path>`
+    ];
+    for (let i = 0; i < baseCount; i += 1) {
+      const live = i < Math.min(cur, 6);
+      parts.push(
+        `<path class="hp-badge__seg${live ? " is-live" : " is-spent"}" d="${hpWedgePath(cx, cy, triR, i)}"></path>`
+      );
+    }
+    for (let i = 0; i < overCount; i += 1) {
+      const live = cur > 6 + i;
+      parts.push(
+        `<path class="hp-badge__seg hp-badge__seg--over${live ? " is-live" : " is-spent"}" d="${hpWedgePath(cx, cy, triR, i, 0.58)}"></path>`
+      );
+    }
+    return `<div class="hp-badge__body"><svg viewBox="0 0 96 96" role="img" aria-label="HP ${cur} of ${max}">${parts.join("")}</svg></div>`;
+  }
   function hpBadgeLayer() {
     let layer = document.getElementById("hpBadges");
     if (!layer) {
@@ -37018,6 +37100,7 @@ void main() {
         cx: spot.x,
         cy: spot.y,
         value,
+        maxHp: ch.maxHp || DEFS[ch.defId]?.hp || 1,
         mul,
         shake: showing && !!digAnim.heartShake
       });
@@ -37040,7 +37123,7 @@ void main() {
     while (layer.children.length < items.length) {
       const el = document.createElement("div");
       el.className = "hp-badge";
-      el.innerHTML = `<div class="hp-badge__body"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40"></circle></svg><span></span></div>`;
+      el.innerHTML = hpBadgeMarkup(0, 1, 5.2);
       layer.append(el);
     }
     for (let i = 0; i < layer.children.length; i += 1) {
@@ -37051,21 +37134,18 @@ void main() {
         continue;
       }
       el.hidden = false;
-      let circle = el.querySelector("circle");
-      if (!circle) {
-        el.innerHTML = `<div class="hp-badge__body"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40"></circle></svg><span></span></div>`;
-        circle = el.querySelector("circle");
-      }
       const zoom = Math.max(0, Math.min(1, item.mul - 1));
-      if (circle) circle.style.strokeWidth = String(5.2 + zoom * 1.82);
+      const strokeW = 5.2 + zoom * 1.82;
+      const sig = `${item.value}|${item.maxHp}|${strokeW.toFixed(2)}`;
+      if (el.dataset.hpSig !== sig) {
+        el.dataset.hpSig = sig;
+        el.innerHTML = hpBadgeMarkup(item.value, item.maxHp, strokeW);
+      }
       const width = hpBadgeWidth(item.mul);
       el.style.width = `${width}px`;
       el.style.height = `${width}px`;
       el.style.transform = `translate(${item.cx - width / 2}px, ${item.cy - width / 2}px)`;
       el.classList.toggle("is-shaking", !!item.shake);
-      const span = el.querySelector("span");
-      span.textContent = String(item.value);
-      span.style.fontSize = `${crewReadoutFont(item.mul)}px`;
     }
   }
   function digFace(rock, side) {
@@ -38490,10 +38570,10 @@ void main() {
       hide(false);
       return;
     }
-    const sig = hover.kind === "crew" ? `${id}:${mainAmount(hover.crew)}` : hover.kind === "warning" ? id : `${id}:${compositionText(hover.rock)}:${digProgressText(hover.rock)}`;
+    const sig = hover.kind === "crew" ? `${id}:${mainAmount(hover.crew)}:${hover.crew.hp}:${hover.crew.maxHp}` : hover.kind === "warning" ? id : `${id}:${compositionText(hover.rock)}:${digProgressText(hover.rock)}`;
     if (sig !== mapTipSig) {
       mapTipSig = sig;
-      tip.innerHTML = hover.kind === "crew" ? `<p class="map-tip__name">${esc(DEFS[hover.crew.defId].name)}</p><p>${esc(DEFS[hover.crew.defId].ability)}</p><p>Power ${mainAmount(hover.crew)}</p>` : hover.kind === "warning" ? `<p class="map-tip__name">Incoming Enemy Detected!</p>` : `<p class="map-tip__name">${esc(compositionText(hover.rock))}</p><p>Dig ${digProgressText(hover.rock)}</p>`;
+      tip.innerHTML = hover.kind === "crew" ? `<p class="map-tip__name">${esc(DEFS[hover.crew.defId].name)}</p><p>${esc(DEFS[hover.crew.defId].ability)}</p><p>Power ${mainAmount(hover.crew)}</p><p>HP ${hover.crew.hp}/${hover.crew.maxHp}</p>` : hover.kind === "warning" ? `<p class="map-tip__name">Incoming Enemy Detected!</p>` : `<p class="map-tip__name">${esc(compositionText(hover.rock))}</p><p>Dig ${digProgressText(hover.rock)}</p>`;
     }
     tip.hidden = false;
     placeMapTip(tip, hover.box);
