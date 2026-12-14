@@ -35798,17 +35798,41 @@ void main() {
   }
   var RAIDER_POSE_X = 0.88;
   var RAIDER_POSE_Y = -0.52;
-  var RAIDER_SCALE = 0.38;
+  var RAIDER_SCALE = 0.38 * 0.85;
   var RAIDER_HOVER = 0.35;
   var RAIDER_SWAY = 20 * Math.PI / 180;
-  var RAIDER_DROP_MS = 1e3;
-  var RAIDER_NUDGE_X = -0.12;
+  var RAIDER_DROP_MS = 2e3;
+  var RAIDER_FADE_MS = 800;
+  var RAIDER_ARRIVE_UP = 3;
+  var RAIDER_ARRIVE_RADIUS = 1.15;
+  var RAIDER_SWAY_RATE = 1.19 * 0.85;
+  var RAIDER_BOB_RATE = 1.82 * 0.85;
+  var RAIDER_SIZE_PULSE = 0.1 * 0.8;
+  var RAIDER_NUDGE_X = -0.03;
   var RAIDER_NUDGE_Y = -0.18;
   var raiderUp = new Vector3();
-  var raiderLean = new Vector3(0, 0, 1);
+  var raiderTangent = new Vector3();
+  var raiderSpin = new Quaternion();
   var raiderBox = new Box3();
   var raiderSize = new Vector3();
-  var RAIDER_UP = new Vector3(0, 1, 0).applyEuler(new Euler(RAIDER_POSE_X, RAIDER_POSE_Y, 0, "XYZ")).normalize();
+  var raiderEuler = new Euler(RAIDER_POSE_X, RAIDER_POSE_Y, 0, "XYZ");
+  function raiderPoseUp(lean, target) {
+    raiderEuler.z = lean;
+    return target.set(0, 1, 0).applyEuler(raiderEuler);
+  }
+  function captureRaiderArrival(motion) {
+    const endSec = (motion.t0 + RAIDER_DROP_MS) * 1e-3;
+    const lean = reduceMotion ? 0 : Math.sin(endSec * RAIDER_SWAY_RATE + motion.sway) * RAIDER_SWAY;
+    raiderEuler.z = lean;
+    const up = new Vector3(0, 1, 0).applyEuler(raiderEuler);
+    const nose = new Vector3(0, 0, 1).applyEuler(raiderEuler).normalize();
+    const side = new Vector3().crossVectors(nose, up).normalize();
+    motion.arrival = {
+      up,
+      side,
+      rest: new Quaternion().setFromEuler(raiderEuler)
+    };
+  }
   function syncEnemyMesh(enemy) {
     if (!state.enemyMeshes) state.enemyMeshes = /* @__PURE__ */ new Map();
     let mesh = state.enemyMeshes.get(enemy.key);
@@ -35829,25 +35853,49 @@ void main() {
         bob: Math.random() * Math.PI * 2
       };
     }
+    if (!enemy.motion.arrival) captureRaiderArrival(enemy.motion);
     const now = performance.now();
     const sec = now * 1e-3;
-    const sway = reduceMotion ? 0 : Math.sin(sec * 1.19 + enemy.motion.sway);
-    const bob = reduceMotion ? 0 : Math.sin(sec * 1.82 + enemy.motion.bob);
-    const drop = reduceMotion ? 1 : Math.min(1, (now - enemy.motion.t0) / RAIDER_DROP_MS);
-    const settle = 1 - (1 - drop) ** 3;
+    const sway = reduceMotion ? 0 : Math.sin(sec * RAIDER_SWAY_RATE + enemy.motion.sway);
+    const bob = reduceMotion ? 0 : Math.sin(sec * RAIDER_BOB_RATE + enemy.motion.bob);
+    const t = reduceMotion ? 1 : Math.min(1, (now - enemy.motion.t0) / RAIDER_DROP_MS);
+    const arrived = t >= 1;
     const lean = sway * RAIDER_SWAY;
     const span = mesh.userData.span || RAIDER_SCALE * 2;
-    const along = RAIDER_HOVER + bob * span * 0.1 + (1 - settle) * span;
-    raiderUp.copy(RAIDER_UP).applyAxisAngle(raiderLean, lean);
+    const { up, side, rest } = enemy.motion.arrival;
+    const lift = arrived ? raiderPoseUp(lean, raiderUp) : up;
+    const along = RAIDER_HOVER + bob * span * 0.1 + (arrived ? 0 : (1 - t) * span * RAIDER_ARRIVE_UP);
+    const theta = t * Math.PI * 2;
+    const radius = arrived ? 0 : (1 - t) * RAIDER_ARRIVE_RADIUS;
+    raiderSpin.setFromAxisAngle(up, theta);
+    raiderTangent.copy(side).applyQuaternion(raiderSpin);
     const center = hexCenter(enemy.col, enemy.row);
     mesh.position.set(
-      center.x + raiderUp.x * along + RAIDER_NUDGE_X,
-      -center.y + raiderUp.y * along + RAIDER_NUDGE_Y,
-      raiderUp.z * along
+      center.x + lift.x * along + RAIDER_NUDGE_X + raiderTangent.x * radius,
+      -center.y + lift.y * along + RAIDER_NUDGE_Y + raiderTangent.y * radius,
+      lift.z * along + raiderTangent.z * radius
     );
-    mesh.rotation.set(RAIDER_POSE_X, RAIDER_POSE_Y, lean, "XYZ");
-    mesh.scale.setScalar(mesh.userData.baseScale * (1 + bob * 0.1));
+    if (arrived) mesh.rotation.set(RAIDER_POSE_X, RAIDER_POSE_Y, lean, "XYZ");
+    else mesh.quaternion.copy(raiderSpin).multiply(rest);
+    mesh.scale.setScalar(mesh.userData.baseScale * (1 + bob * RAIDER_SIZE_PULSE));
+    const fade = reduceMotion ? 1 : Math.min(1, (now - enemy.motion.t0) / RAIDER_FADE_MS);
+    setRaiderOpacity(mesh, fade);
     mesh.visible = true;
+  }
+  function setRaiderOpacity(root, opacity) {
+    const solid = opacity >= 1;
+    if (solid && root.userData.solid) return;
+    const modeChanged = root.userData.solid !== solid;
+    root.userData.solid = solid;
+    root.traverse((obj) => {
+      const material = obj.material;
+      if (!material || !obj.isMesh) return;
+      material.opacity = solid ? 1 : opacity;
+      if (!modeChanged) return;
+      material.transparent = !solid;
+      material.depthWrite = solid;
+      material.needsUpdate = true;
+    });
   }
   function enqueueMesh(rock) {
     if (meshes.has(rock.key) || meshQueued.has(rock.key)) return;
@@ -37269,24 +37317,46 @@ void main() {
     syncDrillBadges();
     syncHpBadges();
   }
+  function drawIncomingMark(ctx, x, y, radius) {
+    const disc = Math.max(8, radius * 0.26);
+    const now = performance.now();
+    const spin = reduceMotion ? 0 : now * 16e-4;
+    const cycle = reduceMotion ? 1 : now % 1100 / 1100;
+    const grown = 1 - (1 - cycle) ** 2;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.arc(0, 0, disc, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(90, 16, 18, 0.92)";
+    ctx.fill();
+    ctx.rotate(spin);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ff4d4d";
+    ctx.lineCap = "butt";
+    const gap = 0.28;
+    const sweep = Math.PI * 2 / 6 - gap;
+    for (let i = 0; i < 6; i++) {
+      const start = i * Math.PI * 2 / 6 + gap / 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, disc, start, start + sweep);
+      ctx.stroke();
+    }
+    ctx.rotate(-spin);
+    ctx.globalAlpha = 0.22 + grown * 0.78;
+    ctx.fillStyle = "#ff4d4d";
+    ctx.font = `700 ${Math.max(11, radius * 0.32) * (0.78 + grown * 0.22)}px Trebuchet MS, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("!", 0, 1);
+    ctx.restore();
+  }
   function drawBoardThreats(ctx, radius, first, last) {
     const focusRock = state.openKey ? state.asteroids.get(state.openKey) : null;
     const mark = (col, row) => worldToScreen(hexCenter(col, row).x, hexCenter(col, row).y);
     for (const warning of state.warnings.values()) {
       if (!cellShown(warning.col, warning.row, focusRock, first, last)) continue;
       const spot = mark(warning.col, warning.row);
-      ctx.beginPath();
-      ctx.arc(spot.x, spot.y, Math.max(10, radius * 0.34), 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(90, 16, 18, 0.92)";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#ff4d4d";
-      ctx.stroke();
-      ctx.fillStyle = "#ff4d4d";
-      ctx.font = `700 ${Math.max(14, radius * 0.42)}px Trebuchet MS, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("!", spot.x, spot.y + 1);
+      drawIncomingMark(ctx, spot.x, spot.y, radius);
     }
     ensureShipIcons();
     const liveKeys = /* @__PURE__ */ new Set();
@@ -38130,6 +38200,8 @@ void main() {
     if (ch) return { kind: "crew", crew: ch, box: hexBox(hex.col, hex.row) };
     const rock = state.asteroids.get(keyOf(hex.col, hex.row));
     if (rock) return { kind: "rock", rock, box: hexBox(hex.col, hex.row) };
+    const warning = state.warnings?.get(keyOf(hex.col, hex.row));
+    if (warning) return { kind: "warning", warning, box: hexBox(hex.col, hex.row) };
     return null;
   }
   function placeMapTip(tip, box) {
@@ -38170,7 +38242,7 @@ void main() {
       hide(true);
       return;
     }
-    const id = hover.kind === "crew" ? `c:${hover.crew.uid}` : `r:${hover.rock.key}`;
+    const id = hover.kind === "crew" ? `c:${hover.crew.uid}` : hover.kind === "warning" ? `w:${hover.warning.key}` : `r:${hover.rock.key}`;
     const now = performance.now();
     if (!mapTipHold || mapTipHold.id !== id) {
       mapTipHold = { id, t0: now };
@@ -38181,10 +38253,10 @@ void main() {
       hide(false);
       return;
     }
-    const sig = hover.kind === "crew" ? `${id}:${mainAmount(hover.crew)}` : `${id}:${compositionText(hover.rock)}:${digProgressText(hover.rock)}`;
+    const sig = hover.kind === "crew" ? `${id}:${mainAmount(hover.crew)}` : hover.kind === "warning" ? id : `${id}:${compositionText(hover.rock)}:${digProgressText(hover.rock)}`;
     if (sig !== mapTipSig) {
       mapTipSig = sig;
-      tip.innerHTML = hover.kind === "crew" ? `<p class="map-tip__name">${esc(DEFS[hover.crew.defId].name)}</p><p>${esc(DEFS[hover.crew.defId].ability)}</p><p>Power ${mainAmount(hover.crew)}</p>` : `<p class="map-tip__name">${esc(compositionText(hover.rock))}</p><p>Dig ${digProgressText(hover.rock)}</p>`;
+      tip.innerHTML = hover.kind === "crew" ? `<p class="map-tip__name">${esc(DEFS[hover.crew.defId].name)}</p><p>${esc(DEFS[hover.crew.defId].ability)}</p><p>Power ${mainAmount(hover.crew)}</p>` : hover.kind === "warning" ? `<p class="map-tip__name">Incoming Enemy Detected!</p>` : `<p class="map-tip__name">${esc(compositionText(hover.rock))}</p><p>Dig ${digProgressText(hover.rock)}</p>`;
     }
     tip.hidden = false;
     placeMapTip(tip, hover.box);
