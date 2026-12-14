@@ -1,5 +1,5 @@
 /**
- * Flat-shaded raider and missile meshes from asteroid-raiders / missile-bay labs.
+ * Flat-shaded raider and missile meshes from labs/asteroid-raiders and labs/missile-bay.
  * Missiles: model order basic (0), Zapper (1), Bomber (2), Piercer (3).
  * Casings render with a brownish-gray accent before an ore type is chosen.
  */
@@ -112,7 +112,7 @@ function normalizeRoot(group) {
   return root;
 }
 
-/** Raider model index 0–9 from asteroid-raiders.html. */
+/** Raider model index 0–9 from labs/asteroid-raiders.html. */
 export function createRaiderModel(index = 0) {
   const i = ((index % 10) + 10) % 10;
   const g = new THREE.Group();

@@ -283,7 +283,7 @@
   <script type="importmap">
   {
     "imports": {
-      "three": "./vendor/three/build/three.module.js"
+      "three": "../vendor/three/build/three.module.js"
     }
   }
   </script>
@@ -311,9 +311,9 @@
   </script>
   <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from './vendor/three/examples/jsm/controls/OrbitControls.js';
-import { mergeVertices } from './vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { createNoise3D } from './vendor/simplex-noise.js';
+import { OrbitControls } from '../vendor/three/examples/jsm/controls/OrbitControls.js';
+import { mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
+import { createNoise3D } from '../vendor/simplex-noise.js';
 
 const STORAGE_KEY = 'asteroid-lab-v1';
 

@@ -295,7 +295,7 @@
       </div>
       <p id="error" hidden></p>
     </aside>
-    <script src="js/head-sphere.bundle.js"></script>
+    <script src="../js/head-sphere.bundle.js"></script>
     <script>
       const GRAB_X = 130;
       const GRAB_Y = 50;
@@ -768,11 +768,11 @@
       }
 
       const BODY_SRC = {
-        red: 'img/bRed.png',
-        blue: 'img/bBlue.png',
-        green: 'img/bGreen.png',
-        yellow: 'img/bYellow.png',
-        white: 'img/bWhite.png',
+        red: '../img/bRed.png',
+        blue: '../img/bBlue.png',
+        green: '../img/bGreen.png',
+        yellow: '../img/bYellow.png',
+        white: '../img/bWhite.png',
       };
       let bodyGen = 0;
 
@@ -795,15 +795,15 @@
       async function boot() {
         try {
           const [bodyImg, openImg, shutImg] = await Promise.all([
-            loadImage('img/bRed.png'),
-            loadImage('img/h0.png'),
-            loadImage('img/h1.png'),
+            loadImage('../img/bRed.png'),
+            loadImage('../img/h0.png'),
+            loadImage('../img/h1.png'),
           ]);
           width = openImg.naturalWidth;
           height = openImg.naturalHeight;
           [bodyHit, headHit] = await Promise.all([
-            pngHit('img/bRed.png', width, height),
-            pngHit('img/h0.png', width, height),
+            pngHit('../img/bRed.png', width, height),
+            pngHit('../img/h0.png', width, height),
           ]);
 
           spriteEl = document.createElement('div');

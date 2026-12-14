@@ -30531,6 +30531,848 @@ void main() {
     return list[Math.max(0, Math.min(3, model | 0))] || list[0];
   }
 
+  // pixel-stars.json
+  var pixel_stars_default = {
+    version: 1,
+    gridSize: 9,
+    pixelSize: 3,
+    styles: [
+      {
+        name: "Horizontal",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            39,
+            40,
+            41
+          ]
+        ],
+        duration: 200,
+        mode: "loop"
+      },
+      {
+        name: "Vertical",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            31,
+            40,
+            49
+          ]
+        ],
+        duration: 250,
+        mode: "loop"
+      },
+      {
+        name: "Diagonal",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            30,
+            32,
+            40,
+            48,
+            50
+          ]
+        ],
+        duration: 300,
+        mode: "loop"
+      },
+      {
+        name: "Cross",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            31,
+            39,
+            40,
+            41,
+            49
+          ]
+        ],
+        duration: 350,
+        mode: "loop"
+      },
+      {
+        name: "Full sparkle",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            31,
+            39,
+            40,
+            41,
+            49
+          ],
+          [
+            30,
+            32,
+            40,
+            48,
+            50
+          ]
+        ],
+        duration: 200,
+        mode: "pingpong"
+      },
+      {
+        name: "Long cross",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            31,
+            39,
+            40,
+            41,
+            49
+          ],
+          [
+            22,
+            31,
+            38,
+            39,
+            40,
+            41,
+            42,
+            49,
+            58
+          ],
+          [
+            31,
+            39,
+            40,
+            41,
+            49
+          ]
+        ],
+        duration: 250,
+        mode: "loop"
+      },
+      {
+        name: "Diamond",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            31,
+            39,
+            40,
+            41,
+            49
+          ],
+          [
+            22,
+            30,
+            31,
+            32,
+            38,
+            39,
+            41,
+            42,
+            48,
+            49,
+            50,
+            58
+          ]
+        ],
+        duration: 300,
+        mode: "pingpong"
+      },
+      {
+        name: "X burst",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            30,
+            32,
+            40,
+            48,
+            50
+          ],
+          [
+            20,
+            24,
+            30,
+            32,
+            40,
+            48,
+            50,
+            56,
+            60
+          ]
+        ],
+        duration: 350,
+        mode: "pingpong"
+      },
+      {
+        name: "Wide flare",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            31,
+            38,
+            39,
+            40,
+            41,
+            42,
+            49
+          ]
+        ],
+        duration: 200,
+        mode: "pingpong"
+      },
+      {
+        name: "Spiral",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            30,
+            40,
+            50
+          ],
+          [
+            31,
+            40,
+            49
+          ],
+          [
+            32,
+            40,
+            48
+          ]
+        ],
+        duration: 250,
+        mode: "loop"
+      },
+      {
+        name: "Hollow twinkle",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            31,
+            39,
+            41,
+            49
+          ],
+          [
+            22,
+            30,
+            32,
+            38,
+            40,
+            42,
+            48,
+            50,
+            58
+          ],
+          [
+            31,
+            39,
+            41,
+            49
+          ]
+        ],
+        duration: 300,
+        mode: "loop"
+      },
+      {
+        name: "Nova",
+        frames: [
+          [
+            39,
+            40,
+            41
+          ],
+          [
+            31,
+            39,
+            40,
+            41,
+            49
+          ],
+          [
+            22,
+            30,
+            31,
+            32,
+            38,
+            39,
+            40,
+            41,
+            42,
+            48,
+            49,
+            50,
+            58
+          ],
+          [
+            13,
+            31,
+            37,
+            39,
+            40,
+            41,
+            43,
+            49,
+            67
+          ]
+        ],
+        duration: 350,
+        mode: "loop"
+      }
+    ]
+  };
+
+  // nebula-settings.json
+  var nebula_settings_default = {
+    seed: 42,
+    scale: 7,
+    warp: 0.9,
+    detail: 0.35,
+    coverage: 0.76,
+    dust: 0.54,
+    dustDensity: 0.4,
+    dustVolume: 2.9,
+    stretch: 1.65,
+    angle: 25,
+    brightness: 0.34,
+    contrast: 1.4,
+    saturation: 1.14,
+    variation: 1,
+    vignette: 0.57,
+    background: "#03050e",
+    color1: "#184daf",
+    color2: "#ae3264",
+    color3: "#ffe642",
+    color4: "#0cad00",
+    scrollSpeed: 0.035,
+    cloudSpeed: 0.135,
+    loopWidth: 15,
+    scrollOffset: 0.155,
+    stars: 0.08,
+    starSize: 2,
+    starLight: 1.04,
+    glow: 0
+  };
+
+  // js/nebula.js
+  var vertex2 = "varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
+  var fragment2 = "precision highp float;varying vec2 vUv;uniform vec2 resolution;uniform float seed,scale,warp,detail,coverage,dust,stretch,angle,brightness,contrast,saturation,variation,vignette,stars,starSize,starLight,glow;uniform vec3 background,color1,color2,color3,color4;uniform float dustDensity,dustVolume,loopWidth,scrollOffset,scrollPhase,cloudTime,opacity,zoom,lookX,lookY;\nfloat hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}float fbm(vec2 p){float v=0.,a=.52;mat2 m=mat2(.8,.6,-.6,.8);for(int i=0;i<7;i++){v+=a*noise(p);p=m*p*2.04+17.3;a*=mix(.32,.57,detail);}return v;}\nfloat hash3(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}\nfloat noise3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z);}\nfloat fbm3(vec3 p){float v=0.,a=.52;for(int i=0;i<6;i++){v+=a*noise3(p);p=p.yzx*2.04+17.3;a*=mix(.32,.57,detail);}return v;}\nvoid main(){vec2 uv=vUv;float aspect=resolution.x/resolution.y;vec2 suv=(uv-.5)/max(zoom,.001);float worldX=suv.x*aspect+lookX+(scrollPhase+scrollOffset)*loopWidth;float theta=6.28318530718*fract(worldX/loopWidth);float radius=loopWidth/6.28318530718;vec3 p=vec3(cos(theta)*radius/stretch,sin(theta)*radius/stretch,suv.y+lookY);float r=angle*.0174532925;p.xz=mat2(cos(r),sin(r),-sin(r),cos(r))*p.xz;p=p*scale+vec3(mod(seed,997.)*.137,mod(seed,991.)*.213,mod(seed,983.)*.117);vec3 t=vec3(cloudTime*.37,-cloudTime*.21,cloudTime*.29);vec3 q=vec3(fbm3(p+5.2+t),fbm3(p+vec3(8.3,2.8,4.1)-t),fbm3(p-9.2+t));vec3 w=p+warp*(q-.45)*3.;vec3 z=vec3(fbm3(w+12.+t),fbm3(w-7.-t),fbm3(w+23.+t));w+=warp*(z-.45)*1.7;float n=fbm3(w+t*.25);float broad=fbm3(p*.62+32.+t*.15);float density=smoothstep(.63-coverage*.48,.91-coverage*.42,n*.76+broad*.24);float fil=1.-abs(2.*fbm3(w*1.8+21.)-1.);float dustField=fbm3(w/dustVolume-23.+t*.3);float threshold=mix(.12,.85,dustDensity);float darkMask=1.-smoothstep(threshold-.12,threshold+.12,dustField);density*=1.-dust*darkMask;density=pow(max(density,0.),contrast);float hue=clamp(fbm3(w*variation*.65+vec3(31,72,19))*1.8-.35,0.,1.);vec3 c=mix(color1,color2,smoothstep(0.,.35,hue));c=mix(c,color3,smoothstep(.35,.68,hue));c=mix(c,color4,smoothstep(.68,1.,hue));float lum=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(0),mix(vec3(lum),c,saturation));vec3 col=background+c*density*brightness*(.65+fil*.7);col+=c*pow(density,3.)*brightness*.45;float starPeriod=floor(loopWidth*180.);vec2 sp=vec2(worldX/loopWidth*starPeriod,uv.y*180.);vec2 cell=floor(sp);cell.x=mod(cell.x,starPeriod);float h=hash(cell+seed);vec2 offset=vec2(hash(cell+19.+seed),hash(cell+83.+seed))*.7+.15;float d=length(fract(sp)-offset);float starActive=step(1.-stars*.12,h)*step(.0001,stars);float size=starSize*mix(.025,.10,pow(hash(cell+3.),5.));float s=exp(-d*d/max(.000001,size*size));s+=glow*.22*exp(-d*d/max(.000001,size*size*12.));vec3 tint=mix(vec3(.65,.8,1.),vec3(1.,.78,.55),hash(cell+51.));col+=starActive*s*tint*starLight;col*=1.-vignette*smoothstep(.15,.72,length(uv-.5));float cover=smoothstep(.05,.45,density);float alpha=cover*opacity;gl_FragColor=vec4(clamp(col,0.,1.)*alpha,alpha);}";
+  function createNebula() {
+    const values = { ...nebula_settings_default, stars: 0 };
+    const uniforms = {
+      resolution: { value: new Vector2(1, 1) },
+      scrollPhase: { value: 0 },
+      cloudTime: { value: 0 },
+      opacity: { value: 1 },
+      zoom: { value: 1 },
+      lookX: { value: 0 },
+      lookY: { value: 0 }
+    };
+    for (const [key, value] of Object.entries(values)) {
+      uniforms[key] = {
+        value: typeof value === "string" ? new Color(value).convertLinearToSRGB() : value
+      };
+    }
+    const material = new ShaderMaterial({
+      uniforms,
+      vertexShader: vertex2,
+      fragmentShader: fragment2,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+      transparent: true,
+      premultipliedAlpha: true
+    });
+    const scene2 = new Scene();
+    const camera2 = new Camera();
+    scene2.add(new Mesh(new PlaneGeometry(2, 2), material));
+    let phase = 0;
+    let cloudClock = 0;
+    return {
+      scene: scene2,
+      camera: camera2,
+      brightness: values.brightness,
+      setOpacity(amount) {
+        material.uniforms.opacity.value = amount;
+      },
+      setBrightness(amount) {
+        material.uniforms.brightness.value = amount;
+      },
+      step(dt, width, height, lookX, lookY, zoom) {
+        const loop = values.loopWidth || 1;
+        phase = ((phase + dt * values.scrollSpeed / loop) % 1 + 1) % 1;
+        cloudClock += dt * values.cloudSpeed;
+        material.uniforms.scrollPhase.value = phase;
+        material.uniforms.cloudTime.value = cloudClock;
+        material.uniforms.lookX.value = lookX;
+        material.uniforms.lookY.value = lookY;
+        material.uniforms.zoom.value = zoom;
+        material.uniforms.resolution.value.set(width, height);
+      }
+    };
+  }
+
+  // js/stars.js
+  function createStarField({ HEX_HORIZ: HEX_HORIZ2, HEX_VERT: HEX_VERT2, starSheet, reduceMotion: reduceMotion2, getView, getCamera }) {
+    const STAR_HEX = 1.4;
+    const STAR_COLS = 64;
+    const STAR_ROWS = 20;
+    const STAR_LAYERS = [
+      { pixel: 1, opacity: 0.72, parallax: 1.234, drift: 0.489, z: -1 },
+      { pixel: 2, opacity: 0.81, parallax: 1, drift: 0.234, z: -0.4 },
+      { pixel: 3, opacity: 0.675, parallax: 0.809, drift: 0.094, z: 0.2 }
+    ];
+    const STAR_PER_LAYER = STAR_COLS * STAR_ROWS;
+    const STAR_COUNT = STAR_PER_LAYER * STAR_LAYERS.length;
+    const STAR_PERIOD_X = STAR_COLS * STAR_HEX * HEX_HORIZ2;
+    const STAR_PERIOD_Y = STAR_ROWS * STAR_HEX * HEX_VERT2;
+    const STAR_TINTS = [
+      [1, 1, 1],
+      [0.73, 0.84, 1],
+      [1, 0.86, 0.62],
+      [1, 0.74, 0.84],
+      [0.78, 1, 0.9]
+    ];
+    const starStyles = starSheet.styles;
+    const starX = new Float32Array(STAR_COUNT);
+    const starY = new Float32Array(STAR_COUNT);
+    const starLayer = new Uint8Array(STAR_COUNT);
+    const starStyleAttr = new Float32Array(STAR_COUNT);
+    const starPhaseAttr = new Float32Array(STAR_COUNT);
+    const starTintAttr = new Float32Array(STAR_COUNT * 3);
+    const starDurationAttr = new Float32Array(STAR_COUNT);
+    const starCountAttr = new Float32Array(STAR_COUNT);
+    const starPingAttr = new Float32Array(STAR_COUNT);
+    const starOpacityAttr = new Float32Array(STAR_COUNT);
+    for (let layer = 0; layer < STAR_LAYERS.length; layer++) {
+      const shiftX = layer * STAR_HEX * HEX_HORIZ2 * 0.47;
+      const shiftY = layer * STAR_HEX * 0.31;
+      for (let n = 0; n < STAR_PER_LAYER; n++) {
+        const i = layer * STAR_PER_LAYER + n;
+        const style = starStyles[i % starStyles.length];
+        const tint = STAR_TINTS[Math.floor(Math.random() * STAR_TINTS.length)];
+        const col = n % STAR_COLS;
+        const row = n / STAR_COLS | 0;
+        const angle = Math.random() * Math.PI * 2;
+        const nudge = STAR_HEX * 0.15;
+        starX[i] = col * STAR_HEX * HEX_HORIZ2 + Math.cos(angle) * nudge + shiftX;
+        starY[i] = -((row + (col & 1 ? 0.5 : 0)) * STAR_HEX * HEX_VERT2 + Math.sin(angle) * nudge + shiftY);
+        starLayer[i] = layer;
+        starOpacityAttr[i] = STAR_LAYERS[layer].opacity;
+        starStyleAttr[i] = i % starStyles.length;
+        starPhaseAttr[i] = Math.random() * 4e3;
+        starTintAttr.set(tint, i * 3);
+        starDurationAttr[i] = style.duration;
+        starCountAttr[i] = style.frames.length;
+        starPingAttr[i] = style.mode === "pingpong" ? 1 : 0;
+      }
+    }
+    function starAtlas() {
+      const cols = starStyles.length;
+      const rows2 = Math.max(...starStyles.map((style) => style.frames.length));
+      const canvas = document.createElement("canvas");
+      canvas.width = cols * 9;
+      canvas.height = rows2 * 9;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      starStyles.forEach((style, styleIndex) => {
+        style.frames.forEach((frame2, frameIndex) => {
+          for (const pixel of frame2) {
+            ctx.fillRect(styleIndex * 9 + pixel % 9, frameIndex * 9 + Math.floor(pixel / 9), 1, 1);
+          }
+        });
+      });
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = LinearSRGBColorSpace;
+      texture.magFilter = NearestFilter;
+      texture.minFilter = NearestFilter;
+      texture.generateMipmaps = false;
+      texture.flipY = false;
+      texture.needsUpdate = true;
+      return { texture, cols, rows: rows2 };
+    }
+    const stars = starAtlas();
+    const starUniforms = {
+      atlas: { value: stars.texture },
+      atlasSize: { value: new Vector2(stars.texture.image.width, stars.texture.image.height) },
+      time: { value: 0 },
+      variation: { value: 1 }
+    };
+    const starMaterial = new ShaderMaterial({
+      uniforms: starUniforms,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      vertexShader: `
+    attribute float aStyle;
+    attribute float aPhase;
+    attribute vec3 aTint;
+    attribute float aDuration;
+    attribute float aCount;
+    attribute float aPing;
+    attribute float aOpacity;
+    uniform float time;
+    varying vec2 vUv;
+    varying float vStyle;
+    varying vec3 vTint;
+    varying float vFrame;
+    varying float vOpacity;
+    void main() {
+      vUv = uv;
+      vStyle = aStyle;
+      vTint = aTint;
+      vOpacity = aOpacity;
+      float n = max(floor(aCount + 0.5), 1.0);
+      float k = floor((time + aPhase) / max(aDuration, 1.0));
+      if (aPing > 0.5 && n > 1.0) {
+        float cycle = 2.0 * n - 2.0;
+        k = mod(k, cycle);
+        if (k >= n) k = cycle - k;
+      } else {
+        k = mod(k, n);
+      }
+      vFrame = clamp(floor(k + 0.001), 0.0, n - 1.0);
+      vec4 world = instanceMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * modelViewMatrix * world;
+    }
+  `,
+      fragmentShader: `
+    precision highp float;
+    varying vec2 vUv;
+    varying float vStyle;
+    varying vec3 vTint;
+    varying float vFrame;
+    varying float vOpacity;
+    uniform sampler2D atlas;
+    uniform vec2 atlasSize;
+    uniform float variation;
+    void main() {
+      float col = min(vUv.x * 9.0, 8.999);
+      float row = min((1.0 - vUv.y) * 9.0, 8.999);
+      vec2 uv = (floor(vec2(vStyle * 9.0 + col, vFrame * 9.0 + row)) + 0.5) / atlasSize;
+      if (texture2D(atlas, uv).a < 0.5) discard;
+      gl_FragColor = vec4(mix(vec3(1.0), vTint, variation), vOpacity);
+    }
+  `
+    });
+    const starGeometry = new PlaneGeometry(1, 1);
+    starGeometry.setAttribute("aStyle", new InstancedBufferAttribute(starStyleAttr, 1));
+    starGeometry.setAttribute("aPhase", new InstancedBufferAttribute(starPhaseAttr, 1));
+    starGeometry.setAttribute("aTint", new InstancedBufferAttribute(starTintAttr, 3));
+    starGeometry.setAttribute("aDuration", new InstancedBufferAttribute(starDurationAttr, 1));
+    starGeometry.setAttribute("aCount", new InstancedBufferAttribute(starCountAttr, 1));
+    starGeometry.setAttribute("aPing", new InstancedBufferAttribute(starPingAttr, 1));
+    starGeometry.setAttribute("aOpacity", new InstancedBufferAttribute(starOpacityAttr, 1));
+    const starMesh = new InstancedMesh(starGeometry, starMaterial, STAR_COUNT);
+    starMesh.frustumCulled = false;
+    starMesh.instanceMatrix.setUsage(DynamicDrawUsage);
+    const starScene2 = new Scene();
+    starScene2.add(starMesh);
+    const starCamera2 = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+    starCamera2.position.set(0, 0, 5);
+    const starDummy = new Object3D();
+    function wrapSigned(value, period) {
+      return value - Math.round(value / period) * period;
+    }
+    function step() {
+      const view2 = getView();
+      const camera2 = getCamera();
+      const cssW = Math.max(1, view2.cssW || 1);
+      const cssH = Math.max(1, view2.cssH || 1);
+      const cx = (camera2.left + camera2.right) / 2;
+      const cy = (camera2.top + camera2.bottom) / 2;
+      const viewW = camera2.right - camera2.left || 1;
+      const viewH = camera2.top - camera2.bottom || 1;
+      const clock = reduceMotion2 ? 0 : performance.now() * 1e-3;
+      starUniforms.time.value = reduceMotion2 ? 0 : performance.now() * 0.63;
+      starCamera2.left = -cssW / 2;
+      starCamera2.right = cssW / 2;
+      starCamera2.top = cssH / 2;
+      starCamera2.bottom = -cssH / 2;
+      starCamera2.updateProjectionMatrix();
+      for (let i = 0; i < STAR_COUNT; i++) {
+        const layer = STAR_LAYERS[starLayer[i]];
+        const slide = reduceMotion2 ? 0 : -clock * layer.drift;
+        const relX = wrapSigned(starX[i] + slide - cx * layer.parallax, STAR_PERIOD_X);
+        const relY = wrapSigned(starY[i] - cy, STAR_PERIOD_Y);
+        const pixels = 9 * layer.pixel;
+        const ox = pixels % 2 ? 0.5 : 0;
+        const px2 = Math.round(relX / viewW * cssW - ox) + ox;
+        const py2 = Math.round(relY / viewH * cssH - ox) + ox;
+        starDummy.position.set(px2, py2, layer.z);
+        starDummy.rotation.set(0, 0, 0);
+        starDummy.scale.set(pixels, pixels, 1);
+        starDummy.updateMatrix();
+        starMesh.setMatrixAt(i, starDummy.matrix);
+      }
+      starMesh.instanceMatrix.needsUpdate = true;
+    }
+    return { scene: starScene2, camera: starCamera2, step };
+  }
+
+  // js/dice.js
+  function rollFace() {
+    return 1 + Math.floor(Math.random() * 6);
+  }
+  function makeDie(seq2, zone, value = rollFace()) {
+    return {
+      id: `d${seq2}`,
+      value,
+      zone,
+      locked: false
+    };
+  }
+  function runsOf(length) {
+    const runs = [];
+    for (let start = 1; start <= 7 - length; start++) {
+      const run = [];
+      for (let n = 0; n < length; n++) run.push(start + n);
+      runs.push(run);
+    }
+    return runs;
+  }
+  function straightFaces(length, required) {
+    const faces = /* @__PURE__ */ new Set();
+    for (const run of runsOf(length)) {
+      if (!required.every((value) => run.includes(value))) continue;
+      for (const value of run) faces.add(value);
+    }
+    return [...faces].sort((a, b) => a - b);
+  }
+  function bandOk(band, value) {
+    if (band === "low") return value <= 2;
+    if (band === "mid") return value >= 3 && value <= 4;
+    if (band === "high") return value >= 5;
+    if (band === "odd") return value % 2 === 1;
+    return false;
+  }
+  function patternBands(pattern) {
+    if (pattern === "low") return ["low", "low"];
+    if (pattern === "mid") return ["mid", "mid"];
+    if (pattern === "high") return ["high", "high"];
+    if (pattern === "lowmid") return ["low", "mid"];
+    if (pattern === "lowhigh") return ["low", "high"];
+    if (pattern === "lowmidhigh") return ["low", "mid", "high"];
+    if (pattern === "odd") return ["odd", "odd"];
+    return null;
+  }
+  function patternOk(def, values) {
+    if (!values.length || values.some((v) => typeof v !== "number")) return false;
+    const bands = patternBands(def.pattern);
+    if (bands) return values.length === bands.length && values.every((value, index) => bandOk(bands[index], value));
+    if (def.pattern === "exact") return values.length === def.faces.length && values.every((value, index) => value === def.faces[index]);
+    if (def.pattern === "pair") return values.length === 2 && values[0] === values[1];
+    if (def.pattern === "triple") return values.length === 3 && values.every((v) => v === values[0]);
+    if (def.pattern === "straight") {
+      const nums = values.slice().sort((a, b) => a - b);
+      if (new Set(nums).size !== nums.length) return false;
+      return nums[nums.length - 1] - nums[0] === nums.length - 1;
+    }
+    if (def.pattern === "counter") {
+      const nums = values.filter((value) => typeof value === "number");
+      if (!nums.length || nums.length !== values.length) return false;
+      return nums.reduce((sum, value) => sum + value, 0) >= (def.threshold || 0);
+    }
+    return false;
+  }
+  function slotAccepts(def, slots, dice, slotIndex, die) {
+    const pattern = def.pattern;
+    const value = die.value;
+    const others = [];
+    slots.forEach((id, index) => {
+      if (index === slotIndex || !id) return;
+      const placed = dice.get(id);
+      if (placed) others.push(placed.value);
+    });
+    const bands = patternBands(pattern);
+    if (bands) return bandOk(bands[slotIndex], value);
+    if (pattern === "exact") return value === def.faces[slotIndex];
+    if (pattern === "pair" || pattern === "triple") return others.every((v) => v === value);
+    if (pattern === "counter") return true;
+    if (pattern === "straight") {
+      if (others.includes(value)) return false;
+      return runsOf(slots.length).some((run) => others.every((v) => run.includes(v)) && run.includes(value));
+    }
+    return false;
+  }
+
+  // js/shop.js
+  function poolsByRarity(ids, rarityOf) {
+    const pools = {};
+    for (const id of ids) {
+      const rarity = String(rarityOf(id)).toLowerCase();
+      if (!pools[rarity]) pools[rarity] = [];
+      pools[rarity].push(id);
+    }
+    return pools;
+  }
+  function stockShop(state2) {
+    const crewPools = poolsByRarity(
+      DEF_ORDER.filter((id) => DEFS[id].rarity !== "base"),
+      (id) => DEFS[id].rarity
+    );
+    const relicPools = poolsByRarity(Object.keys(RELICS), (id) => RELICS[id].rarity);
+    const casingPool = casingPools();
+    const fill2 = (trackLevel, pools, make) => shopColumns(trackLevel).map((slot) => {
+      const id = rollShopRarity(slot.level, pools);
+      return id ? make(id, slot) : null;
+    }).filter(Boolean);
+    const casingColumns = shopColumns(Math.max(state2.amenity.level, state2.cpu.level));
+    let casings = casingColumns.map((slot) => {
+      const id = rollShopRarity(slot.level, casingPool);
+      if (!id) return null;
+      const level = Math.max(1, Math.min(3, Math.ceil(slot.level / 5)));
+      const def = scaledCasing(id, level);
+      return {
+        slot: slot.id,
+        slotLevel: slot.level,
+        casingId: id,
+        level: def.level,
+        price: def.shopCost,
+        bought: false
+      };
+    }).filter(Boolean);
+    if (!casings.length) {
+      const fallback = casingDefs()[0];
+      const def = scaledCasing(fallback.id, 1);
+      casings = [{
+        slot: "A",
+        slotLevel: 1,
+        casingId: fallback.id,
+        level: 1,
+        price: def.shopCost,
+        bought: false
+      }];
+    }
+    return {
+      retired: false,
+      crew: fill2(state2.amenity.level, crewPools, (defId, slot) => ({
+        slot: slot.id,
+        slotLevel: slot.level,
+        defId,
+        color: state2.crewColors[Math.floor(Math.random() * state2.crewColors.length)],
+        price: DEFS[defId].cost,
+        bought: false
+      })),
+      relics: fill2(state2.cpu.level, relicPools, (relicId, slot) => ({
+        slot: slot.id,
+        slotLevel: slot.level,
+        relicId,
+        price: RELICS[relicId].cost,
+        bought: false
+      })),
+      casings
+    };
+  }
+  function buyShop(state2, row, index, { cargoSlots, nextUid, pushLog: pushLog2 }) {
+    const offer = state2.shop?.[row]?.[index];
+    if (!offer || offer.bought) return;
+    if (state2.astrium < offer.price) {
+      pushLog2(`Need ${offer.price} Astrium`);
+      return;
+    }
+    if (row === "relics" && state2.cargo.length >= cargoSlots) {
+      pushLog2("Cargo is full");
+      return;
+    }
+    if (row === "casings" && state2.weapons.bank.length >= BANK_MAX) {
+      pushLog2("The crafted bay is full");
+      return;
+    }
+    state2.astrium -= offer.price;
+    offer.bought = true;
+    if (row === "crew") {
+      state2.discard.push({ uid: nextUid("c"), defId: offer.defId, color: offer.color });
+      pushLog2(`Hired ${DEFS[offer.defId].name} \xB7 sent to discard`);
+    } else if (row === "casings") {
+      const def = scaledCasing(offer.casingId, offer.level);
+      state2.weapons.bank.push({
+        uid: nextUid("m"),
+        kind: "casing",
+        id: offer.casingId,
+        level: offer.level,
+        cost: def.cost,
+        oreType: null
+      });
+      pushLog2(`Bought ${def.name} casing lvl ${def.level}`);
+    } else {
+      state2.cargo.push({ uid: nextUid("r"), id: offer.relicId, bearer: null });
+      pushLog2(`Bought ${RELICS[offer.relicId].name}`);
+    }
+  }
+  function retireCrew(state2, uid, { amountText: amountText2, pushLog: pushLog2 }) {
+    if (!state2.shop || state2.shop.retired || state2.mode !== "astrium") return;
+    const index = state2.hand.findIndex((card2) => card2.uid === uid);
+    if (index < 0) return;
+    const [card] = state2.hand.splice(index, 1);
+    const def = DEFS[card.defId];
+    for (const relic of state2.cargo) {
+      if (relic.bearer === card.uid) relic.bearer = null;
+    }
+    state2.energy += 1;
+    state2.astrium += def.cost;
+    state2.shop.retired = true;
+    pushLog2(`Retired ${def.name} \xB7 +1 energy \xB7 +${amountText2(def.cost)} Astrium`);
+  }
+  function shopThisRound(state2) {
+    return !!state2 && state2.round % 3 === 0;
+  }
+  function shopWaitText(state2) {
+    const left = (3 - state2.round % 3) % 3;
+    if (left === 0) return "After this turn: Shop!";
+    if (left === 1) return "Shop in 1 Round";
+    return "Shop in 2 Rounds";
+  }
+
   // pebbles.json
   var pebbles_default = {
     version: 1,
@@ -33799,438 +34641,302 @@ void main() {
     ]
   };
 
-  // pixel-stars.json
-  var pixel_stars_default = {
-    version: 1,
-    gridSize: 9,
-    pixelSize: 3,
-    styles: [
-      {
-        name: "Horizontal",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            39,
-            40,
-            41
-          ]
-        ],
-        duration: 200,
-        mode: "loop"
-      },
-      {
-        name: "Vertical",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            31,
-            40,
-            49
-          ]
-        ],
-        duration: 250,
-        mode: "loop"
-      },
-      {
-        name: "Diagonal",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            30,
-            32,
-            40,
-            48,
-            50
-          ]
-        ],
-        duration: 300,
-        mode: "loop"
-      },
-      {
-        name: "Cross",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            31,
-            39,
-            40,
-            41,
-            49
-          ]
-        ],
-        duration: 350,
-        mode: "loop"
-      },
-      {
-        name: "Full sparkle",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            31,
-            39,
-            40,
-            41,
-            49
-          ],
-          [
-            30,
-            32,
-            40,
-            48,
-            50
-          ]
-        ],
-        duration: 200,
-        mode: "pingpong"
-      },
-      {
-        name: "Long cross",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            31,
-            39,
-            40,
-            41,
-            49
-          ],
-          [
-            22,
-            31,
-            38,
-            39,
-            40,
-            41,
-            42,
-            49,
-            58
-          ],
-          [
-            31,
-            39,
-            40,
-            41,
-            49
-          ]
-        ],
-        duration: 250,
-        mode: "loop"
-      },
-      {
-        name: "Diamond",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            31,
-            39,
-            40,
-            41,
-            49
-          ],
-          [
-            22,
-            30,
-            31,
-            32,
-            38,
-            39,
-            41,
-            42,
-            48,
-            49,
-            50,
-            58
-          ]
-        ],
-        duration: 300,
-        mode: "pingpong"
-      },
-      {
-        name: "X burst",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            30,
-            32,
-            40,
-            48,
-            50
-          ],
-          [
-            20,
-            24,
-            30,
-            32,
-            40,
-            48,
-            50,
-            56,
-            60
-          ]
-        ],
-        duration: 350,
-        mode: "pingpong"
-      },
-      {
-        name: "Wide flare",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            31,
-            38,
-            39,
-            40,
-            41,
-            42,
-            49
-          ]
-        ],
-        duration: 200,
-        mode: "pingpong"
-      },
-      {
-        name: "Spiral",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            30,
-            40,
-            50
-          ],
-          [
-            31,
-            40,
-            49
-          ],
-          [
-            32,
-            40,
-            48
-          ]
-        ],
-        duration: 250,
-        mode: "loop"
-      },
-      {
-        name: "Hollow twinkle",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            31,
-            39,
-            41,
-            49
-          ],
-          [
-            22,
-            30,
-            32,
-            38,
-            40,
-            42,
-            48,
-            50,
-            58
-          ],
-          [
-            31,
-            39,
-            41,
-            49
-          ]
-        ],
-        duration: 300,
-        mode: "loop"
-      },
-      {
-        name: "Nova",
-        frames: [
-          [
-            39,
-            40,
-            41
-          ],
-          [
-            31,
-            39,
-            40,
-            41,
-            49
-          ],
-          [
-            22,
-            30,
-            31,
-            32,
-            38,
-            39,
-            40,
-            41,
-            42,
-            48,
-            49,
-            50,
-            58
-          ],
-          [
-            13,
-            31,
-            37,
-            39,
-            40,
-            41,
-            43,
-            49,
-            67
-          ]
-        ],
-        duration: 350,
-        mode: "loop"
-      }
-    ]
-  };
-
-  // nebula-settings.json
-  var nebula_settings_default = {
-    seed: 42,
-    scale: 7,
-    warp: 0.9,
-    detail: 0.35,
-    coverage: 0.76,
-    dust: 0.54,
-    dustDensity: 0.4,
-    dustVolume: 2.9,
-    stretch: 1.65,
-    angle: 25,
-    brightness: 0.34,
-    contrast: 1.4,
-    saturation: 1.14,
-    variation: 1,
-    vignette: 0.57,
-    background: "#03050e",
-    color1: "#184daf",
-    color2: "#ae3264",
-    color3: "#ffe642",
-    color4: "#0cad00",
-    scrollSpeed: 0.035,
-    cloudSpeed: 0.135,
-    loopWidth: 15,
-    scrollOffset: 0.155,
-    stars: 0.08,
-    starSize: 2,
-    starLight: 1.04,
-    glow: 0
-  };
-
-  // js/nebula.js
-  var vertex2 = "varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
-  var fragment2 = "precision highp float;varying vec2 vUv;uniform vec2 resolution;uniform float seed,scale,warp,detail,coverage,dust,stretch,angle,brightness,contrast,saturation,variation,vignette,stars,starSize,starLight,glow;uniform vec3 background,color1,color2,color3,color4;uniform float dustDensity,dustVolume,loopWidth,scrollOffset,scrollPhase,cloudTime,opacity,zoom,lookX,lookY;\nfloat hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}float fbm(vec2 p){float v=0.,a=.52;mat2 m=mat2(.8,.6,-.6,.8);for(int i=0;i<7;i++){v+=a*noise(p);p=m*p*2.04+17.3;a*=mix(.32,.57,detail);}return v;}\nfloat hash3(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}\nfloat noise3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z);}\nfloat fbm3(vec3 p){float v=0.,a=.52;for(int i=0;i<6;i++){v+=a*noise3(p);p=p.yzx*2.04+17.3;a*=mix(.32,.57,detail);}return v;}\nvoid main(){vec2 uv=vUv;float aspect=resolution.x/resolution.y;vec2 suv=(uv-.5)/max(zoom,.001);float worldX=suv.x*aspect+lookX+(scrollPhase+scrollOffset)*loopWidth;float theta=6.28318530718*fract(worldX/loopWidth);float radius=loopWidth/6.28318530718;vec3 p=vec3(cos(theta)*radius/stretch,sin(theta)*radius/stretch,suv.y+lookY);float r=angle*.0174532925;p.xz=mat2(cos(r),sin(r),-sin(r),cos(r))*p.xz;p=p*scale+vec3(mod(seed,997.)*.137,mod(seed,991.)*.213,mod(seed,983.)*.117);vec3 t=vec3(cloudTime*.37,-cloudTime*.21,cloudTime*.29);vec3 q=vec3(fbm3(p+5.2+t),fbm3(p+vec3(8.3,2.8,4.1)-t),fbm3(p-9.2+t));vec3 w=p+warp*(q-.45)*3.;vec3 z=vec3(fbm3(w+12.+t),fbm3(w-7.-t),fbm3(w+23.+t));w+=warp*(z-.45)*1.7;float n=fbm3(w+t*.25);float broad=fbm3(p*.62+32.+t*.15);float density=smoothstep(.63-coverage*.48,.91-coverage*.42,n*.76+broad*.24);float fil=1.-abs(2.*fbm3(w*1.8+21.)-1.);float dustField=fbm3(w/dustVolume-23.+t*.3);float threshold=mix(.12,.85,dustDensity);float darkMask=1.-smoothstep(threshold-.12,threshold+.12,dustField);density*=1.-dust*darkMask;density=pow(max(density,0.),contrast);float hue=clamp(fbm3(w*variation*.65+vec3(31,72,19))*1.8-.35,0.,1.);vec3 c=mix(color1,color2,smoothstep(0.,.35,hue));c=mix(c,color3,smoothstep(.35,.68,hue));c=mix(c,color4,smoothstep(.68,1.,hue));float lum=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(0),mix(vec3(lum),c,saturation));vec3 col=background+c*density*brightness*(.65+fil*.7);col+=c*pow(density,3.)*brightness*.45;float starPeriod=floor(loopWidth*180.);vec2 sp=vec2(worldX/loopWidth*starPeriod,uv.y*180.);vec2 cell=floor(sp);cell.x=mod(cell.x,starPeriod);float h=hash(cell+seed);vec2 offset=vec2(hash(cell+19.+seed),hash(cell+83.+seed))*.7+.15;float d=length(fract(sp)-offset);float starActive=step(1.-stars*.12,h)*step(.0001,stars);float size=starSize*mix(.025,.10,pow(hash(cell+3.),5.));float s=exp(-d*d/max(.000001,size*size));s+=glow*.22*exp(-d*d/max(.000001,size*size*12.));vec3 tint=mix(vec3(.65,.8,1.),vec3(1.,.78,.55),hash(cell+51.));col+=starActive*s*tint*starLight;col*=1.-vignette*smoothstep(.15,.72,length(uv-.5));float cover=smoothstep(.05,.45,density);float alpha=cover*opacity;gl_FragColor=vec4(clamp(col,0.,1.)*alpha,alpha);}";
-  function createNebula() {
-    const values = { ...nebula_settings_default, stars: 0 };
-    const uniforms = {
-      resolution: { value: new Vector2(1, 1) },
-      scrollPhase: { value: 0 },
-      cloudTime: { value: 0 },
-      opacity: { value: 1 },
-      zoom: { value: 1 },
-      lookX: { value: 0 },
-      lookY: { value: 0 }
-    };
-    for (const [key, value] of Object.entries(values)) {
-      uniforms[key] = {
-        value: typeof value === "string" ? new Color(value).convertLinearToSRGB() : value
-      };
+  // js/pebbles.js
+  var PEBBLE_MOVE = 1e3;
+  var PEBBLE_FADE = 280;
+  var PEBBLE_STONES = pebbles_default.stones;
+  var PEBBLE_STONE = pebbles_default.palette.stone;
+  var PEBBLE_LIGHT = pebbles_default.palette.light;
+  var PEBBLE_SHADOW = pebbles_default.palette.shadow;
+  var PEBBLE_HIGHLIGHT = pebbles_default.parameters.highlight / 100;
+  var PEBBLE_SHADOW_DEPTH = pebbles_default.parameters.shadowDepth / 100;
+  function pebbleHex(hex, alpha) {
+    const n = parseInt(String(hex).slice(1), 16);
+    return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${alpha})`;
+  }
+  function mixHex(a, b, t) {
+    const pa = parseInt(a.slice(1), 16);
+    const pb = parseInt(b.slice(1), 16);
+    const channel = (shift) => Math.round((pa >> shift & 255) * (1 - t) + (pb >> shift & 255) * t).toString(16).padStart(2, "0");
+    return `#${channel(16)}${channel(8)}${channel(0)}`;
+  }
+  function tracePebble(ctx, pts, round) {
+    if (!pts.length) return;
+    ctx.beginPath();
+    const t = round * 0.48;
+    for (let i = 0; i < pts.length; i += 1) {
+      const prev = pts[(i + pts.length - 1) % pts.length];
+      const cur = pts[i];
+      const next = pts[(i + 1) % pts.length];
+      const sx = cur.x + (prev.x - cur.x) * t;
+      const sy = cur.y + (prev.y - cur.y) * t;
+      const ex = cur.x + (next.x - cur.x) * t;
+      const ey = cur.y + (next.y - cur.y) * t;
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+      ctx.quadraticCurveTo(cur.x, cur.y, ex, ey);
     }
-    const material = new ShaderMaterial({
-      uniforms,
-      vertexShader: vertex2,
-      fragmentShader: fragment2,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-      transparent: true,
-      premultipliedAlpha: true
-    });
-    const scene2 = new Scene();
-    const camera2 = new Camera();
-    scene2.add(new Mesh(new PlaneGeometry(2, 2), material));
-    let phase = 0;
-    let cloudClock = 0;
-    return {
-      scene: scene2,
-      camera: camera2,
-      brightness: values.brightness,
-      setOpacity(amount) {
-        material.uniforms.opacity.value = amount;
-      },
-      setBrightness(amount) {
-        material.uniforms.brightness.value = amount;
-      },
-      step(dt, width, height, lookX, lookY, zoom) {
-        const loop = values.loopWidth || 1;
-        phase = ((phase + dt * values.scrollSpeed / loop) % 1 + 1) % 1;
-        cloudClock += dt * values.cloudSpeed;
-        material.uniforms.scrollPhase.value = phase;
-        material.uniforms.cloudTime.value = cloudClock;
-        material.uniforms.lookX.value = lookX;
-        material.uniforms.lookY.value = lookY;
-        material.uniforms.zoom.value = zoom;
-        material.uniforms.resolution.value.set(width, height);
+    ctx.closePath();
+  }
+  function drawPebble(ctx, pebble, alpha) {
+    const stone = pebble.stone;
+    const r = stone.r;
+    ctx.save();
+    ctx.translate(pebble.x, pebble.y);
+    ctx.rotate(pebble.angle);
+    ctx.scale(pebble.scale, pebble.scale);
+    ctx.globalAlpha = alpha;
+    ctx.save();
+    ctx.translate(0, r * 0.12);
+    tracePebble(ctx, stone.points, stone.round);
+    ctx.fillStyle = pebbleHex(PEBBLE_SHADOW, 0.15 + PEBBLE_SHADOW_DEPTH * 0.4);
+    ctx.fill();
+    ctx.restore();
+    tracePebble(ctx, stone.points, stone.round);
+    ctx.fillStyle = PEBBLE_STONE;
+    ctx.fill();
+    ctx.save();
+    tracePebble(ctx, stone.points, stone.round);
+    ctx.clip();
+    const grad = ctx.createLinearGradient(-r, -r, r, r);
+    grad.addColorStop(0, mixHex(PEBBLE_STONE, PEBBLE_LIGHT, 0.48));
+    grad.addColorStop(0.53, PEBBLE_STONE);
+    grad.addColorStop(1, mixHex(PEBBLE_STONE, PEBBLE_SHADOW, 0.75 * PEBBLE_SHADOW_DEPTH));
+    ctx.fillStyle = grad;
+    ctx.fillRect(-r * 1.4, -r * 1.4, r * 2.8, r * 2.8);
+    for (const facet of stone.facets) {
+      const fx = Math.cos(facet.a) * facet.d * r;
+      const fy = Math.sin(facet.a) * facet.d * r;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i += 1) {
+        const a = facet.a + i * Math.PI / 2;
+        ctx.lineTo(fx + Math.cos(a) * facet.scale * r, fy + Math.sin(a) * facet.scale * r);
       }
-    };
+      ctx.closePath();
+      ctx.fillStyle = pebbleHex(facet.bright ? PEBBLE_LIGHT : PEBBLE_SHADOW, (facet.bright ? 0.13 : 0.18) * PEBBLE_HIGHLIGHT);
+      ctx.fill();
+    }
+    ctx.save();
+    ctx.translate(stone.highlightX * r - r * 0.22, stone.highlightY * r - r * 0.15);
+    ctx.rotate(-0.45);
+    ctx.scale(1, 0.46);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.45, r * 0.3, 0, 0, Math.PI * 2);
+    ctx.fillStyle = pebbleHex(PEBBLE_LIGHT, PEBBLE_HIGHLIGHT * 0.65);
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+    ctx.restore();
+  }
+  function createPebbleFx({ reduceMotion: reduceMotion2, viewEl: viewEl2 }) {
+    let digPebbles = [];
+    let pebbleClock = 0;
+    function spawn(count) {
+      if (reduceMotion2) return;
+      const card = document.getElementById("rockDeckCard");
+      if (!card || !PEBBLE_STONES.length) return;
+      const viewRect = viewEl2.getBoundingClientRect();
+      const rect = card.getBoundingClientRect();
+      const originX = rect.left - viewRect.left + rect.width / 2;
+      const originY = rect.top - viewRect.top + rect.height / 2;
+      for (let i = 0; i < count; i += 1) {
+        const stone = PEBBLE_STONES[Math.floor(Math.random() * PEBBLE_STONES.length)];
+        const ang = Math.random() * Math.PI * 2;
+        const speed = 70 + Math.random() * 90;
+        digPebbles.push({
+          stone,
+          x: originX,
+          y: originY,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          born: performance.now(),
+          angle: stone.angle,
+          spin: (Math.random() - 0.5) * 5,
+          scale: 0.46 + Math.random() * 0.22
+        });
+      }
+    }
+    function clear() {
+      digPebbles = [];
+      const canvas = document.getElementById("rockPebbles");
+      if (canvas) canvas.hidden = true;
+    }
+    function paint(now) {
+      const canvas = document.getElementById("rockPebbles");
+      if (!canvas) return;
+      if (!digPebbles.length) {
+        canvas.hidden = true;
+        pebbleClock = now;
+        return;
+      }
+      canvas.hidden = false;
+      const rect = viewEl2.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      const bw = Math.round(w * dpr);
+      const bh = Math.round(h * dpr);
+      if (canvas.width !== bw || canvas.height !== bh) {
+        canvas.width = bw;
+        canvas.height = bh;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const dt = pebbleClock ? Math.min(0.05, (now - pebbleClock) / 1e3) : 0;
+      pebbleClock = now;
+      const life = PEBBLE_MOVE + PEBBLE_FADE;
+      const alive = [];
+      for (const pebble of digPebbles) {
+        const age = now - pebble.born;
+        if (age >= life) continue;
+        pebble.vy += 240 * dt;
+        pebble.x += pebble.vx * dt;
+        pebble.y += pebble.vy * dt;
+        pebble.angle += pebble.spin * dt;
+        const fade = age < PEBBLE_MOVE ? 1 : (life - age) / PEBBLE_FADE;
+        drawPebble(ctx, pebble, fade);
+        alive.push(pebble);
+      }
+      digPebbles = alive;
+    }
+    return { spawn, clear, paint };
   }
 
-  // js/main.js
-  window.__stellaBooted = true;
+  // js/raiders.js
+  var RAIDER_POSE_X = 0.88;
+  var RAIDER_POSE_Y = -0.52;
+  var RAIDER_SCALE = 0.38 * 0.85;
+  var RAIDER_HOVER = 0.35;
+  var RAIDER_SWAY = 20 * Math.PI / 180;
+  var RAIDER_DROP_MS = 2e3;
+  var RAIDER_FADE_MS = 800;
+  var RAIDER_ARRIVE_UP = 3;
+  var RAIDER_ARRIVE_RADIUS = 1.15;
+  var RAIDER_SWAY_RATE = 1.19 * 0.85;
+  var RAIDER_BOB_RATE = 1.82 * 0.85;
+  var RAIDER_SIZE_PULSE = 0.1 * 0.8;
+  var RAIDER_NUDGE_X = -0.03;
+  var RAIDER_NUDGE_Y = -0.18;
+  var raiderUp = new Vector3();
+  var raiderTangent = new Vector3();
+  var raiderSpin = new Quaternion();
+  var raiderBox = new Box3();
+  var raiderSize = new Vector3();
+  var raiderEuler = new Euler(RAIDER_POSE_X, RAIDER_POSE_Y, 0, "XYZ");
+  function raiderPoseUp(lean, target) {
+    raiderEuler.z = lean;
+    return target.set(0, 1, 0).applyEuler(raiderEuler);
+  }
+  function captureRaiderArrival(motion, reduceMotion2) {
+    const endSec = (motion.t0 + RAIDER_DROP_MS) * 1e-3;
+    const lean = reduceMotion2 ? 0 : Math.sin(endSec * RAIDER_SWAY_RATE + motion.sway) * RAIDER_SWAY;
+    raiderEuler.z = lean;
+    const up = new Vector3(0, 1, 0).applyEuler(raiderEuler);
+    const nose = new Vector3(0, 0, 1).applyEuler(raiderEuler).normalize();
+    const side = new Vector3().crossVectors(nose, up).normalize();
+    motion.arrival = {
+      up,
+      side,
+      rest: new Quaternion().setFromEuler(raiderEuler)
+    };
+  }
+  function setRaiderOpacity(root, opacity) {
+    const solid = opacity >= 1;
+    if (solid && root.userData.solid) return;
+    const modeChanged = root.userData.solid !== solid;
+    root.userData.solid = solid;
+    root.traverse((obj) => {
+      const material = obj.material;
+      if (!material || !obj.isMesh) return;
+      material.opacity = solid ? 1 : opacity;
+      if (!modeChanged) return;
+      material.transparent = !solid;
+      material.depthWrite = solid;
+      material.needsUpdate = true;
+    });
+  }
+  function createRaiderView({ scene: scene2, reduceMotion: reduceMotion2 }) {
+    function syncEnemyMesh2(state2, enemy) {
+      if (!state2.enemyMeshes) state2.enemyMeshes = /* @__PURE__ */ new Map();
+      let mesh = state2.enemyMeshes.get(enemy.key);
+      if (!mesh) {
+        mesh = createRaiderModel(enemy.model || 0);
+        mesh.scale.multiplyScalar(RAIDER_SCALE);
+        mesh.userData.baseScale = mesh.scale.x;
+        raiderBox.setFromObject(mesh);
+        raiderBox.getSize(raiderSize);
+        mesh.userData.span = Math.max(raiderSize.x, raiderSize.y, raiderSize.z);
+        scene2.add(mesh);
+        state2.enemyMeshes.set(enemy.key, mesh);
+      }
+      if (!enemy.motion) {
+        enemy.motion = {
+          t0: performance.now(),
+          sway: Math.random() * Math.PI * 2,
+          bob: Math.random() * Math.PI * 2
+        };
+      }
+      if (!enemy.motion.arrival) captureRaiderArrival(enemy.motion, reduceMotion2);
+      const now = performance.now();
+      const sec = now * 1e-3;
+      const sway = reduceMotion2 ? 0 : Math.sin(sec * RAIDER_SWAY_RATE + enemy.motion.sway);
+      const bob = reduceMotion2 ? 0 : Math.sin(sec * RAIDER_BOB_RATE + enemy.motion.bob);
+      const t = reduceMotion2 ? 1 : Math.min(1, (now - enemy.motion.t0) / RAIDER_DROP_MS);
+      const arrived = t >= 1;
+      const lean = sway * RAIDER_SWAY;
+      const span = mesh.userData.span || RAIDER_SCALE * 2;
+      const { up, side, rest } = enemy.motion.arrival;
+      const lift = arrived ? raiderPoseUp(lean, raiderUp) : up;
+      const along = RAIDER_HOVER + bob * span * 0.1 + (arrived ? 0 : (1 - t) * span * RAIDER_ARRIVE_UP);
+      const theta = t * Math.PI * 2;
+      const radius = arrived ? 0 : (1 - t) * RAIDER_ARRIVE_RADIUS;
+      raiderSpin.setFromAxisAngle(up, theta);
+      raiderTangent.copy(side).applyQuaternion(raiderSpin);
+      const center = hexCenter(enemy.col, enemy.row);
+      mesh.position.set(
+        center.x + lift.x * along + RAIDER_NUDGE_X + raiderTangent.x * radius,
+        -center.y + lift.y * along + RAIDER_NUDGE_Y + raiderTangent.y * radius,
+        lift.z * along + raiderTangent.z * radius
+      );
+      if (arrived) mesh.rotation.set(RAIDER_POSE_X, RAIDER_POSE_Y, lean, "XYZ");
+      else mesh.quaternion.copy(raiderSpin).multiply(rest);
+      mesh.scale.setScalar(mesh.userData.baseScale * (1 + bob * RAIDER_SIZE_PULSE));
+      const fade = reduceMotion2 ? 1 : Math.min(1, (now - enemy.motion.t0) / RAIDER_FADE_MS);
+      setRaiderOpacity(mesh, fade);
+      mesh.visible = true;
+    }
+    function removeEnemyMesh2(state2, key) {
+      const mesh = state2?.enemyMeshes?.get(key);
+      if (!mesh) return;
+      scene2.remove(mesh);
+      mesh.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach((mat) => mat.dispose());
+          else obj.material.dispose();
+        }
+      });
+      state2.enemyMeshes.delete(key);
+    }
+    function clearEnemyMeshes(state2) {
+      if (!state2?.enemyMeshes) return;
+      for (const mesh of state2.enemyMeshes.values()) {
+        scene2.remove(mesh);
+        mesh.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach((mat) => mat.dispose());
+            else obj.material.dispose();
+          }
+        });
+      }
+      state2.enemyMeshes.clear();
+    }
+    return { syncEnemyMesh: syncEnemyMesh2, removeEnemyMesh: removeEnemyMesh2, clearEnemyMeshes };
+  }
+
+  // js/constants.js
   var DEBUG = true;
   var MAX_ENERGY = 5;
   var HAND_MAX = 7;
@@ -34303,6 +35009,17 @@ void main() {
     straight: ["X", "X+1", "X+2"],
     triple: ["X", "X", "X"]
   };
+  var PIP_CELLS = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  // js/main.js
+  window.__stellaBooted = true;
   var mineralById2 = Object.fromEntries(MINERALS.map((m2) => [m2.id, m2]));
   var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var titleScreen = document.getElementById("titleScreen");
@@ -34369,198 +35086,22 @@ void main() {
   var fill = new AmbientLight(FIELD_PARAMS.fillColor, FIELD_PARAMS.fillIntensity);
   var rim = new DirectionalLight(FIELD_PARAMS.rimColor, FIELD_PARAMS.rimIntensity);
   scene.add(sun, sun.target, fill, rim, rim.target);
-  var STAR_HEX = 1.4;
-  var STAR_COLS = 64;
-  var STAR_ROWS = 20;
-  var STAR_LAYERS = [
-    { pixel: 1, opacity: 0.72, parallax: 1.234, drift: 0.489, z: -1 },
-    { pixel: 2, opacity: 0.81, parallax: 1, drift: 0.234, z: -0.4 },
-    { pixel: 3, opacity: 0.675, parallax: 0.809, drift: 0.094, z: 0.2 }
-  ];
-  var STAR_PER_LAYER = STAR_COLS * STAR_ROWS;
-  var STAR_COUNT = STAR_PER_LAYER * STAR_LAYERS.length;
-  var STAR_PERIOD_X = STAR_COLS * STAR_HEX * HEX_HORIZ;
-  var STAR_PERIOD_Y = STAR_ROWS * STAR_HEX * HEX_VERT;
-  var STAR_TINTS = [
-    [1, 1, 1],
-    [0.73, 0.84, 1],
-    [1, 0.86, 0.62],
-    [1, 0.74, 0.84],
-    [0.78, 1, 0.9]
-  ];
-  var starStyles = pixel_stars_default.styles;
-  var starX = new Float32Array(STAR_COUNT);
-  var starY = new Float32Array(STAR_COUNT);
-  var starLayer = new Uint8Array(STAR_COUNT);
-  var starStyleAttr = new Float32Array(STAR_COUNT);
-  var starPhaseAttr = new Float32Array(STAR_COUNT);
-  var starTintAttr = new Float32Array(STAR_COUNT * 3);
-  var starDurationAttr = new Float32Array(STAR_COUNT);
-  var starCountAttr = new Float32Array(STAR_COUNT);
-  var starPingAttr = new Float32Array(STAR_COUNT);
-  var starOpacityAttr = new Float32Array(STAR_COUNT);
-  for (let layer = 0; layer < STAR_LAYERS.length; layer++) {
-    const shiftX = layer * STAR_HEX * HEX_HORIZ * 0.47;
-    const shiftY = layer * STAR_HEX * 0.31;
-    for (let n = 0; n < STAR_PER_LAYER; n++) {
-      const i = layer * STAR_PER_LAYER + n;
-      const style = starStyles[i % starStyles.length];
-      const tint = STAR_TINTS[Math.floor(Math.random() * STAR_TINTS.length)];
-      const col = n % STAR_COLS;
-      const row = n / STAR_COLS | 0;
-      const angle = Math.random() * Math.PI * 2;
-      const nudge = STAR_HEX * 0.15;
-      starX[i] = col * STAR_HEX * HEX_HORIZ + Math.cos(angle) * nudge + shiftX;
-      starY[i] = -((row + (col & 1 ? 0.5 : 0)) * STAR_HEX * HEX_VERT + Math.sin(angle) * nudge + shiftY);
-      starLayer[i] = layer;
-      starOpacityAttr[i] = STAR_LAYERS[layer].opacity;
-      starStyleAttr[i] = i % starStyles.length;
-      starPhaseAttr[i] = Math.random() * 4e3;
-      starTintAttr.set(tint, i * 3);
-      starDurationAttr[i] = style.duration;
-      starCountAttr[i] = style.frames.length;
-      starPingAttr[i] = style.mode === "pingpong" ? 1 : 0;
-    }
-  }
-  function starAtlas() {
-    const cols = starStyles.length;
-    const rows2 = Math.max(...starStyles.map((style) => style.frames.length));
-    const canvas = document.createElement("canvas");
-    canvas.width = cols * 9;
-    canvas.height = rows2 * 9;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#fff";
-    starStyles.forEach((style, styleIndex) => {
-      style.frames.forEach((frame2, frameIndex) => {
-        for (const pixel of frame2) {
-          ctx.fillRect(styleIndex * 9 + pixel % 9, frameIndex * 9 + Math.floor(pixel / 9), 1, 1);
-        }
-      });
-    });
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = LinearSRGBColorSpace;
-    texture.magFilter = NearestFilter;
-    texture.minFilter = NearestFilter;
-    texture.generateMipmaps = false;
-    texture.flipY = false;
-    texture.needsUpdate = true;
-    return { texture, cols, rows: rows2 };
-  }
-  var stars = starAtlas();
-  var starUniforms = {
-    atlas: { value: stars.texture },
-    atlasSize: { value: new Vector2(stars.texture.image.width, stars.texture.image.height) },
-    time: { value: 0 },
-    variation: { value: 1 }
-  };
-  var starMaterial = new ShaderMaterial({
-    uniforms: starUniforms,
-    transparent: true,
-    depthWrite: false,
-    toneMapped: false,
-    vertexShader: `
-    attribute float aStyle;
-    attribute float aPhase;
-    attribute vec3 aTint;
-    attribute float aDuration;
-    attribute float aCount;
-    attribute float aPing;
-    attribute float aOpacity;
-    uniform float time;
-    varying vec2 vUv;
-    varying float vStyle;
-    varying vec3 vTint;
-    varying float vFrame;
-    varying float vOpacity;
-    void main() {
-      vUv = uv;
-      vStyle = aStyle;
-      vTint = aTint;
-      vOpacity = aOpacity;
-      float n = max(floor(aCount + 0.5), 1.0);
-      float k = floor((time + aPhase) / max(aDuration, 1.0));
-      if (aPing > 0.5 && n > 1.0) {
-        float cycle = 2.0 * n - 2.0;
-        k = mod(k, cycle);
-        if (k >= n) k = cycle - k;
-      } else {
-        k = mod(k, n);
-      }
-      vFrame = clamp(floor(k + 0.001), 0.0, n - 1.0);
-      vec4 world = instanceMatrix * vec4(position, 1.0);
-      gl_Position = projectionMatrix * modelViewMatrix * world;
-    }
-  `,
-    fragmentShader: `
-    precision highp float;
-    varying vec2 vUv;
-    varying float vStyle;
-    varying vec3 vTint;
-    varying float vFrame;
-    varying float vOpacity;
-    uniform sampler2D atlas;
-    uniform vec2 atlasSize;
-    uniform float variation;
-    void main() {
-      float col = min(vUv.x * 9.0, 8.999);
-      float row = min((1.0 - vUv.y) * 9.0, 8.999);
-      vec2 uv = (floor(vec2(vStyle * 9.0 + col, vFrame * 9.0 + row)) + 0.5) / atlasSize;
-      if (texture2D(atlas, uv).a < 0.5) discard;
-      gl_FragColor = vec4(mix(vec3(1.0), vTint, variation), vOpacity);
-    }
-  `
+  var starField = createStarField({
+    HEX_HORIZ,
+    HEX_VERT,
+    starSheet: pixel_stars_default,
+    reduceMotion,
+    getView: () => view,
+    getCamera: () => camera
   });
-  var starGeometry = new PlaneGeometry(1, 1);
-  starGeometry.setAttribute("aStyle", new InstancedBufferAttribute(starStyleAttr, 1));
-  starGeometry.setAttribute("aPhase", new InstancedBufferAttribute(starPhaseAttr, 1));
-  starGeometry.setAttribute("aTint", new InstancedBufferAttribute(starTintAttr, 3));
-  starGeometry.setAttribute("aDuration", new InstancedBufferAttribute(starDurationAttr, 1));
-  starGeometry.setAttribute("aCount", new InstancedBufferAttribute(starCountAttr, 1));
-  starGeometry.setAttribute("aPing", new InstancedBufferAttribute(starPingAttr, 1));
-  starGeometry.setAttribute("aOpacity", new InstancedBufferAttribute(starOpacityAttr, 1));
-  var starMesh = new InstancedMesh(starGeometry, starMaterial, STAR_COUNT);
-  starMesh.frustumCulled = false;
-  starMesh.instanceMatrix.setUsage(DynamicDrawUsage);
-  var starScene = new Scene();
-  starScene.add(starMesh);
-  var starCamera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-  starCamera.position.set(0, 0, 5);
-  var starDummy = new Object3D();
-  function wrapSigned(value, period) {
-    return value - Math.round(value / period) * period;
-  }
+  var starScene = starField.scene;
+  var starCamera = starField.camera;
   function stepStars() {
-    const cssW = Math.max(1, view.cssW || 1);
-    const cssH = Math.max(1, view.cssH || 1);
-    const cx = (camera.left + camera.right) / 2;
-    const cy = (camera.top + camera.bottom) / 2;
-    const viewW = camera.right - camera.left || 1;
-    const viewH = camera.top - camera.bottom || 1;
-    const clock = reduceMotion ? 0 : performance.now() * 1e-3;
-    starUniforms.time.value = reduceMotion ? 0 : performance.now() * 0.63;
-    starCamera.left = -cssW / 2;
-    starCamera.right = cssW / 2;
-    starCamera.top = cssH / 2;
-    starCamera.bottom = -cssH / 2;
-    starCamera.updateProjectionMatrix();
-    for (let i = 0; i < STAR_COUNT; i++) {
-      const layer = STAR_LAYERS[starLayer[i]];
-      const slide = reduceMotion ? 0 : -clock * layer.drift;
-      const relX = wrapSigned(starX[i] + slide - cx * layer.parallax, STAR_PERIOD_X);
-      const relY = wrapSigned(starY[i] - cy, STAR_PERIOD_Y);
-      const pixels = 9 * layer.pixel;
-      const ox = pixels % 2 ? 0.5 : 0;
-      const px2 = Math.round(relX / viewW * cssW - ox) + ox;
-      const py2 = Math.round(relY / viewH * cssH - ox) + ox;
-      starDummy.position.set(px2, py2, layer.z);
-      starDummy.rotation.set(0, 0, 0);
-      starDummy.scale.set(pixels, pixels, 1);
-      starDummy.updateMatrix();
-      starMesh.setMatrixAt(i, starDummy.matrix);
-    }
-    starMesh.instanceMatrix.needsUpdate = true;
+    starField.step();
   }
   var nebula = createNebula();
+  var raiders = createRaiderView({ scene, reduceMotion });
+  var pebbleFx = createPebbleFx({ reduceMotion, viewEl });
   var HIDDEN_ROCK = "#3e4450";
   function syncRockPaint(mesh, rock) {
     if (!mesh || !rock) return;
@@ -34643,14 +35184,6 @@ void main() {
   var departAnim = null;
   var hits = [];
   var seq = 1;
-  var PIP_CELLS = {
-    1: [4],
-    2: [0, 8],
-    3: [0, 4, 8],
-    4: [0, 2, 6, 8],
-    5: [0, 2, 4, 6, 8],
-    6: [0, 2, 3, 5, 6, 8]
-  };
   var EVEN_NEIGHBORS2 = [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [0, 1]];
   var ODD_NEIGHBORS2 = [[1, 1], [1, 0], [0, -1], [-1, 0], [-1, 1], [0, 1]];
   var DIR_NAMES = ["N", "NW", "SW", "S", "SE", "NE"];
@@ -34755,92 +35288,13 @@ void main() {
     const info = RARITIES[rarity];
     return info.ui || info.color;
   }
-  function rollFace() {
-    return 1 + Math.floor(Math.random() * 6);
-  }
-  function makeDie(zone) {
-    const die = {
-      id: `d${seq++}`,
-      value: rollFace(),
-      zone,
-      locked: false
-    };
+  function makeDie2(zone) {
+    const die = makeDie(seq++, zone);
     state.dice.set(die.id, die);
     return die;
   }
-  function runsOf(length) {
-    const runs = [];
-    for (let start = 1; start <= 7 - length; start++) {
-      const run = [];
-      for (let n = 0; n < length; n++) run.push(start + n);
-      runs.push(run);
-    }
-    return runs;
-  }
-  function straightFaces(length, required) {
-    const faces = /* @__PURE__ */ new Set();
-    for (const run of runsOf(length)) {
-      if (!required.every((value) => run.includes(value))) continue;
-      for (const value of run) faces.add(value);
-    }
-    return [...faces].sort((a, b) => a - b);
-  }
-  function bandOk(band, value) {
-    if (band === "low") return value <= 2;
-    if (band === "mid") return value >= 3 && value <= 4;
-    if (band === "high") return value >= 5;
-    if (band === "odd") return value % 2 === 1;
-    return false;
-  }
-  function patternBands(pattern) {
-    if (pattern === "low") return ["low", "low"];
-    if (pattern === "mid") return ["mid", "mid"];
-    if (pattern === "high") return ["high", "high"];
-    if (pattern === "lowmid") return ["low", "mid"];
-    if (pattern === "lowhigh") return ["low", "high"];
-    if (pattern === "lowmidhigh") return ["low", "mid", "high"];
-    if (pattern === "odd") return ["odd", "odd"];
-    return null;
-  }
-  function patternOk(def, values) {
-    if (!values.length || values.some((v) => typeof v !== "number")) return false;
-    const bands = patternBands(def.pattern);
-    if (bands) return values.length === bands.length && values.every((value, index) => bandOk(bands[index], value));
-    if (def.pattern === "exact") return values.length === def.faces.length && values.every((value, index) => value === def.faces[index]);
-    if (def.pattern === "pair") return values.length === 2 && values[0] === values[1];
-    if (def.pattern === "triple") return values.length === 3 && values.every((v) => v === values[0]);
-    if (def.pattern === "straight") {
-      const nums = values.slice().sort((a, b) => a - b);
-      if (new Set(nums).size !== nums.length) return false;
-      return nums[nums.length - 1] - nums[0] === nums.length - 1;
-    }
-    if (def.pattern === "counter") {
-      const nums = values.filter((value) => typeof value === "number");
-      if (!nums.length || nums.length !== values.length) return false;
-      return nums.reduce((sum, value) => sum + value, 0) >= (def.threshold || 0);
-    }
-    return false;
-  }
-  function slotAccepts(ch, slotIndex, die) {
-    const def = DEFS[ch.defId];
-    const pattern = def.pattern;
-    const value = die.value;
-    const others = [];
-    ch.slots.forEach((id, index) => {
-      if (index === slotIndex || !id) return;
-      const placed = state.dice.get(id);
-      if (placed) others.push(placed.value);
-    });
-    const bands = patternBands(pattern);
-    if (bands) return bandOk(bands[slotIndex], value);
-    if (pattern === "exact") return value === def.faces[slotIndex];
-    if (pattern === "pair" || pattern === "triple") return others.every((v) => v === value);
-    if (pattern === "counter") return true;
-    if (pattern === "straight") {
-      if (others.includes(value)) return false;
-      return runsOf(ch.slots.length).some((run) => others.every((v) => run.includes(v)) && run.includes(value));
-    }
-    return false;
+  function slotAccepts2(ch, slotIndex, die) {
+    return slotAccepts(DEFS[ch.defId], ch.slots, state.dice, slotIndex, die);
   }
   function crewList() {
     return [...state.crew.values()];
@@ -35122,8 +35576,6 @@ void main() {
   var digAnim = null;
   var oreInFlight = {};
   var scrollDrawn = false;
-  var digPebbles = [];
-  var pebbleClock = 0;
   function oreShown(id) {
     return Math.max(0, (state.ore[id] || 0) - (oreInFlight[id] || 0));
   }
@@ -35435,7 +35887,7 @@ void main() {
       pushLog(die.zone === "aft" ? "Aft dice only fit the first four columns" : "Bow dice only fit the last four columns");
       return false;
     }
-    if (!slotAccepts(ch, slotIndex, die)) return false;
+    if (!slotAccepts2(ch, slotIndex, die)) return false;
     if (!takeFreeDie(die)) return false;
     ch.slots[slotIndex] = dieId;
     const def = DEFS[ch.defId];
@@ -35507,7 +35959,7 @@ void main() {
     for (const id of zoneIds()) state.dice.delete(id);
     state.zones = { main: [] };
     const count = 5 + relicGrantCount("dice");
-    for (let i = 0; i < count; i++) state.zones.main.push(makeDie("main").id);
+    for (let i = 0; i < count; i++) state.zones.main.push(makeDie2("main").id);
   }
   function dealShipDamage(amount) {
     let left = Math.max(0, amount);
@@ -35784,118 +36236,10 @@ void main() {
     markDirty();
   }
   function removeEnemyMesh(key) {
-    const mesh = state?.enemyMeshes?.get(key);
-    if (!mesh) return;
-    scene.remove(mesh);
-    mesh.traverse((obj) => {
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material) {
-        if (Array.isArray(obj.material)) obj.material.forEach((mat) => mat.dispose());
-        else obj.material.dispose();
-      }
-    });
-    state.enemyMeshes.delete(key);
-  }
-  var RAIDER_POSE_X = 0.88;
-  var RAIDER_POSE_Y = -0.52;
-  var RAIDER_SCALE = 0.38 * 0.85;
-  var RAIDER_HOVER = 0.35;
-  var RAIDER_SWAY = 20 * Math.PI / 180;
-  var RAIDER_DROP_MS = 2e3;
-  var RAIDER_FADE_MS = 800;
-  var RAIDER_ARRIVE_UP = 3;
-  var RAIDER_ARRIVE_RADIUS = 1.15;
-  var RAIDER_SWAY_RATE = 1.19 * 0.85;
-  var RAIDER_BOB_RATE = 1.82 * 0.85;
-  var RAIDER_SIZE_PULSE = 0.1 * 0.8;
-  var RAIDER_NUDGE_X = -0.03;
-  var RAIDER_NUDGE_Y = -0.18;
-  var raiderUp = new Vector3();
-  var raiderTangent = new Vector3();
-  var raiderSpin = new Quaternion();
-  var raiderBox = new Box3();
-  var raiderSize = new Vector3();
-  var raiderEuler = new Euler(RAIDER_POSE_X, RAIDER_POSE_Y, 0, "XYZ");
-  function raiderPoseUp(lean, target) {
-    raiderEuler.z = lean;
-    return target.set(0, 1, 0).applyEuler(raiderEuler);
-  }
-  function captureRaiderArrival(motion) {
-    const endSec = (motion.t0 + RAIDER_DROP_MS) * 1e-3;
-    const lean = reduceMotion ? 0 : Math.sin(endSec * RAIDER_SWAY_RATE + motion.sway) * RAIDER_SWAY;
-    raiderEuler.z = lean;
-    const up = new Vector3(0, 1, 0).applyEuler(raiderEuler);
-    const nose = new Vector3(0, 0, 1).applyEuler(raiderEuler).normalize();
-    const side = new Vector3().crossVectors(nose, up).normalize();
-    motion.arrival = {
-      up,
-      side,
-      rest: new Quaternion().setFromEuler(raiderEuler)
-    };
+    raiders.removeEnemyMesh(state, key);
   }
   function syncEnemyMesh(enemy) {
-    if (!state.enemyMeshes) state.enemyMeshes = /* @__PURE__ */ new Map();
-    let mesh = state.enemyMeshes.get(enemy.key);
-    if (!mesh) {
-      mesh = createRaiderModel(enemy.model || 0);
-      mesh.scale.multiplyScalar(RAIDER_SCALE);
-      mesh.userData.baseScale = mesh.scale.x;
-      raiderBox.setFromObject(mesh);
-      raiderBox.getSize(raiderSize);
-      mesh.userData.span = Math.max(raiderSize.x, raiderSize.y, raiderSize.z);
-      scene.add(mesh);
-      state.enemyMeshes.set(enemy.key, mesh);
-    }
-    if (!enemy.motion) {
-      enemy.motion = {
-        t0: performance.now(),
-        sway: Math.random() * Math.PI * 2,
-        bob: Math.random() * Math.PI * 2
-      };
-    }
-    if (!enemy.motion.arrival) captureRaiderArrival(enemy.motion);
-    const now = performance.now();
-    const sec = now * 1e-3;
-    const sway = reduceMotion ? 0 : Math.sin(sec * RAIDER_SWAY_RATE + enemy.motion.sway);
-    const bob = reduceMotion ? 0 : Math.sin(sec * RAIDER_BOB_RATE + enemy.motion.bob);
-    const t = reduceMotion ? 1 : Math.min(1, (now - enemy.motion.t0) / RAIDER_DROP_MS);
-    const arrived = t >= 1;
-    const lean = sway * RAIDER_SWAY;
-    const span = mesh.userData.span || RAIDER_SCALE * 2;
-    const { up, side, rest } = enemy.motion.arrival;
-    const lift = arrived ? raiderPoseUp(lean, raiderUp) : up;
-    const along = RAIDER_HOVER + bob * span * 0.1 + (arrived ? 0 : (1 - t) * span * RAIDER_ARRIVE_UP);
-    const theta = t * Math.PI * 2;
-    const radius = arrived ? 0 : (1 - t) * RAIDER_ARRIVE_RADIUS;
-    raiderSpin.setFromAxisAngle(up, theta);
-    raiderTangent.copy(side).applyQuaternion(raiderSpin);
-    const center = hexCenter(enemy.col, enemy.row);
-    mesh.position.set(
-      center.x + lift.x * along + RAIDER_NUDGE_X + raiderTangent.x * radius,
-      -center.y + lift.y * along + RAIDER_NUDGE_Y + raiderTangent.y * radius,
-      lift.z * along + raiderTangent.z * radius
-    );
-    if (arrived) mesh.rotation.set(RAIDER_POSE_X, RAIDER_POSE_Y, lean, "XYZ");
-    else mesh.quaternion.copy(raiderSpin).multiply(rest);
-    mesh.scale.setScalar(mesh.userData.baseScale * (1 + bob * RAIDER_SIZE_PULSE));
-    const fade = reduceMotion ? 1 : Math.min(1, (now - enemy.motion.t0) / RAIDER_FADE_MS);
-    setRaiderOpacity(mesh, fade);
-    mesh.visible = true;
-  }
-  function setRaiderOpacity(root, opacity) {
-    const solid = opacity >= 1;
-    if (solid && root.userData.solid) return;
-    const modeChanged = root.userData.solid !== solid;
-    root.userData.solid = solid;
-    root.traverse((obj) => {
-      const material = obj.material;
-      if (!material || !obj.isMesh) return;
-      material.opacity = solid ? 1 : opacity;
-      if (!modeChanged) return;
-      material.transparent = !solid;
-      material.depthWrite = solid;
-      material.needsUpdate = true;
-    });
+    raiders.syncEnemyMesh(state, enemy);
   }
   function enqueueMesh(rock) {
     if (meshes.has(rock.key) || meshQueued.has(rock.key)) return;
@@ -36220,14 +36564,6 @@ void main() {
       return;
     }
     if (digAnim && digAnim.reports[digAnim.index]?.rockKey !== key) return;
-    state.openKey = key;
-    beginFocus(frameFor(focusBounds(rock)));
-    markDirty();
-  }
-  function focusDigRock(key) {
-    if (!state || state.mode !== "play" || !key || state.openKey === key) return;
-    const rock = state.asteroids.get(key);
-    if (!rock) return;
     state.openKey = key;
     beginFocus(frameFor(focusBounds(rock)));
     markDirty();
@@ -37102,7 +37438,7 @@ void main() {
       return faces.map((face) => {
         const slotIndex = ch.slots.findIndex((id) => id && state.dice.get(id)?.value === face);
         const filled = slotIndex >= 0;
-        const hot = !filled && !!dragDie && dragDie.value === face && zoneAllows(dragDie, ch.col) && slotAccepts(ch, empty, dragDie);
+        const hot = !filled && !!dragDie && dragDie.value === face && zoneAllows(dragDie, ch.col) && slotAccepts2(ch, empty, dragDie);
         return {
           key: `${ch.uid}:f${face}`,
           face,
@@ -37118,7 +37454,7 @@ void main() {
       key: `${ch.uid}:s${index}`,
       face: null,
       filled: !!id,
-      hot: !id && !!dragDie && zoneAllows(dragDie, ch.col) && slotAccepts(ch, index, dragDie),
+      hot: !id && !!dragDie && zoneAllows(dragDie, ch.col) && slotAccepts2(ch, index, dragDie),
       slotIndex: index,
       dieId: id,
       label: def.pattern === "counter" ? id || ch.drillUsed ? "" : `${Math.max(0, def.threshold - placed.reduce((sum, value) => sum + value, 0))}+` : def.pattern === "exact" ? String(def.faces[index]) : SLOT_LABELS[def.pattern]?.[index] || "X"
@@ -38015,138 +38351,31 @@ void main() {
       opacity: 1 - fade
     };
   }
-  function poolsByRarity(ids, rarityOf) {
-    const pools = {};
-    for (const id of ids) {
-      const rarity = String(rarityOf(id)).toLowerCase();
-      if (!pools[rarity]) pools[rarity] = [];
-      pools[rarity].push(id);
-    }
-    return pools;
+  function stockShop2() {
+    return stockShop(state);
   }
-  function stockShop() {
-    const crewPools = poolsByRarity(
-      DEF_ORDER.filter((id) => DEFS[id].rarity !== "base"),
-      (id) => DEFS[id].rarity
-    );
-    const relicPools = poolsByRarity(Object.keys(RELICS), (id) => RELICS[id].rarity);
-    const casingPool = casingPools();
-    const fill2 = (trackLevel, pools, make) => shopColumns(trackLevel).map((slot) => {
-      const id = rollShopRarity(slot.level, pools);
-      return id ? make(id, slot) : null;
-    }).filter(Boolean);
-    const casingColumns = shopColumns(Math.max(state.amenity.level, state.cpu.level));
-    let casings = casingColumns.map((slot) => {
-      const id = rollShopRarity(slot.level, casingPool);
-      if (!id) return null;
-      const level = Math.max(1, Math.min(3, Math.ceil(slot.level / 5)));
-      const def = scaledCasing(id, level);
-      return {
-        slot: slot.id,
-        slotLevel: slot.level,
-        casingId: id,
-        level: def.level,
-        price: def.shopCost,
-        bought: false
-      };
-    }).filter(Boolean);
-    if (!casings.length) {
-      const fallback = casingDefs()[0];
-      const def = scaledCasing(fallback.id, 1);
-      casings = [{
-        slot: "A",
-        slotLevel: 1,
-        casingId: fallback.id,
-        level: 1,
-        price: def.shopCost,
-        bought: false
-      }];
-    }
-    return {
-      retired: false,
-      crew: fill2(state.amenity.level, crewPools, (defId, slot) => ({
-        slot: slot.id,
-        slotLevel: slot.level,
-        defId,
-        color: state.crewColors[Math.floor(Math.random() * state.crewColors.length)],
-        price: DEFS[defId].cost,
-        bought: false
-      })),
-      relics: fill2(state.cpu.level, relicPools, (relicId, slot) => ({
-        slot: slot.id,
-        slotLevel: slot.level,
-        relicId,
-        price: RELICS[relicId].cost,
-        bought: false
-      })),
-      casings
-    };
+  function buyShop2(row, index) {
+    buyShop(state, row, index, {
+      cargoSlots: CARGO_SLOTS,
+      nextUid: (prefix) => `${prefix}${seq++}`,
+      pushLog
+    });
   }
-  function buyShop(row, index) {
-    const offer = state.shop?.[row]?.[index];
-    if (!offer || offer.bought) return;
-    if (state.astrium < offer.price) {
-      pushLog(`Need ${offer.price} Astrium`);
-      return;
-    }
-    if (row === "relics" && state.cargo.length >= CARGO_SLOTS) {
-      pushLog("Cargo is full");
-      return;
-    }
-    if (row === "casings" && state.weapons.bank.length >= BANK_MAX) {
-      pushLog("The crafted bay is full");
-      return;
-    }
-    state.astrium -= offer.price;
-    offer.bought = true;
-    if (row === "crew") {
-      state.discard.push({ uid: `c${seq++}`, defId: offer.defId, color: offer.color });
-      pushLog(`Hired ${DEFS[offer.defId].name} \xB7 sent to discard`);
-    } else if (row === "casings") {
-      const def = scaledCasing(offer.casingId, offer.level);
-      state.weapons.bank.push({
-        uid: `m${seq++}`,
-        kind: "casing",
-        id: offer.casingId,
-        level: offer.level,
-        cost: def.cost,
-        oreType: null
-      });
-      pushLog(`Bought ${def.name} casing lvl ${def.level}`);
-    } else {
-      state.cargo.push({ uid: `r${seq++}`, id: offer.relicId, bearer: null });
-      pushLog(`Bought ${RELICS[offer.relicId].name}`);
-    }
+  function retireCrew2(uid) {
+    retireCrew(state, uid, { amountText, pushLog });
   }
-  function retireCrew(uid) {
-    if (!state.shop || state.shop.retired || state.mode !== "astrium") return;
-    const index = state.hand.findIndex((card2) => card2.uid === uid);
-    if (index < 0) return;
-    const [card] = state.hand.splice(index, 1);
-    const def = DEFS[card.defId];
-    for (const relic of state.cargo) {
-      if (relic.bearer === card.uid) relic.bearer = null;
-    }
-    state.energy += 1;
-    state.astrium += def.cost;
-    state.shop.retired = true;
-    pushLog(`Retired ${def.name} \xB7 +1 energy \xB7 +${amountText(def.cost)} Astrium`);
+  function shopThisRound2() {
+    return shopThisRound(state);
   }
-  function shopThisRound() {
-    return !!state && state.round % 3 === 0;
-  }
-  function shopWaitText() {
-    const left = (3 - state.round % 3) % 3;
-    if (left === 0) return "After this turn: Shop!";
-    if (left === 1) return "Shop in 1 Round";
-    return "Shop in 2 Rounds";
+  function shopWaitText2() {
+    return shopWaitText(state);
   }
   function beginAstrium() {
-    if (!state || state.mode !== "play" || !shopThisRound()) return;
+    if (!state || state.mode !== "play" || !shopThisRound2()) return;
     if (departAnim) return;
     cancelDrag();
     closeDigPop();
-    if (!state.shop) state.shop = stockShop();
+    if (!state.shop) state.shop = stockShop2();
     state.mode = "astrium";
     state.openKey = null;
     state.openEnemy = null;
@@ -38385,778 +38614,14 @@ void main() {
     }
     return offers;
   }
-  var DIG_FLY = 720;
-  var DIG_SHAKE = 420;
-  var DIG_BADGE_HOLD = 200;
-  var DIG_BADGE_EXIT = 160;
-  var PEBBLE_MOVE = 1e3;
-  var PEBBLE_FADE = 280;
-  var PEBBLE_STONES = pebbles_default.stones;
-  var PEBBLE_STONE = pebbles_default.palette.stone;
-  var PEBBLE_LIGHT = pebbles_default.palette.light;
-  var PEBBLE_SHADOW = pebbles_default.palette.shadow;
-  var PEBBLE_HIGHLIGHT = pebbles_default.parameters.highlight / 100;
-  var PEBBLE_SHADOW_DEPTH = pebbles_default.parameters.shadowDepth / 100;
-  var DIG_DRAW = 340;
-  var DIG_ORE = 560;
-  var POINT_RIGHT = Math.PI / 2;
-  var DIG_HAZARD = 520;
-  var DIG_HIT_LAG = 200;
-  var DIG_SORT = 420;
-  var DIG_STAGGER = 70;
-  function digPileKey(card) {
-    if (card.kind === "ore") return `ore:${card.mineral}`;
-    return card.kind;
-  }
-  function digCardView(card) {
-    if (card.kind === "hazard") return { name: "Hazard", value: "\u22121", color: "#e23d3d" };
-    if (card.kind === "ore") {
-      const mineral = mineralById2[card.mineral];
-      return {
-        name: mineral ? mineral.name : card.mineral,
-        value: amountText(card.value),
-        color: mineral ? mineral.hex : "#d7e4f5"
-      };
-    }
-    if (card.kind === "astrium") return { name: "Astrium", value: amountText(card.value), color: "#e4c48a" };
-    if (card.kind === "amenity") return { name: "Amenity", value: amountText(card.value), color: "#7dffd4" };
-    if (card.kind === "cpu") return { name: "CPU", value: amountText(card.value), color: "#7eb6ff" };
-    return { name: card.kind, value: "", color: "#d7e4f5" };
-  }
-  function digCardInner(card) {
-    const view2 = digCardView(card);
-    return `<b>${esc(view2.value)}</b><span>${esc(view2.name)}</span>`;
-  }
-  function digCardHtml(card) {
-    const view2 = digCardView(card);
-    return `<div class="dig-card" style="--ink:${view2.color}">${digCardInner(card)}</div>`;
-  }
-  function commitReport(report) {
-    if (!report || report.filed || !state) return;
-    const rock = state.asteroids.get(report.rockKey);
-    report.filed = true;
-    if (!rock) return;
-    if (!rock.drawn) rock.drawn = [];
-    for (const card of report.shown) {
-      if (card.kind === "hazard" || card.kind === "ore") continue;
-      rock.drawn.push(card);
-    }
-    scrollDrawn = true;
-    markDirty();
-  }
-  function fileDigReports() {
-    if (!digAnim) return;
-    for (const report of digAnim.reports) commitReport(report);
-  }
-  function closeDigPop(keep) {
-    fileDigReports();
-    const keepIds = keep || /* @__PURE__ */ new Set();
-    if (digAnim && state) {
-      for (const report of digAnim.reports) {
-        if (keepIds.has(report.uid)) continue;
-        const ch = state.crew.get(report.uid);
-        if (ch && ch.hp <= 0) discardCrew(ch);
-      }
-    }
-    for (const fly2 of digAnim?.oreFlights || []) fly2.el.remove();
-    for (const fly2 of digAnim?.hazardFlights || []) fly2.el.remove();
-    digAnim = null;
-    oreInFlight = {};
-    if (state) state.digReport = null;
-    const sort = document.getElementById("rockDeckSort");
-    if (sort) sort.innerHTML = "";
-    const mover = document.getElementById("rockDeckMover");
-    if (mover) mover.hidden = true;
-    const collect = document.getElementById("rockDeckCollect");
-    if (collect) collect.hidden = true;
-    const oreFly = document.getElementById("oreFly");
-    if (oreFly) oreFly.hidden = true;
-    markDirty();
-  }
-  function releaseOre(card) {
-    if (!card || card.kind !== "ore") return;
-    const left = Math.round(((oreInFlight[card.mineral] || 0) - card.value) * 10) / 10;
-    if (left <= 1e-3) delete oreInFlight[card.mineral];
-    else oreInFlight[card.mineral] = left;
-    markDirty();
-  }
-  function armDigReport(now) {
-    const report = digAnim.reports[digAnim.index];
-    digAnim.uid = report.uid;
-    digAnim.card = 0;
-    digAnim.deckShown = report.deckLeft + report.shown.length;
-    digAnim.playerShown = report.quota;
-    digAnim.hpShown = report.hpBefore;
-    digAnim.grid = [];
-    digAnim.mover = null;
-    digAnim.sortFlyers = null;
-    digAnim.hazardShake = false;
-    digAnim.heartShake = false;
-    digAnim.hpCut = false;
-    digAnim.badgeLeft = null;
-    digAnim.oreFlights = [];
-    digAnim.hazardFlights = [];
-    digAnim.sortFrom = null;
-    const crewC = hexCenter(report.col, report.row);
-    const rockC = hexCenter(report.rockCol, report.rockRow);
-    digAnim.fromWorld = { x: (crewC.x + rockC.x) / 2, y: (crewC.y + rockC.y) / 2 };
-    digAnim.t0 = now;
-    focusDigRock(report.rockKey);
-    if (reduceMotion) {
-      digAnim.grid = report.shown.slice();
-      digAnim.deckShown = report.deckLeft;
-      const kept = report.shown.filter((card) => card.kind !== "hazard").length;
-      digAnim.playerShown = Math.max(0, report.quota - kept);
-      digAnim.hpShown = report.hpBefore;
-      if (digAnim.playerShown <= 0) digAnim.badgeLeft = now;
-      digAnim.phase = digAnim.grid.length ? "collect" : "gap";
-      return;
-    }
-    digAnim.phase = "fly";
-  }
-  function advanceDigReport(now) {
-    digAnim.index += 1;
-    if (digAnim.index >= digAnim.reports.length) {
-      closeDigPop();
-      return;
-    }
-    armDigReport(now);
-  }
-  function beginDigDraw(now) {
-    const report = digAnim.reports[digAnim.index];
-    const card = report.shown[digAnim.card];
-    if (!card) {
-      settleDraw(now);
-      return;
-    }
-    digAnim.deckShown = Math.max(0, digAnim.deckShown - 1);
-    if (card.kind !== "hazard") digAnim.playerShown = Math.max(0, digAnim.playerShown - 1);
-    if (digAnim.playerShown <= 0 && digAnim.badgeLeft == null) digAnim.badgeLeft = now;
-    spawnPebbles(6);
-    digAnim.mover = card;
-    digAnim.phase = "draw";
-    digAnim.t0 = now;
-  }
-  function settleDraw(now) {
-    digAnim.mover = null;
-    if (!digAnim.grid.length) {
-      commitReport(digAnim.reports[digAnim.index]);
-      advanceDigReport(now);
-      return;
-    }
-    digAnim.phase = "collect";
-    digAnim.t0 = now;
-  }
-  function nextDigCard(now) {
-    digAnim.card += 1;
-    digAnim.mover = null;
-    digAnim.hazardShake = false;
-    digAnim.heartShake = false;
-    digAnim.hpCut = false;
-    const report = digAnim.reports[digAnim.index];
-    if (digAnim.card >= report.shown.length) settleDraw(now);
-    else beginDigDraw(now);
-  }
-  function landDigCard(now) {
-    digAnim.grid.push(digAnim.mover);
-    nextDigCard(now);
-  }
-  function deckApproachPoint() {
-    const card = document.getElementById("rockDeckCard");
-    const viewRect = viewEl.getBoundingClientRect();
-    if (!card) return { x: viewRect.width * 0.7, y: 72 };
-    const rect = card.getBoundingClientRect();
-    const half = 22 * drillBadgeMul();
-    return {
-      x: rect.left - viewRect.left - half - 8,
-      y: rect.top - viewRect.top + rect.height * 0.62
-    };
-  }
-  function digBadgePose() {
-    if (!digAnim?.fromWorld) return null;
-    const now = performance.now();
-    const left = digAnim.badgeLeft == null ? 0 : now - digAnim.badgeLeft;
-    if (digAnim.badgeLeft != null && left >= DIG_BADGE_HOLD + DIG_BADGE_EXIT) return null;
-    const from = worldToScreen(digAnim.fromWorld.x, digAnim.fromWorld.y);
-    const to = deckApproachPoint();
-    const flying = digAnim.phase === "fly" && !reduceMotion;
-    const t = flying ? Math.min(1, (now - digAnim.t0) / DIG_FLY) : 1;
-    const move = flying ? easeOut(t) : 1;
-    let scale = 1 + move;
-    if (left > DIG_BADGE_HOLD) scale *= 1 - (left - DIG_BADGE_HOLD) / DIG_BADGE_EXIT;
-    return {
-      x: from.x + (to.x - from.x) * move,
-      y: from.y + (to.y - from.y) * move,
-      scale,
-      turn: flying ? t : 1,
-      shake: digAnim.phase === "shake" && digAnim.badgeLeft == null
-    };
-  }
-  function panelPoint(el) {
-    const base = (document.getElementById("rockDeckSort") || document.getElementById("rockDeck")).getBoundingClientRect();
-    const rect = el.getBoundingClientRect();
-    return {
-      x: rect.left - base.left + rect.width / 2,
-      y: rect.top - base.top + rect.height / 2
-    };
-  }
-  function pileEl(key) {
-    const host = document.getElementById("rockDeckPiles");
-    if (!host) return null;
-    for (const el of host.children) {
-      if (el.dataset.pile === key) return el;
-    }
-    return null;
-  }
-  function finishCollect(now) {
-    if (digAnim.oreFlights?.length) {
-      digAnim.phase = "ore";
-      return;
-    }
-    if (digAnim.hazardFlights?.length) {
-      digAnim.phase = "hazard";
-      return;
-    }
-    advanceDigReport(now);
-  }
-  function crewSpot() {
-    const report = digAnim.reports[digAnim.index];
-    const viewRect = viewEl.getBoundingClientRect();
-    const actor = crewActors.get(report.uid);
-    if (actor && !actor.el.hidden) {
-      return {
-        x: viewRect.left + actor.x + AXIS_X * actor.scale,
-        y: viewRect.top + actor.y + AXIS_Y * actor.scale
-      };
-    }
-    const center = hexCenter(report.col, report.row);
-    const screen = worldToScreen(center.x, center.y);
-    return { x: viewRect.left + screen.x, y: viewRect.top + screen.y };
-  }
-  function flinchCrew(now) {
-    const actor = crewActors.get(digAnim.reports[digAnim.index].uid);
-    if (!actor || reduceMotion) return;
-    actor.angle = -0.12;
-    actor.angleVel = 14;
-    actor.blinkUntil = now + 180;
-  }
-  function launchHazardFlights(cards, now) {
-    const to = crewSpot();
-    const gap = DIG_HAZARD + DIG_HIT_LAG + 220;
-    digAnim.hazardFlights = cards.map((item, index) => {
-      const el = document.createElement("div");
-      el.className = "dig-card hit-fly";
-      const face = digCardView(item.card);
-      el.style.setProperty("--ink", face.color);
-      el.innerHTML = digCardInner(item.card);
-      el.style.transform = `translate(${item.from.x}px, ${item.from.y}px) translate(-50%, -50%)`;
-      document.body.append(el);
-      return {
-        el,
-        x0: item.from.x,
-        y0: item.from.y,
-        x1: to.x,
-        y1: to.y,
-        born: now,
-        delay: index * gap,
-        hit: false,
-        cut: false
-      };
-    });
-  }
-  function stepHazardFlights(now) {
-    if (!digAnim?.hazardFlights?.length) {
-      if (digAnim) digAnim.heartShake = false;
-      return;
-    }
-    const pending = [];
-    let shaking = false;
-    for (const fly2 of digAnim.hazardFlights) {
-      const age = now - fly2.born - fly2.delay;
-      if (!fly2.hit) {
-        const travel = Math.max(0, Math.min(1, age / DIG_HAZARD));
-        const t = easeOut(travel);
-        const x = fly2.x0 + (fly2.x1 - fly2.x0) * t;
-        const y = fly2.y0 + (fly2.y1 - fly2.y0) * t;
-        const scale = 1 - travel ** 1.7 * 0.9;
-        fly2.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale})`;
-        if (age >= DIG_HAZARD) {
-          fly2.hit = true;
-          fly2.el.remove();
-          flinchCrew(now);
-        }
-      } else if (!fly2.cut && age >= DIG_HAZARD + DIG_HIT_LAG) {
-        fly2.cut = true;
-        digAnim.hpShown = Math.max(0, digAnim.hpShown - 1);
-      }
-      if (fly2.hit && !fly2.cut) shaking = true;
-      if (fly2.cut && age >= DIG_HAZARD + DIG_HIT_LAG + 160) continue;
-      pending.push(fly2);
-    }
-    digAnim.hazardFlights = pending;
-    digAnim.heartShake = shaking;
-  }
-  function launchOreFlights(cards, now) {
-    digAnim.oreFlights = cards.map((item, index) => {
-      const el = document.createElement("div");
-      el.className = "dig-card ore-fly";
-      const face = digCardView(item.card);
-      el.style.setProperty("--ink", face.color);
-      el.innerHTML = digCardInner(item.card);
-      document.body.append(el);
-      const to = oreSpot(item.card.mineral);
-      return {
-        el,
-        card: item.card,
-        x0: item.from.x,
-        y0: item.from.y,
-        x1: to.x,
-        y1: to.y,
-        born: now,
-        delay: index * DIG_STAGGER
-      };
-    });
-  }
-  function stepOreFlights(now) {
-    if (!digAnim?.oreFlights?.length) return;
-    const pending = [];
-    for (const fly2 of digAnim.oreFlights) {
-      const age = now - fly2.born - fly2.delay;
-      const t = easeOut(Math.max(0, Math.min(1, age / DIG_ORE)));
-      const x = fly2.x0 + (fly2.x1 - fly2.x0) * t;
-      const y = fly2.y0 + (fly2.y1 - fly2.y0) * t;
-      fly2.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-      if (age >= DIG_ORE) {
-        releaseOre(fly2.card);
-        fly2.el.remove();
-      } else pending.push(fly2);
-    }
-    digAnim.oreFlights = pending;
-  }
-  function beginSort(now) {
-    const report = digAnim.reports[digAnim.index];
-    if (!digAnim.grid.length || reduceMotion) {
-      commitReport(report);
-      digAnim.grid = [];
-      digAnim.sortFrom = null;
-      finishCollect(now);
-      return;
-    }
-    const host = document.getElementById("rockDeckSort");
-    const draw = document.getElementById("rockDeckDraw");
-    const piles = document.getElementById("rockDeckPiles");
-    paintDeckPiles(state.asteroids.get(report.rockKey));
-    host.innerHTML = "";
-    const reserved = /* @__PURE__ */ new Map();
-    for (const card of digAnim.grid) {
-      const key = digPileKey(card);
-      if (pileEl(key) || reserved.has(key)) continue;
-      const slot = document.createElement("div");
-      slot.className = "dig-pile";
-      slot.dataset.pile = key;
-      slot.style.visibility = "hidden";
-      slot.innerHTML = digCardHtml(card);
-      piles.append(slot);
-      reserved.set(key, slot);
-    }
-    digAnim.sortFlyers = digAnim.grid.map((card, i) => {
-      const key = digPileKey(card);
-      const pile = pileEl(key);
-      const to = panelPoint(pile);
-      const cell = draw.children[i];
-      const from = digAnim.sortFrom?.[i] || (cell ? panelPoint(cell) : panelPoint(document.getElementById("rockDeckCard")));
-      const el = document.createElement("div");
-      el.className = "dig-card rock-deck__mover";
-      el.hidden = false;
-      const face = digCardView(card);
-      el.style.setProperty("--ink", face.color);
-      el.innerHTML = digCardInner(card);
-      host.append(el);
-      return { el, x0: from.x, y0: from.y, x1: to.x, y1: to.y, delay: i * DIG_STAGGER };
-    });
-    digAnim.sortFrom = null;
-    digAnim.phase = "sort";
-    digAnim.t0 = now;
-  }
-  function stepDigPop(now) {
-    if (digAnim.phase === "zoom") {
-      if (focusAnim) return;
-      armDigReport(now);
-      return;
-    }
-    stepOreFlights(now);
-    stepHazardFlights(now);
-    const age = now - digAnim.t0;
-    if (digAnim.phase === "fly" && age >= DIG_FLY) {
-      digAnim.phase = "shake";
-      digAnim.t0 = now;
-      spawnPebbles(5);
-    } else if (digAnim.phase === "shake" && age >= DIG_SHAKE) {
-      if (!digAnim.reports[digAnim.index].shown.length) {
-        commitReport(digAnim.reports[digAnim.index]);
-        advanceDigReport(now);
-      } else beginDigDraw(now);
-    } else if (digAnim.phase === "draw" && age >= DIG_DRAW) landDigCard(now);
-    else if (digAnim.phase === "gap") advanceDigReport(now);
-    else if (digAnim.phase === "ore") {
-      if (!digAnim.oreFlights.length) finishCollect(now);
-    } else if (digAnim.phase === "hazard") {
-      if (!digAnim.hazardFlights.length) advanceDigReport(now);
-    } else if (digAnim.phase === "sort") {
-      const last = digAnim.sortFlyers[digAnim.sortFlyers.length - 1];
-      if (age >= last.delay + DIG_SORT) {
-        commitReport(digAnim.reports[digAnim.index]);
-        digAnim.grid = [];
-        digAnim.sortFlyers = null;
-        const host = document.getElementById("rockDeckSort");
-        if (host) host.innerHTML = "";
-        finishCollect(now);
-      }
-    }
-  }
-  function paintSort(now) {
-    const age = now - digAnim.t0;
-    for (const flyer of digAnim.sortFlyers || []) {
-      const t = easeOut(Math.max(0, Math.min(1, (age - flyer.delay) / DIG_SORT)));
-      const x = flyer.x0 + (flyer.x1 - flyer.x0) * t;
-      const y = flyer.y0 + (flyer.y1 - flyer.y0) * t;
-      flyer.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-    }
-  }
-  function screenCenter(el) {
-    const rect = el.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-  }
-  function oreSpot(mineral) {
-    const el = document.querySelector(`#stores [data-ore="${mineral}"]`);
-    if (el) return screenCenter(el);
-    return { x: window.innerWidth - 96, y: window.innerHeight - 96 };
-  }
-  function collectDig() {
-    if (!digAnim || digAnim.phase !== "collect") return;
-    const now = performance.now();
-    const draw = document.getElementById("rockDeckDraw");
-    const deckCard = document.getElementById("rockDeckCard");
-    const ore = [];
-    const hazards = [];
-    const kept = [];
-    const froms = [];
-    digAnim.grid.forEach((card, i) => {
-      const cell = draw?.children[i];
-      const from = cell ? screenCenter(cell) : screenCenter(deckCard);
-      if (card.kind === "ore") ore.push({ card, from });
-      else if (card.kind === "hazard") hazards.push({ card, from });
-      else {
-        kept.push(card);
-        froms.push(cell ? panelPoint(cell) : panelPoint(deckCard));
-      }
-    });
-    if (reduceMotion) {
-      for (const item of ore) releaseOre(item.card);
-      digAnim.oreFlights = [];
-      digAnim.hazardFlights = [];
-      digAnim.hpShown = digAnim.reports[digAnim.index].hp;
-      digAnim.heartShake = false;
-    } else {
-      launchOreFlights(ore, now);
-      launchHazardFlights(hazards, now);
-    }
-    digAnim.grid = kept;
-    digAnim.sortFrom = froms;
-    beginSort(now);
-  }
-  function paintMover(now) {
-    const mover = document.getElementById("rockDeckMover");
-    if (!mover) return;
-    if (!digAnim || digAnim.phase !== "draw" || !digAnim.mover) {
-      mover.hidden = true;
-      return;
-    }
-    mover.hidden = false;
-    const stamp = `${digAnim.index}:${digAnim.card}`;
-    if (mover.dataset.stamp !== stamp) {
-      mover.dataset.stamp = stamp;
-      const face = digCardView(digAnim.mover);
-      mover.style.setProperty("--ink", face.color);
-      mover.innerHTML = digCardInner(digAnim.mover);
-    }
-    const from = panelPoint(document.getElementById("rockDeckCard"));
-    const draw = document.getElementById("rockDeckDraw");
-    const cell = draw.children[digAnim.grid.length] || draw.children[draw.children.length - 1];
-    const to = cell ? panelPoint(cell) : from;
-    const t = easeOut(Math.min(1, (now - digAnim.t0) / DIG_DRAW));
-    const x = from.x + (to.x - from.x) * t;
-    const y = from.y + (to.y - from.y) * t;
-    mover.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-  }
-  function paintDeckGrid() {
-    const host = document.getElementById("rockDeckDraw");
-    if (!host) return;
-    const cards = digAnim?.grid || [];
-    const count = Math.max(12, cards.length);
-    while (host.children.length < count) {
-      const cell = document.createElement("div");
-      cell.className = "rock-deck__cell";
-      host.append(cell);
-    }
-    const hiding = digAnim?.phase === "sort";
-    for (let i = 0; i < host.children.length; i += 1) {
-      const cell = host.children[i];
-      const card = hiding ? null : cards[i];
-      const shake = !!(card && card.kind === "hazard" && digAnim.hazardShake && i === cards.length - 1);
-      const sig = card ? `${i}:${card.kind}:${card.mineral || ""}:${card.value}:${shake ? 1 : 0}` : "";
-      cell.classList.toggle("is-shaking", shake);
-      if (cell.dataset.sig === sig) continue;
-      cell.dataset.sig = sig;
-      cell.innerHTML = card ? digCardHtml(card) : "";
-    }
-  }
-  function drillMarkHtml() {
-    return `<svg class="extract-drill" viewBox="0 0 ${DRILL_BADGE_W} ${DRILL_BADGE_H}" aria-hidden="true"><path d="${DRILL_BADGE_PATH}"></path></svg>`;
-  }
-  function rewardRows(rock) {
-    const costs = { astrium: 1, amenity: 2, cpu: 2 };
-    const groups = /* @__PURE__ */ new Map();
-    for (const card of rock.drawn || []) {
-      if (!costs[card.kind]) continue;
-      if (!groups.has(card.kind)) groups.set(card.kind, []);
-      groups.get(card.kind).push(card);
-    }
-    return ["astrium", "amenity", "cpu"].filter((kind) => groups.has(kind)).map((kind) => {
-      const cards = groups.get(kind);
-      const value = cards.reduce((sum, card) => sum + (card.value || 0), 0);
-      return {
-        id: kind,
-        cards,
-        cost: costs[kind],
-        qualified: kind === "astrium" ? value > 0 : value >= 3
-      };
-    });
-  }
-  function paintDeckPiles(rock) {
-    const host = document.getElementById("rockDeckPiles");
-    if (!host || !rock) return;
-    const groups = /* @__PURE__ */ new Map();
-    for (const card of rock.drawn || []) {
-      const key = digPileKey(card);
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(card);
-    }
-    const sig = `piles:${[...groups.entries()].map(([key, cards]) => `${key}:${cards.length}`).join("|")}`;
-    if (host.dataset.sig === sig) return;
-    host.dataset.sig = sig;
-    host.innerHTML = [...groups.entries()].map(([key, cards]) => {
-      const count = cards.length > 1 ? `<em>${cards.length}</em>` : "";
-      return `<div class="dig-pile" data-pile="${esc(key)}">${digCardHtml(cards[cards.length - 1])}${count}</div>`;
-    }).join("");
-  }
-  function paintExtractRows(rock) {
-    const host = document.getElementById("rockDeckPiles");
-    const extract = state.extract;
-    if (!host || !extract) return;
-    const left = extract.drills - extract.spent;
-    const rows2 = rewardRows(rock);
-    const sig = `extract:${left}:${extract.confirm ? 1 : 0}:${rows2.map((row) => `${row.id}:${row.cards.length}:${extract.bought[row.id] ? 1 : 0}`).join("|")}`;
-    if (host.dataset.sig === sig) return;
-    host.dataset.sig = sig;
-    const body = rows2.map((row) => {
-      const bought = !!extract.bought[row.id];
-      const disabled = bought || !row.qualified || left < row.cost;
-      const cards = row.cards.map((card) => digCardHtml(card)).join("");
-      return `<button type="button" class="extract-row${bought ? " is-bought" : ""}" data-buy="${row.id}" ${disabled ? "disabled" : ""}><span class="extract-row__cost">${row.cost}${drillMarkHtml()}</span><span class="extract-row__cards">${cards}</span></button>`;
-    }).join("");
-    const warn = extract.confirm ? '<p class="extract-warn">Closing leaves the remaining Drills behind.</p><button type="button" class="rock-deck__extract" data-confirm-close>Close anyway</button>' : '<button type="button" class="rock-deck__extract" data-close-extract>Close</button>';
-    host.innerHTML = `<p class="extract-left">Remaining Drills: ${left}</p>${body || '<p class="muted">Nothing to extract.</p>'}${warn}`;
-  }
-  function paintDeck(now) {
-    const deck = document.getElementById("rockDeck");
-    if (!deck) return;
-    const rock = state?.openKey ? state.asteroids.get(state.openKey) : null;
-    const show = !!(rock && state.mode !== "astrium");
-    deck.hidden = !show;
-    if (!show) return;
-    const live = digAnim && digAnim.reports[digAnim.index]?.rockKey === rock.key;
-    const count = live ? digAnim.deckShown : rock.deck.length;
-    const countEl = document.getElementById("rockDeckCount");
-    if (countEl) countEl.textContent = String(count);
-    document.getElementById("rockDeckCard")?.classList.toggle("is-shaking", !!(live && digAnim.phase === "shake"));
-    paintDeckGrid();
-    const label = document.getElementById("rockDeckLabel");
-    const extractBtn = document.getElementById("rockDeckExtract");
-    const choosing = state.extract?.key === rock.key;
-    deck.classList.toggle("is-extract", choosing);
-    if (choosing) {
-      if (label) label.textContent = "Choose Rewards to Extract";
-      if (extractBtn) extractBtn.hidden = true;
-      paintExtractRows(rock);
-    } else {
-      if (label) label.textContent = "Crystallized Rewards";
-      paintDeckPiles(rock);
-      const digging = !!(digAnim && digAnim.reports.some((report) => report.rockKey === rock.key));
-      if (extractBtn) {
-        extractBtn.hidden = digging || !livingOn(rock).length || rock.closed;
-        extractBtn.dataset.extract = rock.key;
-      }
-    }
-    const stamp = now || performance.now();
-    paintMover(stamp);
-    const collect = document.getElementById("rockDeckCollect");
-    if (collect) collect.hidden = !(live && digAnim.phase === "collect" && digAnim.grid.length);
-    if (live && digAnim.phase === "sort") paintSort(stamp);
-    if (scrollDrawn) {
-      scrollDrawn = false;
-      deck.scrollTop = deck.scrollHeight;
-    }
-  }
-  function pebbleHex(hex, alpha) {
-    const n = parseInt(String(hex).slice(1), 16);
-    return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${alpha})`;
-  }
-  function mixHex(a, b, t) {
-    const pa = parseInt(a.slice(1), 16);
-    const pb = parseInt(b.slice(1), 16);
-    const channel = (shift) => Math.round((pa >> shift & 255) * (1 - t) + (pb >> shift & 255) * t).toString(16).padStart(2, "0");
-    return `#${channel(16)}${channel(8)}${channel(0)}`;
-  }
-  function tracePebble(ctx, pts, round) {
-    if (!pts.length) return;
-    ctx.beginPath();
-    const t = round * 0.48;
-    for (let i = 0; i < pts.length; i += 1) {
-      const prev = pts[(i + pts.length - 1) % pts.length];
-      const cur = pts[i];
-      const next = pts[(i + 1) % pts.length];
-      const sx = cur.x + (prev.x - cur.x) * t;
-      const sy = cur.y + (prev.y - cur.y) * t;
-      const ex = cur.x + (next.x - cur.x) * t;
-      const ey = cur.y + (next.y - cur.y) * t;
-      if (i === 0) ctx.moveTo(sx, sy);
-      else ctx.lineTo(sx, sy);
-      ctx.quadraticCurveTo(cur.x, cur.y, ex, ey);
-    }
-    ctx.closePath();
-  }
-  function drawPebble(ctx, pebble, alpha) {
-    const stone = pebble.stone;
-    const r = stone.r;
-    ctx.save();
-    ctx.translate(pebble.x, pebble.y);
-    ctx.rotate(pebble.angle);
-    ctx.scale(pebble.scale, pebble.scale);
-    ctx.globalAlpha = alpha;
-    ctx.save();
-    ctx.translate(0, r * 0.12);
-    tracePebble(ctx, stone.points, stone.round);
-    ctx.fillStyle = pebbleHex(PEBBLE_SHADOW, 0.15 + PEBBLE_SHADOW_DEPTH * 0.4);
-    ctx.fill();
-    ctx.restore();
-    tracePebble(ctx, stone.points, stone.round);
-    ctx.fillStyle = PEBBLE_STONE;
-    ctx.fill();
-    ctx.save();
-    tracePebble(ctx, stone.points, stone.round);
-    ctx.clip();
-    const grad = ctx.createLinearGradient(-r, -r, r, r);
-    grad.addColorStop(0, mixHex(PEBBLE_STONE, PEBBLE_LIGHT, 0.48));
-    grad.addColorStop(0.53, PEBBLE_STONE);
-    grad.addColorStop(1, mixHex(PEBBLE_STONE, PEBBLE_SHADOW, 0.75 * PEBBLE_SHADOW_DEPTH));
-    ctx.fillStyle = grad;
-    ctx.fillRect(-r * 1.4, -r * 1.4, r * 2.8, r * 2.8);
-    for (const facet of stone.facets) {
-      const fx = Math.cos(facet.a) * facet.d * r;
-      const fy = Math.sin(facet.a) * facet.d * r;
-      ctx.beginPath();
-      for (let i = 0; i < 4; i += 1) {
-        const a = facet.a + i * Math.PI / 2;
-        ctx.lineTo(fx + Math.cos(a) * facet.scale * r, fy + Math.sin(a) * facet.scale * r);
-      }
-      ctx.closePath();
-      ctx.fillStyle = pebbleHex(facet.bright ? PEBBLE_LIGHT : PEBBLE_SHADOW, (facet.bright ? 0.13 : 0.18) * PEBBLE_HIGHLIGHT);
-      ctx.fill();
-    }
-    ctx.save();
-    ctx.translate(stone.highlightX * r - r * 0.22, stone.highlightY * r - r * 0.15);
-    ctx.rotate(-0.45);
-    ctx.scale(1, 0.46);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, r * 0.45, r * 0.3, 0, 0, Math.PI * 2);
-    ctx.fillStyle = pebbleHex(PEBBLE_LIGHT, PEBBLE_HIGHLIGHT * 0.65);
-    ctx.fill();
-    ctx.restore();
-    ctx.restore();
-    ctx.restore();
-  }
-  function spawnPebbles(count) {
-    if (reduceMotion) return;
-    const card = document.getElementById("rockDeckCard");
-    if (!card || !PEBBLE_STONES.length) return;
-    const viewRect = viewEl.getBoundingClientRect();
-    const rect = card.getBoundingClientRect();
-    const originX = rect.left - viewRect.left + rect.width / 2;
-    const originY = rect.top - viewRect.top + rect.height / 2;
-    for (let i = 0; i < count; i += 1) {
-      const stone = PEBBLE_STONES[Math.floor(Math.random() * PEBBLE_STONES.length)];
-      const ang = Math.random() * Math.PI * 2;
-      const speed = 70 + Math.random() * 90;
-      digPebbles.push({
-        stone,
-        x: originX,
-        y: originY,
-        vx: Math.cos(ang) * speed,
-        vy: Math.sin(ang) * speed,
-        born: performance.now(),
-        angle: stone.angle,
-        spin: (Math.random() - 0.5) * 5,
-        scale: 0.46 + Math.random() * 0.22
-      });
-    }
-  }
   function paintPebbles(now) {
-    const canvas = document.getElementById("rockPebbles");
-    if (!canvas) return;
-    if (!digPebbles.length) {
-      canvas.hidden = true;
-      pebbleClock = now;
-      return;
-    }
-    canvas.hidden = false;
-    const rect = viewEl.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
-    const bw = Math.round(w * dpr);
-    const bh = Math.round(h * dpr);
-    if (canvas.width !== bw || canvas.height !== bh) {
-      canvas.width = bw;
-      canvas.height = bh;
-    }
-    const ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    const dt = pebbleClock ? Math.min(0.05, (now - pebbleClock) / 1e3) : 0;
-    pebbleClock = now;
-    const life = PEBBLE_MOVE + PEBBLE_FADE;
-    const alive = [];
-    for (const pebble of digPebbles) {
-      const age = now - pebble.born;
-      if (age >= life) continue;
-      pebble.vy += 240 * dt;
-      pebble.x += pebble.vx * dt;
-      pebble.y += pebble.vy * dt;
-      pebble.angle += pebble.spin * dt;
-      const fade = age < PEBBLE_MOVE ? 1 : (life - age) / PEBBLE_FADE;
-      drawPebble(ctx, pebble, fade);
-      alive.push(pebble);
-    }
-    digPebbles = alive;
+    pebbleFx.paint(now);
   }
   function tickDigPop(now) {
     if (!state || gameScreen.hidden) {
       const deck = document.getElementById("rockDeck");
       if (deck) deck.hidden = true;
-      digPebbles = [];
-      const canvas = document.getElementById("rockPebbles");
-      if (canvas) canvas.hidden = true;
+      pebbleFx.clear();
       return;
     }
     if (digAnim) stepDigPop(now);
@@ -39503,7 +38968,7 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
     if (!state) return;
     document.getElementById("roundNum").textContent = String(state.round);
     const shopWait = document.getElementById("shopWait");
-    if (shopWait) shopWait.textContent = shopWaitText();
+    if (shopWait) shopWait.textContent = shopWaitText2();
     const energyEl = document.getElementById("energy");
     const energyNum = document.getElementById("energyNum");
     const energyMax = document.getElementById("energyMax");
@@ -40234,7 +39699,7 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
         const ch = state.crew.get(hit.charUid);
         const die = state.dice.get(current2.dieId);
         if (ch && die && hit.face && die.value !== hit.face) pushLog("That die does not fit this slot");
-        else if (ch && die && !slotAccepts(ch, hit.slotIndex, die)) pushLog("That die does not fit this slot");
+        else if (ch && die && !slotAccepts2(ch, hit.slotIndex, die)) pushLog("That die does not fit this slot");
         else placeDie(current2.dieId, hit.charUid, hit.slotIndex);
       }
       markDirty();
@@ -40364,7 +39829,7 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
       markDirty();
       return;
     }
-    if (state.mode === "astrium" || !shopThisRound()) startFly();
+    if (state.mode === "astrium" || !shopThisRound2()) startFly();
     else beginAstrium();
   });
   document.getElementById("rockDeck").addEventListener("click", (event) => {
@@ -40473,13 +39938,13 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
   handEl.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-retire]");
     if (!btn || !state) return;
-    retireCrew(btn.dataset.retire);
+    retireCrew2(btn.dataset.retire);
     markDirty();
   });
   document.getElementById("shop").addEventListener("click", (event) => {
     const btn = event.target.closest("[data-shop]");
     if (!btn || !state || state.mode !== "astrium") return;
-    buyShop(btn.dataset.shop, Number(btn.dataset.index));
+    buyShop2(btn.dataset.shop, Number(btn.dataset.index));
     markDirty();
   });
   diceBarEl.addEventListener("pointerdown", (event) => {
