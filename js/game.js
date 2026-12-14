@@ -36568,6 +36568,14 @@ void main() {
     beginFocus(frameFor(focusBounds(rock)));
     markDirty();
   }
+  function focusDigRock(key) {
+    if (!state || state.mode !== "play" || !key || state.openKey === key) return;
+    const rock = state.asteroids.get(key);
+    if (!rock) return;
+    state.openKey = key;
+    beginFocus(frameFor(focusBounds(rock)));
+    markDirty();
+  }
   function closeFocus() {
     if (!state) return;
     const wasEnemy = !!state.openEnemy;
@@ -38613,6 +38621,624 @@ void main() {
       offers.push({ id: "cpu", cost: 2, label: `CPU +${amountText(rock.found.cpu)}`, affordable: left >= 2 });
     }
     return offers;
+  }
+  var DIG_FLY = 720;
+  var DIG_SHAKE = 420;
+  var DIG_BADGE_HOLD = 200;
+  var DIG_BADGE_EXIT = 160;
+  var DIG_DRAW = 340;
+  var DIG_ORE = 560;
+  var POINT_RIGHT = Math.PI / 2;
+  var DIG_HAZARD = 520;
+  var DIG_HIT_LAG = 200;
+  var DIG_SORT = 420;
+  var DIG_STAGGER = 70;
+  function digPileKey(card) {
+    if (card.kind === "ore") return `ore:${card.mineral}`;
+    return card.kind;
+  }
+  function digCardView(card) {
+    if (card.kind === "hazard") return { name: "Hazard", value: "\u22121", color: "#e23d3d" };
+    if (card.kind === "ore") {
+      const mineral = mineralById2[card.mineral];
+      return {
+        name: mineral ? mineral.name : card.mineral,
+        value: amountText(card.value),
+        color: mineral ? mineral.hex : "#d7e4f5"
+      };
+    }
+    if (card.kind === "astrium") return { name: "Astrium", value: amountText(card.value), color: "#e4c48a" };
+    if (card.kind === "amenity") return { name: "Amenity", value: amountText(card.value), color: "#7dffd4" };
+    if (card.kind === "cpu") return { name: "CPU", value: amountText(card.value), color: "#7eb6ff" };
+    return { name: card.kind, value: "", color: "#d7e4f5" };
+  }
+  function digCardInner(card) {
+    const view2 = digCardView(card);
+    return `<b>${esc(view2.value)}</b><span>${esc(view2.name)}</span>`;
+  }
+  function digCardHtml(card) {
+    const view2 = digCardView(card);
+    return `<div class="dig-card" style="--ink:${view2.color}">${digCardInner(card)}</div>`;
+  }
+  function commitReport(report) {
+    if (!report || report.filed || !state) return;
+    const rock = state.asteroids.get(report.rockKey);
+    report.filed = true;
+    if (!rock) return;
+    if (!rock.drawn) rock.drawn = [];
+    for (const card of report.shown) {
+      if (card.kind === "hazard" || card.kind === "ore") continue;
+      rock.drawn.push(card);
+    }
+    scrollDrawn = true;
+    markDirty();
+  }
+  function fileDigReports() {
+    if (!digAnim) return;
+    for (const report of digAnim.reports) commitReport(report);
+  }
+  function closeDigPop(keep) {
+    fileDigReports();
+    const keepIds = keep || /* @__PURE__ */ new Set();
+    if (digAnim && state) {
+      for (const report of digAnim.reports) {
+        if (keepIds.has(report.uid)) continue;
+        const ch = state.crew.get(report.uid);
+        if (ch && ch.hp <= 0) discardCrew(ch);
+      }
+    }
+    for (const fly2 of digAnim?.oreFlights || []) fly2.el.remove();
+    for (const fly2 of digAnim?.hazardFlights || []) fly2.el.remove();
+    digAnim = null;
+    oreInFlight = {};
+    if (state) state.digReport = null;
+    const sort = document.getElementById("rockDeckSort");
+    if (sort) sort.innerHTML = "";
+    const mover = document.getElementById("rockDeckMover");
+    if (mover) mover.hidden = true;
+    const collect = document.getElementById("rockDeckCollect");
+    if (collect) collect.hidden = true;
+    const oreFly = document.getElementById("oreFly");
+    if (oreFly) oreFly.hidden = true;
+    markDirty();
+  }
+  function releaseOre(card) {
+    if (!card || card.kind !== "ore") return;
+    const left = Math.round(((oreInFlight[card.mineral] || 0) - card.value) * 10) / 10;
+    if (left <= 1e-3) delete oreInFlight[card.mineral];
+    else oreInFlight[card.mineral] = left;
+    markDirty();
+  }
+  function armDigReport(now) {
+    const report = digAnim.reports[digAnim.index];
+    digAnim.uid = report.uid;
+    digAnim.card = 0;
+    digAnim.deckShown = report.deckLeft + report.shown.length;
+    digAnim.playerShown = report.quota;
+    digAnim.hpShown = report.hpBefore;
+    digAnim.grid = [];
+    digAnim.mover = null;
+    digAnim.sortFlyers = null;
+    digAnim.hazardShake = false;
+    digAnim.heartShake = false;
+    digAnim.hpCut = false;
+    digAnim.badgeLeft = null;
+    digAnim.oreFlights = [];
+    digAnim.hazardFlights = [];
+    digAnim.sortFrom = null;
+    const crewC = hexCenter(report.col, report.row);
+    const rockC = hexCenter(report.rockCol, report.rockRow);
+    digAnim.fromWorld = { x: (crewC.x + rockC.x) / 2, y: (crewC.y + rockC.y) / 2 };
+    digAnim.t0 = now;
+    focusDigRock(report.rockKey);
+    if (reduceMotion) {
+      digAnim.grid = report.shown.slice();
+      digAnim.deckShown = report.deckLeft;
+      const kept = report.shown.filter((card) => card.kind !== "hazard").length;
+      digAnim.playerShown = Math.max(0, report.quota - kept);
+      digAnim.hpShown = report.hpBefore;
+      if (digAnim.playerShown <= 0) digAnim.badgeLeft = now;
+      digAnim.phase = digAnim.grid.length ? "collect" : "gap";
+      return;
+    }
+    digAnim.phase = "fly";
+  }
+  function advanceDigReport(now) {
+    digAnim.index += 1;
+    if (digAnim.index >= digAnim.reports.length) {
+      closeDigPop();
+      return;
+    }
+    armDigReport(now);
+  }
+  function beginDigDraw(now) {
+    const report = digAnim.reports[digAnim.index];
+    const card = report.shown[digAnim.card];
+    if (!card) {
+      settleDraw(now);
+      return;
+    }
+    digAnim.deckShown = Math.max(0, digAnim.deckShown - 1);
+    if (card.kind !== "hazard") digAnim.playerShown = Math.max(0, digAnim.playerShown - 1);
+    if (digAnim.playerShown <= 0 && digAnim.badgeLeft == null) digAnim.badgeLeft = now;
+    spawnPebbles(6);
+    digAnim.mover = card;
+    digAnim.phase = "draw";
+    digAnim.t0 = now;
+  }
+  function settleDraw(now) {
+    digAnim.mover = null;
+    if (!digAnim.grid.length) {
+      commitReport(digAnim.reports[digAnim.index]);
+      advanceDigReport(now);
+      return;
+    }
+    digAnim.phase = "collect";
+    digAnim.t0 = now;
+  }
+  function nextDigCard(now) {
+    digAnim.card += 1;
+    digAnim.mover = null;
+    digAnim.hazardShake = false;
+    digAnim.heartShake = false;
+    digAnim.hpCut = false;
+    const report = digAnim.reports[digAnim.index];
+    if (digAnim.card >= report.shown.length) settleDraw(now);
+    else beginDigDraw(now);
+  }
+  function landDigCard(now) {
+    digAnim.grid.push(digAnim.mover);
+    nextDigCard(now);
+  }
+  function deckApproachPoint() {
+    const card = document.getElementById("rockDeckCard");
+    const viewRect = viewEl.getBoundingClientRect();
+    if (!card) return { x: viewRect.width * 0.7, y: 72 };
+    const rect = card.getBoundingClientRect();
+    const half = 22 * drillBadgeMul();
+    return {
+      x: rect.left - viewRect.left - half - 8,
+      y: rect.top - viewRect.top + rect.height * 0.62
+    };
+  }
+  function digBadgePose() {
+    if (!digAnim?.fromWorld) return null;
+    const now = performance.now();
+    const left = digAnim.badgeLeft == null ? 0 : now - digAnim.badgeLeft;
+    if (digAnim.badgeLeft != null && left >= DIG_BADGE_HOLD + DIG_BADGE_EXIT) return null;
+    const from = worldToScreen(digAnim.fromWorld.x, digAnim.fromWorld.y);
+    const to = deckApproachPoint();
+    const flying = digAnim.phase === "fly" && !reduceMotion;
+    const t = flying ? Math.min(1, (now - digAnim.t0) / DIG_FLY) : 1;
+    const move = flying ? easeOut(t) : 1;
+    let scale = 1 + move;
+    if (left > DIG_BADGE_HOLD) scale *= 1 - (left - DIG_BADGE_HOLD) / DIG_BADGE_EXIT;
+    return {
+      x: from.x + (to.x - from.x) * move,
+      y: from.y + (to.y - from.y) * move,
+      scale,
+      turn: flying ? t : 1,
+      shake: digAnim.phase === "shake" && digAnim.badgeLeft == null
+    };
+  }
+  function panelPoint(el) {
+    const base = (document.getElementById("rockDeckSort") || document.getElementById("rockDeck")).getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
+    return {
+      x: rect.left - base.left + rect.width / 2,
+      y: rect.top - base.top + rect.height / 2
+    };
+  }
+  function pileEl(key) {
+    const host = document.getElementById("rockDeckPiles");
+    if (!host) return null;
+    for (const el of host.children) {
+      if (el.dataset.pile === key) return el;
+    }
+    return null;
+  }
+  function finishCollect(now) {
+    if (digAnim.oreFlights?.length) {
+      digAnim.phase = "ore";
+      return;
+    }
+    if (digAnim.hazardFlights?.length) {
+      digAnim.phase = "hazard";
+      return;
+    }
+    advanceDigReport(now);
+  }
+  function crewSpot() {
+    const report = digAnim.reports[digAnim.index];
+    const viewRect = viewEl.getBoundingClientRect();
+    const actor = crewActors.get(report.uid);
+    if (actor && !actor.el.hidden) {
+      return {
+        x: viewRect.left + actor.x + AXIS_X * actor.scale,
+        y: viewRect.top + actor.y + AXIS_Y * actor.scale
+      };
+    }
+    const center = hexCenter(report.col, report.row);
+    const screen = worldToScreen(center.x, center.y);
+    return { x: viewRect.left + screen.x, y: viewRect.top + screen.y };
+  }
+  function flinchCrew(now) {
+    const actor = crewActors.get(digAnim.reports[digAnim.index].uid);
+    if (!actor || reduceMotion) return;
+    actor.angle = -0.12;
+    actor.angleVel = 14;
+    actor.blinkUntil = now + 180;
+  }
+  function launchHazardFlights(cards, now) {
+    const to = crewSpot();
+    const gap = DIG_HAZARD + DIG_HIT_LAG + 220;
+    digAnim.hazardFlights = cards.map((item, index) => {
+      const el = document.createElement("div");
+      el.className = "dig-card hit-fly";
+      const face = digCardView(item.card);
+      el.style.setProperty("--ink", face.color);
+      el.innerHTML = digCardInner(item.card);
+      el.style.transform = `translate(${item.from.x}px, ${item.from.y}px) translate(-50%, -50%)`;
+      document.body.append(el);
+      return {
+        el,
+        x0: item.from.x,
+        y0: item.from.y,
+        x1: to.x,
+        y1: to.y,
+        born: now,
+        delay: index * gap,
+        hit: false,
+        cut: false
+      };
+    });
+  }
+  function stepHazardFlights(now) {
+    if (!digAnim?.hazardFlights?.length) {
+      if (digAnim) digAnim.heartShake = false;
+      return;
+    }
+    const pending = [];
+    let shaking = false;
+    for (const fly2 of digAnim.hazardFlights) {
+      const age = now - fly2.born - fly2.delay;
+      if (!fly2.hit) {
+        const travel = Math.max(0, Math.min(1, age / DIG_HAZARD));
+        const t = easeOut(travel);
+        const x = fly2.x0 + (fly2.x1 - fly2.x0) * t;
+        const y = fly2.y0 + (fly2.y1 - fly2.y0) * t;
+        const scale = 1 - travel ** 1.7 * 0.9;
+        fly2.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale})`;
+        if (age >= DIG_HAZARD) {
+          fly2.hit = true;
+          fly2.el.remove();
+          flinchCrew(now);
+        }
+      } else if (!fly2.cut && age >= DIG_HAZARD + DIG_HIT_LAG) {
+        fly2.cut = true;
+        digAnim.hpShown = Math.max(0, digAnim.hpShown - 1);
+      }
+      if (fly2.hit && !fly2.cut) shaking = true;
+      if (fly2.cut && age >= DIG_HAZARD + DIG_HIT_LAG + 160) continue;
+      pending.push(fly2);
+    }
+    digAnim.hazardFlights = pending;
+    digAnim.heartShake = shaking;
+  }
+  function launchOreFlights(cards, now) {
+    digAnim.oreFlights = cards.map((item, index) => {
+      const el = document.createElement("div");
+      el.className = "dig-card ore-fly";
+      const face = digCardView(item.card);
+      el.style.setProperty("--ink", face.color);
+      el.innerHTML = digCardInner(item.card);
+      document.body.append(el);
+      const to = oreSpot(item.card.mineral);
+      return {
+        el,
+        card: item.card,
+        x0: item.from.x,
+        y0: item.from.y,
+        x1: to.x,
+        y1: to.y,
+        born: now,
+        delay: index * DIG_STAGGER
+      };
+    });
+  }
+  function stepOreFlights(now) {
+    if (!digAnim?.oreFlights?.length) return;
+    const pending = [];
+    for (const fly2 of digAnim.oreFlights) {
+      const age = now - fly2.born - fly2.delay;
+      const t = easeOut(Math.max(0, Math.min(1, age / DIG_ORE)));
+      const x = fly2.x0 + (fly2.x1 - fly2.x0) * t;
+      const y = fly2.y0 + (fly2.y1 - fly2.y0) * t;
+      fly2.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      if (age >= DIG_ORE) {
+        releaseOre(fly2.card);
+        fly2.el.remove();
+      } else pending.push(fly2);
+    }
+    digAnim.oreFlights = pending;
+  }
+  function beginSort(now) {
+    const report = digAnim.reports[digAnim.index];
+    if (!digAnim.grid.length || reduceMotion) {
+      commitReport(report);
+      digAnim.grid = [];
+      digAnim.sortFrom = null;
+      finishCollect(now);
+      return;
+    }
+    const host = document.getElementById("rockDeckSort");
+    const draw = document.getElementById("rockDeckDraw");
+    const piles = document.getElementById("rockDeckPiles");
+    paintDeckPiles(state.asteroids.get(report.rockKey));
+    host.innerHTML = "";
+    const reserved = /* @__PURE__ */ new Map();
+    for (const card of digAnim.grid) {
+      const key = digPileKey(card);
+      if (pileEl(key) || reserved.has(key)) continue;
+      const slot = document.createElement("div");
+      slot.className = "dig-pile";
+      slot.dataset.pile = key;
+      slot.style.visibility = "hidden";
+      slot.innerHTML = digCardHtml(card);
+      piles.append(slot);
+      reserved.set(key, slot);
+    }
+    digAnim.sortFlyers = digAnim.grid.map((card, i) => {
+      const key = digPileKey(card);
+      const pile = pileEl(key);
+      const to = panelPoint(pile);
+      const cell = draw.children[i];
+      const from = digAnim.sortFrom?.[i] || (cell ? panelPoint(cell) : panelPoint(document.getElementById("rockDeckCard")));
+      const el = document.createElement("div");
+      el.className = "dig-card rock-deck__mover";
+      el.hidden = false;
+      const face = digCardView(card);
+      el.style.setProperty("--ink", face.color);
+      el.innerHTML = digCardInner(card);
+      host.append(el);
+      return { el, x0: from.x, y0: from.y, x1: to.x, y1: to.y, delay: i * DIG_STAGGER };
+    });
+    digAnim.sortFrom = null;
+    digAnim.phase = "sort";
+    digAnim.t0 = now;
+  }
+  function stepDigPop(now) {
+    if (digAnim.phase === "zoom") {
+      if (focusAnim) return;
+      armDigReport(now);
+      return;
+    }
+    stepOreFlights(now);
+    stepHazardFlights(now);
+    const age = now - digAnim.t0;
+    if (digAnim.phase === "fly" && age >= DIG_FLY) {
+      digAnim.phase = "shake";
+      digAnim.t0 = now;
+      spawnPebbles(5);
+    } else if (digAnim.phase === "shake" && age >= DIG_SHAKE) {
+      if (!digAnim.reports[digAnim.index].shown.length) {
+        commitReport(digAnim.reports[digAnim.index]);
+        advanceDigReport(now);
+      } else beginDigDraw(now);
+    } else if (digAnim.phase === "draw" && age >= DIG_DRAW) landDigCard(now);
+    else if (digAnim.phase === "gap") advanceDigReport(now);
+    else if (digAnim.phase === "ore") {
+      if (!digAnim.oreFlights.length) finishCollect(now);
+    } else if (digAnim.phase === "hazard") {
+      if (!digAnim.hazardFlights.length) advanceDigReport(now);
+    } else if (digAnim.phase === "sort") {
+      const last = digAnim.sortFlyers[digAnim.sortFlyers.length - 1];
+      if (age >= last.delay + DIG_SORT) {
+        commitReport(digAnim.reports[digAnim.index]);
+        digAnim.grid = [];
+        digAnim.sortFlyers = null;
+        const host = document.getElementById("rockDeckSort");
+        if (host) host.innerHTML = "";
+        finishCollect(now);
+      }
+    }
+  }
+  function paintSort(now) {
+    const age = now - digAnim.t0;
+    for (const flyer of digAnim.sortFlyers || []) {
+      const t = easeOut(Math.max(0, Math.min(1, (age - flyer.delay) / DIG_SORT)));
+      const x = flyer.x0 + (flyer.x1 - flyer.x0) * t;
+      const y = flyer.y0 + (flyer.y1 - flyer.y0) * t;
+      flyer.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    }
+  }
+  function screenCenter(el) {
+    const rect = el.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+  function oreSpot(mineral) {
+    const el = document.querySelector(`#stores [data-ore="${mineral}"]`);
+    if (el) return screenCenter(el);
+    return { x: window.innerWidth - 96, y: window.innerHeight - 96 };
+  }
+  function collectDig() {
+    if (!digAnim || digAnim.phase !== "collect") return;
+    const now = performance.now();
+    const draw = document.getElementById("rockDeckDraw");
+    const deckCard = document.getElementById("rockDeckCard");
+    const ore = [];
+    const hazards = [];
+    const kept = [];
+    const froms = [];
+    digAnim.grid.forEach((card, i) => {
+      const cell = draw?.children[i];
+      const from = cell ? screenCenter(cell) : screenCenter(deckCard);
+      if (card.kind === "ore") ore.push({ card, from });
+      else if (card.kind === "hazard") hazards.push({ card, from });
+      else {
+        kept.push(card);
+        froms.push(cell ? panelPoint(cell) : panelPoint(deckCard));
+      }
+    });
+    if (reduceMotion) {
+      for (const item of ore) releaseOre(item.card);
+      digAnim.oreFlights = [];
+      digAnim.hazardFlights = [];
+      digAnim.hpShown = digAnim.reports[digAnim.index].hp;
+      digAnim.heartShake = false;
+    } else {
+      launchOreFlights(ore, now);
+      launchHazardFlights(hazards, now);
+    }
+    digAnim.grid = kept;
+    digAnim.sortFrom = froms;
+    beginSort(now);
+  }
+  function paintMover(now) {
+    const mover = document.getElementById("rockDeckMover");
+    if (!mover) return;
+    if (!digAnim || digAnim.phase !== "draw" || !digAnim.mover) {
+      mover.hidden = true;
+      return;
+    }
+    mover.hidden = false;
+    const stamp = `${digAnim.index}:${digAnim.card}`;
+    if (mover.dataset.stamp !== stamp) {
+      mover.dataset.stamp = stamp;
+      const face = digCardView(digAnim.mover);
+      mover.style.setProperty("--ink", face.color);
+      mover.innerHTML = digCardInner(digAnim.mover);
+    }
+    const from = panelPoint(document.getElementById("rockDeckCard"));
+    const draw = document.getElementById("rockDeckDraw");
+    const cell = draw.children[digAnim.grid.length] || draw.children[draw.children.length - 1];
+    const to = cell ? panelPoint(cell) : from;
+    const t = easeOut(Math.min(1, (now - digAnim.t0) / DIG_DRAW));
+    const x = from.x + (to.x - from.x) * t;
+    const y = from.y + (to.y - from.y) * t;
+    mover.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  }
+  function paintDeckGrid() {
+    const host = document.getElementById("rockDeckDraw");
+    if (!host) return;
+    const cards = digAnim?.grid || [];
+    const count = Math.max(12, cards.length);
+    while (host.children.length < count) {
+      const cell = document.createElement("div");
+      cell.className = "rock-deck__cell";
+      host.append(cell);
+    }
+    const hiding = digAnim?.phase === "sort";
+    for (let i = 0; i < host.children.length; i += 1) {
+      const cell = host.children[i];
+      const card = hiding ? null : cards[i];
+      const shake = !!(card && card.kind === "hazard" && digAnim.hazardShake && i === cards.length - 1);
+      const sig = card ? `${i}:${card.kind}:${card.mineral || ""}:${card.value}:${shake ? 1 : 0}` : "";
+      cell.classList.toggle("is-shaking", shake);
+      if (cell.dataset.sig === sig) continue;
+      cell.dataset.sig = sig;
+      cell.innerHTML = card ? digCardHtml(card) : "";
+    }
+  }
+  function drillMarkHtml() {
+    return `<svg class="extract-drill" viewBox="0 0 ${DRILL_BADGE_W} ${DRILL_BADGE_H}" aria-hidden="true"><path d="${DRILL_BADGE_PATH}"></path></svg>`;
+  }
+  function rewardRows(rock) {
+    const costs = { astrium: 1, amenity: 2, cpu: 2 };
+    const groups = /* @__PURE__ */ new Map();
+    for (const card of rock.drawn || []) {
+      if (!costs[card.kind]) continue;
+      if (!groups.has(card.kind)) groups.set(card.kind, []);
+      groups.get(card.kind).push(card);
+    }
+    return ["astrium", "amenity", "cpu"].filter((kind) => groups.has(kind)).map((kind) => {
+      const cards = groups.get(kind);
+      const value = cards.reduce((sum, card) => sum + (card.value || 0), 0);
+      return {
+        id: kind,
+        cards,
+        cost: costs[kind],
+        qualified: kind === "astrium" ? value > 0 : value >= 3
+      };
+    });
+  }
+  function paintDeckPiles(rock) {
+    const host = document.getElementById("rockDeckPiles");
+    if (!host || !rock) return;
+    const groups = /* @__PURE__ */ new Map();
+    for (const card of rock.drawn || []) {
+      const key = digPileKey(card);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(card);
+    }
+    const sig = `piles:${[...groups.entries()].map(([key, cards]) => `${key}:${cards.length}`).join("|")}`;
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    host.innerHTML = [...groups.entries()].map(([key, cards]) => {
+      const count = cards.length > 1 ? `<em>${cards.length}</em>` : "";
+      return `<div class="dig-pile" data-pile="${esc(key)}">${digCardHtml(cards[cards.length - 1])}${count}</div>`;
+    }).join("");
+  }
+  function paintExtractRows(rock) {
+    const host = document.getElementById("rockDeckPiles");
+    const extract = state.extract;
+    if (!host || !extract) return;
+    const left = extract.drills - extract.spent;
+    const rows2 = rewardRows(rock);
+    const sig = `extract:${left}:${extract.confirm ? 1 : 0}:${rows2.map((row) => `${row.id}:${row.cards.length}:${extract.bought[row.id] ? 1 : 0}`).join("|")}`;
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    const body = rows2.map((row) => {
+      const bought = !!extract.bought[row.id];
+      const disabled = bought || !row.qualified || left < row.cost;
+      const cards = row.cards.map((card) => digCardHtml(card)).join("");
+      return `<button type="button" class="extract-row${bought ? " is-bought" : ""}" data-buy="${row.id}" ${disabled ? "disabled" : ""}><span class="extract-row__cost">${row.cost}${drillMarkHtml()}</span><span class="extract-row__cards">${cards}</span></button>`;
+    }).join("");
+    const warn = extract.confirm ? '<p class="extract-warn">Closing leaves the remaining Drills behind.</p><button type="button" class="rock-deck__extract" data-confirm-close>Close anyway</button>' : '<button type="button" class="rock-deck__extract" data-close-extract>Close</button>';
+    host.innerHTML = `<p class="extract-left">Remaining Drills: ${left}</p>${body || '<p class="muted">Nothing to extract.</p>'}${warn}`;
+  }
+  function paintDeck(now) {
+    const deck = document.getElementById("rockDeck");
+    if (!deck) return;
+    const rock = state?.openKey ? state.asteroids.get(state.openKey) : null;
+    const show = !!(rock && state.mode !== "astrium");
+    deck.hidden = !show;
+    if (!show) return;
+    const live = digAnim && digAnim.reports[digAnim.index]?.rockKey === rock.key;
+    const count = live ? digAnim.deckShown : rock.deck.length;
+    const countEl = document.getElementById("rockDeckCount");
+    if (countEl) countEl.textContent = String(count);
+    document.getElementById("rockDeckCard")?.classList.toggle("is-shaking", !!(live && digAnim.phase === "shake"));
+    paintDeckGrid();
+    const label = document.getElementById("rockDeckLabel");
+    const extractBtn = document.getElementById("rockDeckExtract");
+    const choosing = state.extract?.key === rock.key;
+    deck.classList.toggle("is-extract", choosing);
+    if (choosing) {
+      if (label) label.textContent = "Choose Rewards to Extract";
+      if (extractBtn) extractBtn.hidden = true;
+      paintExtractRows(rock);
+    } else {
+      if (label) label.textContent = "Crystallized Rewards";
+      paintDeckPiles(rock);
+      const digging = !!(digAnim && digAnim.reports.some((report) => report.rockKey === rock.key));
+      if (extractBtn) {
+        extractBtn.hidden = digging || !livingOn(rock).length || rock.closed;
+        extractBtn.dataset.extract = rock.key;
+      }
+    }
+    const stamp = now || performance.now();
+    paintMover(stamp);
+    const collect = document.getElementById("rockDeckCollect");
+    if (collect) collect.hidden = !(live && digAnim.phase === "collect" && digAnim.grid.length);
+    if (live && digAnim.phase === "sort") paintSort(stamp);
+    if (scrollDrawn) {
+      scrollDrawn = false;
+      deck.scrollTop = deck.scrollHeight;
+    }
+  }
+  function spawnPebbles(count) {
+    pebbleFx.spawn(count);
   }
   function paintPebbles(now) {
     pebbleFx.paint(now);
