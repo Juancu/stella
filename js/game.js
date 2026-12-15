@@ -8425,10 +8425,10 @@
       }
       output.object = object;
       return output;
-      function extractFromCache(cache) {
+      function extractFromCache(cache2) {
         const values = [];
-        for (const key in cache) {
-          const data = cache[key];
+        for (const key in cache2) {
+          const data = cache2[key];
           delete data.metadata;
           values.push(data);
         }
@@ -9921,10 +9921,10 @@
       if (this.toneMapped === false) data.toneMapped = false;
       if (this.fog === false) data.fog = false;
       if (Object.keys(this.userData).length > 0) data.userData = this.userData;
-      function extractFromCache(cache) {
+      function extractFromCache(cache2) {
         const values = [];
-        for (const key in cache) {
-          const data2 = cache[key];
+        for (const key in cache2) {
+          const data2 = cache2[key];
           delete data2.metadata;
           values.push(data2);
         }
@@ -13819,18 +13819,18 @@
         return this.cacheArcLengths;
       }
       this.needsUpdate = false;
-      const cache = [];
+      const cache2 = [];
       let current, last = this.getPoint(0);
       let sum = 0;
-      cache.push(0);
+      cache2.push(0);
       for (let p = 1; p <= divisions; p++) {
         current = this.getPoint(p / divisions);
         sum += current.distanceTo(last);
-        cache.push(sum);
+        cache2.push(sum);
         last = current;
       }
-      this.cacheArcLengths = cache;
-      return cache;
+      this.cacheArcLengths = cache2;
+      return cache2;
     }
     /**
      * Update the cumulative segment distance cache. The method must be called
@@ -19763,7 +19763,7 @@
       return false;
     }
     function saveCache(object, geometry, program, index) {
-      const cache = {};
+      const cache2 = {};
       const attributes2 = geometry.attributes;
       let attributesNum = 0;
       const programAttributes = program.getAttributes();
@@ -19780,11 +19780,11 @@
           if (attribute && attribute.data) {
             data.data = attribute.data;
           }
-          cache[name] = data;
+          cache2[name] = data;
           attributesNum++;
         }
       }
-      currentState.attributes = cache;
+      currentState.attributes = cache2;
       currentState.attributesNum = attributesNum;
       currentState.index = index;
     }
@@ -21420,213 +21420,213 @@
     return r;
   }
   function setValueV1f(gl, v) {
-    const cache = this.cache;
-    if (cache[0] === v) return;
+    const cache2 = this.cache;
+    if (cache2[0] === v) return;
     gl.uniform1f(this.addr, v);
-    cache[0] = v;
+    cache2[0] = v;
   }
   function setValueV2f(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     if (v.x !== void 0) {
-      if (cache[0] !== v.x || cache[1] !== v.y) {
+      if (cache2[0] !== v.x || cache2[1] !== v.y) {
         gl.uniform2f(this.addr, v.x, v.y);
-        cache[0] = v.x;
-        cache[1] = v.y;
+        cache2[0] = v.x;
+        cache2[1] = v.y;
       }
     } else {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniform2fv(this.addr, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     }
   }
   function setValueV3f(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     if (v.x !== void 0) {
-      if (cache[0] !== v.x || cache[1] !== v.y || cache[2] !== v.z) {
+      if (cache2[0] !== v.x || cache2[1] !== v.y || cache2[2] !== v.z) {
         gl.uniform3f(this.addr, v.x, v.y, v.z);
-        cache[0] = v.x;
-        cache[1] = v.y;
-        cache[2] = v.z;
+        cache2[0] = v.x;
+        cache2[1] = v.y;
+        cache2[2] = v.z;
       }
     } else if (v.r !== void 0) {
-      if (cache[0] !== v.r || cache[1] !== v.g || cache[2] !== v.b) {
+      if (cache2[0] !== v.r || cache2[1] !== v.g || cache2[2] !== v.b) {
         gl.uniform3f(this.addr, v.r, v.g, v.b);
-        cache[0] = v.r;
-        cache[1] = v.g;
-        cache[2] = v.b;
+        cache2[0] = v.r;
+        cache2[1] = v.g;
+        cache2[2] = v.b;
       }
     } else {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniform3fv(this.addr, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     }
   }
   function setValueV4f(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     if (v.x !== void 0) {
-      if (cache[0] !== v.x || cache[1] !== v.y || cache[2] !== v.z || cache[3] !== v.w) {
+      if (cache2[0] !== v.x || cache2[1] !== v.y || cache2[2] !== v.z || cache2[3] !== v.w) {
         gl.uniform4f(this.addr, v.x, v.y, v.z, v.w);
-        cache[0] = v.x;
-        cache[1] = v.y;
-        cache[2] = v.z;
-        cache[3] = v.w;
+        cache2[0] = v.x;
+        cache2[1] = v.y;
+        cache2[2] = v.z;
+        cache2[3] = v.w;
       }
     } else {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniform4fv(this.addr, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     }
   }
   function setValueM2(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const elements = v.elements;
     if (elements === void 0) {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniformMatrix2fv(this.addr, false, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     } else {
-      if (arraysEqual(cache, elements)) return;
+      if (arraysEqual(cache2, elements)) return;
       mat2array.set(elements);
       gl.uniformMatrix2fv(this.addr, false, mat2array);
-      copyArray(cache, elements);
+      copyArray(cache2, elements);
     }
   }
   function setValueM3(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const elements = v.elements;
     if (elements === void 0) {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniformMatrix3fv(this.addr, false, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     } else {
-      if (arraysEqual(cache, elements)) return;
+      if (arraysEqual(cache2, elements)) return;
       mat3array.set(elements);
       gl.uniformMatrix3fv(this.addr, false, mat3array);
-      copyArray(cache, elements);
+      copyArray(cache2, elements);
     }
   }
   function setValueM4(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const elements = v.elements;
     if (elements === void 0) {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniformMatrix4fv(this.addr, false, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     } else {
-      if (arraysEqual(cache, elements)) return;
+      if (arraysEqual(cache2, elements)) return;
       mat4array.set(elements);
       gl.uniformMatrix4fv(this.addr, false, mat4array);
-      copyArray(cache, elements);
+      copyArray(cache2, elements);
     }
   }
   function setValueV1i(gl, v) {
-    const cache = this.cache;
-    if (cache[0] === v) return;
+    const cache2 = this.cache;
+    if (cache2[0] === v) return;
     gl.uniform1i(this.addr, v);
-    cache[0] = v;
+    cache2[0] = v;
   }
   function setValueV2i(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     if (v.x !== void 0) {
-      if (cache[0] !== v.x || cache[1] !== v.y) {
+      if (cache2[0] !== v.x || cache2[1] !== v.y) {
         gl.uniform2i(this.addr, v.x, v.y);
-        cache[0] = v.x;
-        cache[1] = v.y;
+        cache2[0] = v.x;
+        cache2[1] = v.y;
       }
     } else {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniform2iv(this.addr, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     }
   }
   function setValueV3i(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     if (v.x !== void 0) {
-      if (cache[0] !== v.x || cache[1] !== v.y || cache[2] !== v.z) {
+      if (cache2[0] !== v.x || cache2[1] !== v.y || cache2[2] !== v.z) {
         gl.uniform3i(this.addr, v.x, v.y, v.z);
-        cache[0] = v.x;
-        cache[1] = v.y;
-        cache[2] = v.z;
+        cache2[0] = v.x;
+        cache2[1] = v.y;
+        cache2[2] = v.z;
       }
     } else {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniform3iv(this.addr, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     }
   }
   function setValueV4i(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     if (v.x !== void 0) {
-      if (cache[0] !== v.x || cache[1] !== v.y || cache[2] !== v.z || cache[3] !== v.w) {
+      if (cache2[0] !== v.x || cache2[1] !== v.y || cache2[2] !== v.z || cache2[3] !== v.w) {
         gl.uniform4i(this.addr, v.x, v.y, v.z, v.w);
-        cache[0] = v.x;
-        cache[1] = v.y;
-        cache[2] = v.z;
-        cache[3] = v.w;
+        cache2[0] = v.x;
+        cache2[1] = v.y;
+        cache2[2] = v.z;
+        cache2[3] = v.w;
       }
     } else {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniform4iv(this.addr, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     }
   }
   function setValueV1ui(gl, v) {
-    const cache = this.cache;
-    if (cache[0] === v) return;
+    const cache2 = this.cache;
+    if (cache2[0] === v) return;
     gl.uniform1ui(this.addr, v);
-    cache[0] = v;
+    cache2[0] = v;
   }
   function setValueV2ui(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     if (v.x !== void 0) {
-      if (cache[0] !== v.x || cache[1] !== v.y) {
+      if (cache2[0] !== v.x || cache2[1] !== v.y) {
         gl.uniform2ui(this.addr, v.x, v.y);
-        cache[0] = v.x;
-        cache[1] = v.y;
+        cache2[0] = v.x;
+        cache2[1] = v.y;
       }
     } else {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniform2uiv(this.addr, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     }
   }
   function setValueV3ui(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     if (v.x !== void 0) {
-      if (cache[0] !== v.x || cache[1] !== v.y || cache[2] !== v.z) {
+      if (cache2[0] !== v.x || cache2[1] !== v.y || cache2[2] !== v.z) {
         gl.uniform3ui(this.addr, v.x, v.y, v.z);
-        cache[0] = v.x;
-        cache[1] = v.y;
-        cache[2] = v.z;
+        cache2[0] = v.x;
+        cache2[1] = v.y;
+        cache2[2] = v.z;
       }
     } else {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniform3uiv(this.addr, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     }
   }
   function setValueV4ui(gl, v) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     if (v.x !== void 0) {
-      if (cache[0] !== v.x || cache[1] !== v.y || cache[2] !== v.z || cache[3] !== v.w) {
+      if (cache2[0] !== v.x || cache2[1] !== v.y || cache2[2] !== v.z || cache2[3] !== v.w) {
         gl.uniform4ui(this.addr, v.x, v.y, v.z, v.w);
-        cache[0] = v.x;
-        cache[1] = v.y;
-        cache[2] = v.z;
-        cache[3] = v.w;
+        cache2[0] = v.x;
+        cache2[1] = v.y;
+        cache2[2] = v.z;
+        cache2[3] = v.w;
       }
     } else {
-      if (arraysEqual(cache, v)) return;
+      if (arraysEqual(cache2, v)) return;
       gl.uniform4uiv(this.addr, v);
-      copyArray(cache, v);
+      copyArray(cache2, v);
     }
   }
   function setValueT1(gl, v, textures) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const unit = textures.allocateTextureUnit();
-    if (cache[0] !== unit) {
+    if (cache2[0] !== unit) {
       gl.uniform1i(this.addr, unit);
-      cache[0] = unit;
+      cache2[0] = unit;
     }
     let emptyTexture2D;
     if (this.type === gl.SAMPLER_2D_SHADOW) {
@@ -21638,29 +21638,29 @@
     textures.setTexture2D(v || emptyTexture2D, unit);
   }
   function setValueT3D1(gl, v, textures) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const unit = textures.allocateTextureUnit();
-    if (cache[0] !== unit) {
+    if (cache2[0] !== unit) {
       gl.uniform1i(this.addr, unit);
-      cache[0] = unit;
+      cache2[0] = unit;
     }
     textures.setTexture3D(v || empty3dTexture, unit);
   }
   function setValueT6(gl, v, textures) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const unit = textures.allocateTextureUnit();
-    if (cache[0] !== unit) {
+    if (cache2[0] !== unit) {
       gl.uniform1i(this.addr, unit);
-      cache[0] = unit;
+      cache2[0] = unit;
     }
     textures.setTextureCube(v || emptyCubeTexture, unit);
   }
   function setValueT2DArray1(gl, v, textures) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const unit = textures.allocateTextureUnit();
-    if (cache[0] !== unit) {
+    if (cache2[0] !== unit) {
       gl.uniform1i(this.addr, unit);
-      cache[0] = unit;
+      cache2[0] = unit;
     }
     textures.setTexture2DArray(v || emptyArrayTexture, unit);
   }
@@ -21801,48 +21801,48 @@
     gl.uniform4uiv(this.addr, v);
   }
   function setValueT1Array(gl, v, textures) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const n = v.length;
     const units = allocTexUnits(textures, n);
-    if (!arraysEqual(cache, units)) {
+    if (!arraysEqual(cache2, units)) {
       gl.uniform1iv(this.addr, units);
-      copyArray(cache, units);
+      copyArray(cache2, units);
     }
     for (let i = 0; i !== n; ++i) {
       textures.setTexture2D(v[i] || emptyTexture, units[i]);
     }
   }
   function setValueT3DArray(gl, v, textures) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const n = v.length;
     const units = allocTexUnits(textures, n);
-    if (!arraysEqual(cache, units)) {
+    if (!arraysEqual(cache2, units)) {
       gl.uniform1iv(this.addr, units);
-      copyArray(cache, units);
+      copyArray(cache2, units);
     }
     for (let i = 0; i !== n; ++i) {
       textures.setTexture3D(v[i] || empty3dTexture, units[i]);
     }
   }
   function setValueT6Array(gl, v, textures) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const n = v.length;
     const units = allocTexUnits(textures, n);
-    if (!arraysEqual(cache, units)) {
+    if (!arraysEqual(cache2, units)) {
       gl.uniform1iv(this.addr, units);
-      copyArray(cache, units);
+      copyArray(cache2, units);
     }
     for (let i = 0; i !== n; ++i) {
       textures.setTextureCube(v[i] || emptyCubeTexture, units[i]);
     }
   }
   function setValueT2DArrayArray(gl, v, textures) {
-    const cache = this.cache;
+    const cache2 = this.cache;
     const n = v.length;
     const units = allocTexUnits(textures, n);
-    if (!arraysEqual(cache, units)) {
+    if (!arraysEqual(cache2, units)) {
       gl.uniform1iv(this.addr, units);
-      copyArray(cache, units);
+      copyArray(cache2, units);
     }
     for (let i = 0; i !== n; ++i) {
       textures.setTexture2DArray(v[i] || emptyArrayTexture, units[i]);
@@ -22705,20 +22705,20 @@
       this.materialCache.clear();
     }
     _getShaderCacheForMaterial(material) {
-      const cache = this.materialCache;
-      let set = cache.get(material);
+      const cache2 = this.materialCache;
+      let set = cache2.get(material);
       if (set === void 0) {
         set = /* @__PURE__ */ new Set();
-        cache.set(material, set);
+        cache2.set(material, set);
       }
       return set;
     }
     _getShaderStage(code) {
-      const cache = this.shaderCache;
-      let stage = cache.get(code);
+      const cache2 = this.shaderCache;
+      let stage = cache2.get(code);
       if (stage === void 0) {
         stage = new WebGLShaderStage(code);
-        cache.set(code, stage);
+        cache2.set(code, stage);
       }
       return stage;
     }
@@ -23466,7 +23466,7 @@
     return (lightB.castShadow ? 2 : 0) - (lightA.castShadow ? 2 : 0) + (lightB.map ? 1 : 0) - (lightA.map ? 1 : 0);
   }
   function WebGLLights(extensions) {
-    const cache = new UniformsCache();
+    const cache2 = new UniformsCache();
     const shadowCache = ShadowUniformsCache();
     const state2 = {
       version: 0,
@@ -23539,7 +23539,7 @@
           }
           numLightProbes++;
         } else if (light.isDirectionalLight) {
-          const uniforms = cache.get(light);
+          const uniforms = cache2.get(light);
           uniforms.color.copy(light.color).multiplyScalar(light.intensity);
           if (light.castShadow) {
             const shadow = light.shadow;
@@ -23557,7 +23557,7 @@
           state2.directional[directionalLength] = uniforms;
           directionalLength++;
         } else if (light.isSpotLight) {
-          const uniforms = cache.get(light);
+          const uniforms = cache2.get(light);
           uniforms.position.setFromMatrixPosition(light.matrixWorld);
           uniforms.color.copy(color).multiplyScalar(intensity);
           uniforms.distance = distance;
@@ -23586,14 +23586,14 @@
           }
           spotLength++;
         } else if (light.isRectAreaLight) {
-          const uniforms = cache.get(light);
+          const uniforms = cache2.get(light);
           uniforms.color.copy(color).multiplyScalar(intensity);
           uniforms.halfWidth.set(light.width * 0.5, 0, 0);
           uniforms.halfHeight.set(0, light.height * 0.5, 0);
           state2.rectArea[rectAreaLength] = uniforms;
           rectAreaLength++;
         } else if (light.isPointLight) {
-          const uniforms = cache.get(light);
+          const uniforms = cache2.get(light);
           uniforms.color.copy(light.color).multiplyScalar(light.intensity);
           uniforms.distance = light.distance;
           uniforms.decay = light.decay;
@@ -23615,7 +23615,7 @@
           state2.point[pointLength] = uniforms;
           pointLength++;
         } else if (light.isHemisphereLight) {
-          const uniforms = cache.get(light);
+          const uniforms = cache2.get(light);
           uniforms.skyColor.copy(light.color).multiplyScalar(intensity);
           uniforms.groundColor.copy(light.groundColor).multiplyScalar(intensity);
           state2.hemi[hemiLength] = uniforms;
@@ -24005,12 +24005,12 @@
       const material = event.target;
       material.removeEventListener("dispose", onMaterialDispose);
       for (const id in _materialCache) {
-        const cache = _materialCache[id];
+        const cache2 = _materialCache[id];
         const uuid = event.target.uuid;
-        if (uuid in cache) {
-          const shadowMaterial = cache[uuid];
+        if (uuid in cache2) {
+          const shadowMaterial = cache2[uuid];
           shadowMaterial.dispose();
-          delete cache[uuid];
+          delete cache2[uuid];
         }
       }
     }
@@ -27046,13 +27046,13 @@ void main() {
     function updateBufferData(uniformsGroup) {
       const buffer = buffers[uniformsGroup.id];
       const uniforms = uniformsGroup.uniforms;
-      const cache = uniformsGroup.__cache;
+      const cache2 = uniformsGroup.__cache;
       gl.bindBuffer(gl.UNIFORM_BUFFER, buffer);
       for (let i = 0, il = uniforms.length; i < il; i++) {
         const uniformArray = Array.isArray(uniforms[i]) ? uniforms[i] : [uniforms[i]];
         for (let j = 0, jl = uniformArray.length; j < jl; j++) {
           const uniform = uniformArray[j];
-          if (hasUniformChanged(uniform, i, j, cache) === true) {
+          if (hasUniformChanged(uniform, i, j, cache2) === true) {
             const offset = uniform.__offset;
             const values = Array.isArray(uniform.value) ? uniform.value : [uniform.value];
             let arrayOffset = 0;
@@ -27086,21 +27086,21 @@ void main() {
       }
       gl.bindBuffer(gl.UNIFORM_BUFFER, null);
     }
-    function hasUniformChanged(uniform, index, indexArray, cache) {
+    function hasUniformChanged(uniform, index, indexArray, cache2) {
       const value = uniform.value;
       const indexString = index + "_" + indexArray;
-      if (cache[indexString] === void 0) {
+      if (cache2[indexString] === void 0) {
         if (typeof value === "number" || typeof value === "boolean") {
-          cache[indexString] = value;
+          cache2[indexString] = value;
         } else {
-          cache[indexString] = value.clone();
+          cache2[indexString] = value.clone();
         }
         return true;
       } else {
-        const cachedObject = cache[indexString];
+        const cachedObject = cache2[indexString];
         if (typeof value === "number" || typeof value === "boolean") {
           if (cachedObject !== value) {
-            cache[indexString] = value;
+            cache2[indexString] = value;
             return true;
           }
         } else {
@@ -29556,34 +29556,35 @@ void main() {
     return { ...table[active], threshold: 0, faces: null };
   }
   var CREW_ROWS = [
-    ["Base", "Driller", 3, "Digs on deploy", "X-X", 3, 5, { deployDig: true }],
-    ["Base", "Supplier", 2, "Adjacent allies +1 power", "A..B", 2, 3, { aura: { kind: "adjacent", amount: 1, stat: "power" } }],
-    ["Base", "Engineer", 1, "On a satellite, draw a card", "Odd-Odd", 2, 1, { onSatellite: true }],
-    ["Base", "Scout", 1, "Deploy - Scout within range 2.", "Low-Low", 2, 1, { deployRange: 2 }],
-    ["Common", "Laser Expert", 3, "Digs a star line", "High-High", 3, 5, { digMode: "star" }],
-    ["Common", "Depth Blaster", 3, "First dig is doubled", "X-X-X", 3, 5, { doubleFirst: true }],
-    ["Common", "Star Scout", 2, "Star scan on deploy", "A..B", 2, 3, { deployStarScan: true }],
-    ["Common", "Rush Coordinator", 3, "Allies you play get +1 power", "(10)", 3, 5, { playPower: true }],
-    ["Common", "Big Boomer", 2, "Discard on activate", "Low-High", 6, 3, { activateDiscard: true }],
-    ["Uncommon", "Percutor", 2, "x3 power", "(8)", 1, 3, { selfStat: { amount: 1, stat: "x3" } }],
-    ["Uncommon", "Finisher", 4, "Digs when you Extract", "X-X-X", 5, 8, { extractDig: true }],
-    ["Uncommon", "Astrium Collector", 3, "+1 Astrium on activate", "X-X-X", 2, 5, { activateAstrium: 1 }],
-    ["Rare", "Star Commander", 4, "Star allies +2 power", "A..B..C", 3, 7, { aura: { kind: "star", amount: 2, stat: "power" } }],
-    ["Rare", "Star Lieutenant", 4, "Star allies dig", "Low-Mid-High", 3, 7, { allyDig: true }],
-    ["Epic", "Hero Digger", 4, "+1 power on activate", "5-6", 6, 7, { gainPower: true }],
-    ["Epic", "Hero Fighter", 4, "+1 Shield on activate", "Low-High", 5, 7, { activateShield: 1 }],
-    ["Epic", "Hero Scout", 3, "Asteroids stay scanned", "1-2", 4, 5, { alwaysScan: true }],
-    ["Epic", "Hero Scanner", 3, "Scans on deploy", "2-3", 4, 5, { deployScan: true }],
-    ["Legendary", "Galactic Traveler", 3, "Draw and +1 Astrium", "2-4", 3, 5, { activateDraw: true, activateAstrium: 1 }]
+    ["Base", "Driller", 3, "Digs on deploy", "X-X", 3, 5, { deployDig: true, types: ["Blaster"] }],
+    ["Base", "Supplier", 2, "Adjacent allies +1 power", "A..B", 2, 3, { aura: { kind: "adjacent", amount: 1, stat: "power" }, types: ["Med", "Conn"] }],
+    ["Base", "Engineer", 1, "On a satellite, draw a card", "Odd-Odd", 2, 1, { onSatellite: true, types: ["Tech"] }],
+    ["Base", "Scout", 1, "Deploy - Scout within range 2.", "Low-Low", 2, 1, { deployRange: 2, types: ["Recon"] }],
+    ["Common", "Laser Expert", 3, "Digs a star line", "High-High", 3, 5, { digMode: "star", types: ["Blaster", "Tech"] }],
+    ["Common", "Depth Blaster", 3, "First dig is doubled", "X-X-X", 3, 5, { doubleFirst: true, types: ["Blaster"] }],
+    ["Common", "Star Scout", 2, "Star scan on deploy", "A..B", 2, 3, { deployStarScan: true, types: ["Recon", "Conn"] }],
+    ["Common", "Rush Coordinator", 3, "Allies you play get +1 power", "(10)", 3, 5, { playPower: true, types: ["Conn"] }],
+    ["Common", "Big Boomer", 2, "Discard on activate", "Low-High", 6, 3, { activateDiscard: true, types: ["Blaster"] }],
+    ["Uncommon", "Percutor", 2, "x3 power", "(8)", 1, 3, { selfStat: { amount: 1, stat: "x3" }, types: ["Blaster"] }],
+    ["Uncommon", "Finisher", 4, "Digs when you Extract", "X-X-X", 5, 8, { extractDig: true, types: ["Blaster", "Conn"] }],
+    ["Uncommon", "Astrium Collector", 3, "+1 Astrium on activate", "X-X-X", 2, 5, { activateAstrium: 1, types: ["Cargo"] }],
+    ["Rare", "Star Commander", 4, "Star allies +2 power", "A..B..C", 3, 7, { aura: { kind: "star", amount: 2, stat: "power" }, types: ["Conn", "Blaster"] }],
+    ["Rare", "Star Lieutenant", 4, "Star allies dig", "Low-Mid-High", 3, 7, { allyDig: true, types: ["Conn", "Recon"] }],
+    ["Epic", "Hero Digger", 4, "+1 power on activate", "5-6", 6, 7, { gainPower: true, types: ["Blaster"] }],
+    ["Epic", "Hero Fighter", 4, "+1 Shield on activate", "Low-High", 5, 7, { activateShield: 1, types: ["Blaster", "Med"] }],
+    ["Epic", "Hero Scout", 3, "Asteroids stay scanned", "1-2", 4, 5, { alwaysScan: true, types: ["Recon"] }],
+    ["Epic", "Hero Scanner", 3, "Scans on deploy", "2-3", 4, 5, { deployScan: true, types: ["Recon", "Tech"] }],
+    ["Legendary", "Galactic Traveler", 3, "Draw and +1 Astrium", "2-4", 3, 5, { activateDraw: true, activateAstrium: 1, types: ["Cargo", "Recon"] }]
   ];
   var ORE_ROWS = [
-    ["Common", "Scout", 2, (ore) => `On ${ore}: +1 power this dig`, "Low-Mid", 2, 3, { oreScout: true }],
-    ["Uncommon", "Digger", 2, (ore) => `On ${ore}: +1 Drill`, "5-5", 5, 3, { oreDrill: true }],
-    ["Rare", "Analyzer", 1, (ore) => `On ${ore}: double that ore this dig`, "Mid-Mid", 3, 4, { oreAnalyzer: true }],
-    ["Legendary", "Expert", 3, (ore) => `${ore} ore is doubled`, "Low-High", 4, 5, { oreExpert: true }]
+    ["Common", "Scout", 2, (ore) => `On ${ore}: +1 power this dig`, "Low-Mid", 2, 3, { oreScout: true, types: ["Recon"] }],
+    ["Uncommon", "Digger", 2, (ore) => `On ${ore}: +1 Drill`, "5-5", 5, 3, { oreDrill: true, types: ["Blaster"] }],
+    ["Rare", "Analyzer", 1, (ore) => `On ${ore}: double that ore this dig`, "Mid-Mid", 3, 4, { oreAnalyzer: true, types: ["Tech", "Recon"] }],
+    ["Legendary", "Expert", 3, (ore) => `${ore} ore is doubled`, "Low-High", 4, 5, { oreExpert: true, types: ["Tech", "Cargo"] }]
   ];
   function makeDef(rarity, name, cost, ability, active, base, hp, flags, ore) {
     const id = crewId(name);
+    const { types = [], ...rest } = flags || {};
     return [id, {
       id,
       rarity: rarity.toLowerCase(),
@@ -29595,8 +29596,9 @@ void main() {
       hp,
       ore: ore || null,
       glyph: glyphOf(name),
+      types: [...types],
       ...parseActive(active),
-      ...flags
+      ...rest
     }];
   }
   var entries = CREW_ROWS.map((row) => makeDef(...row));
@@ -30530,6 +30532,72 @@ void main() {
     const list = casing ? casingIcons : missileIcons;
     return list[Math.max(0, Math.min(3, model | 0))] || list[0];
   }
+
+  // js/data/space-icons-v2.json
+  var space_icons_v2_default = { width: 20, height: 20, transparent: 0, icons: [{ name: "Emerald", palette: ["#000000", "#017461", "#08b478", "#22e99b", "#8affbd", "#ecfff1"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 5, 5, 5, 5, 5, 5, 5, 5, 4, 1, 0, 0, 0, 0, 0], [0, 0, 0, 1, 6, 5, 4, 4, 4, 4, 4, 4, 4, 3, 2, 1, 0, 0, 0, 0], [0, 0, 1, 6, 5, 4, 1, 1, 1, 1, 1, 1, 1, 3, 3, 2, 1, 0, 0, 0], [0, 0, 1, 5, 4, 1, 5, 5, 5, 5, 5, 4, 3, 2, 1, 3, 1, 0, 0, 0], [0, 0, 1, 5, 4, 1, 5, 4, 4, 4, 4, 3, 3, 2, 1, 3, 1, 0, 0, 0], [0, 0, 1, 5, 4, 1, 5, 4, 4, 4, 3, 3, 3, 2, 1, 3, 1, 0, 0, 0], [0, 0, 1, 5, 4, 1, 5, 4, 4, 3, 3, 3, 3, 2, 1, 3, 1, 0, 0, 0], [0, 0, 1, 4, 3, 1, 5, 4, 3, 3, 3, 3, 2, 2, 1, 3, 1, 0, 0, 0], [0, 0, 1, 4, 3, 1, 4, 4, 3, 3, 3, 2, 2, 2, 1, 3, 1, 0, 0, 0], [0, 0, 1, 4, 3, 1, 4, 3, 3, 3, 2, 2, 2, 2, 1, 2, 1, 0, 0, 0], [0, 0, 1, 4, 3, 1, 3, 3, 3, 2, 2, 2, 2, 2, 1, 2, 1, 0, 0, 0], [0, 0, 1, 4, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 2, 1, 0, 0, 0], [0, 0, 0, 1, 3, 4, 3, 3, 3, 3, 3, 3, 3, 4, 2, 1, 0, 0, 0, 0], [0, 0, 0, 0, 1, 2, 3, 3, 3, 3, 3, 3, 4, 2, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Ruby", palette: ["#000000", "#99153f", "#d91c43", "#ff4658", "#ff9290", "#fff0ce", "#4d0000"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 6, 6, 5, 5, 5, 5, 5, 4, 4, 1, 0, 0, 0, 0, 0], [0, 0, 0, 1, 6, 5, 5, 4, 4, 4, 4, 4, 4, 3, 3, 1, 0, 0, 0, 0], [0, 0, 1, 6, 5, 4, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 1, 0, 0, 0], [0, 1, 5, 4, 4, 2, 3, 4, 5, 5, 5, 4, 3, 2, 3, 3, 2, 1, 0, 0], [0, 1, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 1, 0, 0], [0, 0, 1, 5, 4, 4, 2, 3, 4, 4, 4, 3, 3, 2, 2, 2, 1, 0, 0, 0], [0, 0, 0, 1, 5, 4, 3, 2, 3, 4, 4, 3, 2, 2, 2, 1, 0, 0, 0, 0], [0, 0, 0, 0, 1, 4, 3, 2, 3, 3, 3, 2, 2, 2, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 3, 3, 2, 3, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 3, 2, 3, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 3, 2, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Topaz", palette: ["#000000", "#b7530a", "#f4940c", "#ffc91b", "#fff176", "#fffff2"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 6, 5, 4, 3, 1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 6, 5, 1, 4, 3, 3, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 6, 5, 5, 1, 4, 3, 3, 2, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 5, 5, 5, 4, 1, 4, 4, 3, 3, 2, 1, 0, 0, 0, 0], [0, 0, 0, 1, 5, 5, 4, 4, 1, 1, 1, 4, 4, 3, 3, 2, 1, 0, 0, 0], [0, 0, 1, 5, 4, 4, 1, 1, 5, 5, 5, 5, 1, 1, 3, 3, 2, 1, 0, 0], [0, 0, 1, 4, 1, 1, 3, 4, 4, 4, 4, 4, 3, 3, 1, 1, 2, 1, 0, 0], [0, 0, 0, 1, 3, 1, 3, 4, 4, 4, 4, 3, 3, 1, 2, 2, 1, 0, 0, 0], [0, 0, 0, 0, 1, 3, 1, 3, 4, 4, 3, 3, 1, 2, 2, 1, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 3, 1, 3, 3, 3, 1, 2, 2, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 3, 1, 3, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 3, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Quartz", palette: ["#000000", "#686ca0", "#989fce", "#c4dbf8", "#e3faff", "#ffffff"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6, 5, 1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 1, 6, 5, 5, 4, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 6, 5, 5, 5, 4, 3, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 5, 1, 5, 5, 4, 3, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 6, 1, 1, 5, 4, 3, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 0, 0, 1, 6, 1, 4, 1, 1, 3, 1, 0, 0, 0, 0, 0], [0, 0, 0, 1, 6, 5, 1, 1, 6, 1, 4, 4, 1, 3, 1, 0, 0, 0, 0, 0], [0, 0, 1, 6, 5, 4, 3, 1, 6, 1, 4, 4, 1, 3, 1, 0, 1, 0, 0, 0], [0, 0, 1, 5, 5, 1, 3, 1, 6, 1, 4, 4, 1, 3, 1, 1, 5, 1, 0, 0], [0, 0, 0, 1, 6, 1, 3, 1, 6, 1, 4, 4, 1, 3, 1, 5, 4, 3, 1, 0], [0, 0, 0, 1, 6, 1, 3, 1, 6, 1, 4, 3, 1, 1, 5, 4, 1, 3, 1, 0], [0, 0, 0, 0, 1, 5, 1, 1, 6, 1, 4, 3, 1, 5, 4, 1, 3, 1, 0, 0], [0, 0, 0, 0, 1, 5, 1, 1, 6, 1, 3, 3, 1, 4, 4, 1, 3, 1, 0, 0], [0, 0, 0, 0, 0, 1, 3, 1, 5, 1, 3, 3, 1, 4, 1, 3, 1, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 3, 1, 1, 3, 1, 3, 1, 3, 1, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Amethyst", palette: ["#000000", "#60249a", "#943ade", "#c06aff", "#e69aff", "#ffeaff"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 1, 6, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 6, 5, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 6, 5, 2, 5, 4, 1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 6, 5, 5, 2, 4, 4, 3, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 6, 5, 5, 4, 2, 4, 4, 3, 3, 1, 0, 0, 0, 0, 0], [0, 0, 0, 1, 6, 5, 5, 4, 2, 1, 1, 4, 3, 3, 2, 1, 0, 0, 0, 0], [0, 0, 1, 6, 5, 5, 2, 2, 5, 5, 5, 1, 1, 3, 3, 2, 1, 0, 0, 0], [0, 0, 1, 5, 4, 2, 2, 4, 4, 4, 4, 4, 3, 1, 1, 2, 1, 0, 0, 0], [0, 0, 1, 5, 4, 2, 5, 4, 4, 4, 4, 3, 3, 1, 3, 2, 1, 0, 0, 0], [0, 0, 1, 5, 4, 2, 5, 4, 4, 4, 3, 3, 3, 1, 3, 2, 1, 0, 0, 0], [0, 0, 1, 5, 4, 2, 4, 4, 4, 3, 3, 3, 2, 1, 3, 2, 1, 0, 0, 0], [0, 0, 0, 1, 3, 2, 4, 4, 3, 3, 3, 2, 1, 3, 2, 1, 0, 0, 0, 0], [0, 0, 0, 0, 1, 3, 2, 3, 3, 3, 2, 1, 3, 2, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 3, 2, 2, 2, 1, 3, 2, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 3, 2, 1, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 3, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Sapphire", palette: ["#000000", "#172c9c", "#1553e3", "#238fff", "#72dfff", "#eaffff"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 1, 6, 6, 5, 5, 5, 5, 4, 1, 1, 0, 0, 0, 0, 0], [0, 0, 0, 1, 5, 5, 5, 4, 1, 1, 1, 4, 4, 3, 3, 1, 0, 0, 0, 0], [0, 0, 1, 5, 5, 4, 1, 1, 5, 5, 5, 1, 1, 3, 3, 2, 1, 0, 0, 0], [0, 0, 1, 5, 4, 1, 4, 4, 4, 4, 4, 4, 3, 1, 3, 2, 1, 0, 0, 0], [0, 1, 5, 4, 1, 5, 4, 4, 4, 4, 4, 3, 3, 3, 1, 2, 2, 1, 0, 0], [0, 1, 4, 3, 1, 5, 4, 4, 4, 3, 3, 3, 3, 3, 1, 2, 2, 1, 0, 0], [0, 1, 3, 3, 1, 4, 3, 3, 3, 3, 3, 3, 2, 2, 1, 2, 2, 1, 0, 0], [0, 1, 2, 3, 1, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1, 3, 2, 1, 0, 0], [0, 0, 1, 2, 1, 3, 3, 2, 2, 2, 2, 2, 2, 1, 3, 3, 1, 0, 0, 0], [0, 0, 1, 2, 2, 1, 1, 2, 2, 2, 2, 1, 1, 3, 4, 3, 1, 0, 0, 0], [0, 0, 0, 1, 2, 2, 2, 1, 1, 1, 1, 3, 4, 4, 3, 1, 0, 0, 0, 0], [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 3, 1, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Tech", palette: ["#000000", "#384568", "#7689ac", "#b7d2e3", "#f6ffff"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 5, 4, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 4, 4, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 4, 1, 0, 0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 4, 1, 0, 0, 1, 4, 1, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 4, 1, 1, 1, 4, 4, 1, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 4, 4, 4, 4, 4, 3, 1, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 4, 3, 3, 3, 3, 3, 1, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1, 5, 4, 3, 2, 1, 1, 1, 1, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 5, 4, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 1, 5, 4, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 1, 4, 1, 1, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 1, 3, 1, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Recon", palette: ["#000000", "#283450", "#53678b", "#97a9c6", "#dcf6ff", "#1476aa", "#42deff"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0], [0, 0, 1, 4, 5, 4, 4, 3, 1, 0, 0, 1, 3, 4, 4, 5, 4, 1, 0, 0], [0, 0, 1, 3, 4, 4, 4, 2, 1, 1, 1, 1, 2, 4, 4, 4, 3, 1, 0, 0], [0, 0, 1, 4, 4, 4, 4, 3, 3, 4, 4, 3, 3, 4, 4, 4, 4, 1, 0, 0], [0, 1, 4, 4, 4, 3, 3, 2, 2, 1, 1, 2, 2, 3, 3, 4, 4, 4, 1, 0], [0, 1, 4, 3, 3, 3, 3, 2, 1, 3, 3, 1, 2, 3, 3, 3, 3, 4, 1, 0], [0, 1, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 1, 0], [0, 1, 2, 4, 4, 4, 4, 3, 1, 1, 1, 1, 3, 4, 4, 4, 4, 2, 1, 0], [1, 4, 3, 2, 6, 6, 2, 3, 3, 1, 1, 3, 3, 2, 6, 6, 2, 3, 4, 1], [1, 3, 1, 5, 7, 7, 6, 1, 2, 1, 1, 2, 1, 6, 7, 7, 5, 1, 3, 1], [1, 2, 1, 7, 7, 6, 6, 1, 2, 1, 1, 2, 1, 6, 6, 7, 7, 1, 2, 1], [1, 2, 1, 6, 6, 6, 2, 1, 1, 0, 0, 1, 1, 2, 6, 6, 6, 1, 2, 1], [0, 1, 2, 1, 1, 1, 1, 2, 1, 0, 0, 1, 2, 1, 1, 1, 1, 2, 1, 0], [0, 0, 1, 2, 2, 2, 2, 1, 0, 0, 0, 0, 1, 2, 2, 2, 2, 1, 0, 0], [0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Med", palette: ["#000000", "#384568", "#7689ac", "#b7d2e3", "#f6ffff", "#e84357"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 5, 5, 4, 4, 4, 4, 4, 3, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 4, 1, 1, 1, 1, 1, 1, 3, 1, 0, 0, 0, 0, 0], [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0], [0, 0, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 1, 0], [0, 0, 1, 5, 4, 4, 4, 4, 2, 6, 6, 2, 4, 4, 4, 4, 4, 3, 1, 0], [0, 0, 1, 5, 4, 4, 4, 4, 2, 6, 6, 2, 4, 4, 4, 4, 4, 3, 1, 0], [0, 0, 1, 4, 4, 4, 2, 2, 2, 6, 6, 2, 2, 2, 4, 4, 4, 3, 1, 0], [0, 0, 1, 3, 3, 3, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3, 3, 2, 1, 0], [0, 0, 1, 4, 4, 4, 6, 6, 6, 6, 6, 6, 6, 6, 4, 4, 4, 3, 1, 0], [0, 0, 1, 5, 4, 4, 2, 2, 2, 6, 6, 2, 2, 2, 4, 4, 4, 3, 1, 0], [0, 0, 1, 5, 4, 4, 4, 4, 2, 6, 6, 2, 4, 4, 4, 4, 4, 3, 1, 0], [0, 0, 1, 4, 3, 4, 4, 4, 2, 6, 6, 2, 4, 4, 4, 3, 4, 3, 1, 0], [0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 0, 0], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Cargo", palette: ["#000000", "#60331e", "#914824", "#c47a39", "#eaa653", "#ffd589"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], [0, 1, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 0], [0, 1, 5, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 3, 1, 0], [0, 1, 5, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 3, 1, 0], [0, 1, 5, 4, 2, 6, 5, 2, 3, 3, 2, 3, 3, 5, 6, 2, 4, 3, 1, 0], [0, 1, 5, 4, 2, 4, 6, 5, 2, 3, 3, 2, 5, 5, 4, 2, 4, 3, 1, 0], [0, 1, 5, 4, 2, 3, 4, 6, 5, 2, 2, 5, 5, 4, 3, 2, 4, 3, 1, 0], [0, 1, 5, 4, 2, 3, 3, 4, 6, 5, 5, 5, 4, 3, 3, 2, 4, 3, 1, 0], [0, 1, 5, 4, 2, 2, 3, 2, 4, 5, 5, 4, 2, 2, 3, 2, 4, 3, 1, 0], [0, 1, 5, 4, 2, 3, 2, 4, 5, 5, 6, 5, 2, 3, 3, 2, 4, 3, 1, 0], [0, 1, 5, 4, 2, 3, 4, 5, 5, 4, 4, 6, 5, 2, 3, 2, 4, 3, 1, 0], [0, 1, 5, 4, 2, 4, 5, 5, 4, 3, 2, 4, 6, 5, 2, 2, 4, 3, 1, 0], [0, 1, 5, 4, 2, 5, 5, 4, 3, 3, 2, 3, 4, 6, 5, 2, 4, 3, 1, 0], [0, 1, 5, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 3, 1, 0], [0, 1, 5, 2, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 2, 3, 1, 0], [0, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 1, 0], [0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 0], [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Conn", palette: ["#000000", "#25314d", "#566d91", "#b4cee1", "#118bb3", "#36dded", "#a1ffff", "#061d39", "#22a1aa", "#ffee38"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0], [1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 1, 0], [1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 0], [1, 3, 1, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 1, 3, 1, 0], [1, 3, 1, 7, 6, 6, 9, 8, 8, 8, 8, 8, 9, 6, 6, 5, 1, 3, 1, 0], [1, 3, 1, 7, 6, 9, 8, 8, 8, 8, 8, 8, 8, 9, 6, 5, 1, 3, 1, 0], [1, 3, 1, 7, 6, 9, 8, 8, 8, 8, 8, 8, 8, 9, 6, 5, 1, 3, 1, 0], [1, 3, 1, 7, 6, 9, 8, 8, 8, 8, 8, 8, 8, 9, 6, 5, 1, 3, 1, 0], [1, 3, 1, 7, 6, 9, 8, 8, 8, 8, 8, 8, 8, 9, 6, 5, 1, 3, 1, 0], [1, 3, 1, 7, 6, 6, 9, 8, 8, 8, 8, 8, 9, 6, 6, 5, 1, 3, 1, 0], [1, 3, 1, 7, 6, 6, 6, 9, 8, 8, 8, 9, 6, 6, 6, 5, 1, 3, 1, 0], [1, 3, 1, 7, 6, 6, 6, 8, 8, 8, 8, 8, 6, 6, 6, 5, 1, 3, 1, 0], [1, 3, 1, 7, 6, 8, 8, 8, 8, 8, 8, 8, 8, 8, 6, 5, 1, 3, 1, 0], [1, 3, 1, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 5, 1, 3, 1, 0], [1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 0], [1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 3, 2, 1, 0], [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }, { name: "Blaster", palette: ["#000000", "#384568", "#7689ac", "#b7d2e3", "#f6ffff", "#f89934", "#ffd267", "#43e3e2"], pixels: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 7, 7, 7, 6, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0], [0, 1, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 1, 5, 4, 1, 0], [0, 1, 4, 3, 3, 8, 8, 8, 8, 3, 3, 3, 3, 3, 1, 3, 4, 8, 1, 0], [0, 1, 6, 3, 3, 8, 8, 8, 8, 3, 3, 3, 3, 3, 1, 3, 4, 8, 1, 0], [0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 3, 3, 1, 0], [0, 0, 0, 1, 6, 6, 6, 1, 1, 1, 3, 1, 1, 1, 0, 0, 1, 1, 0, 0], [0, 0, 0, 1, 6, 7, 6, 1, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 1, 6, 7, 6, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 1, 6, 6, 6, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 6, 6, 6, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }] };
+
+  // js/space-icons.js
+  var GEM_SCALE = 2;
+  var TYPE_SCALE = 2;
+  var byName = Object.fromEntries((space_icons_v2_default.icons || []).map((icon) => [icon.name, icon]));
+  var cache = /* @__PURE__ */ new Map();
+  function paintIcon(icon, scale) {
+    const key = `${icon.name}@${scale}`;
+    if (cache.has(key)) return cache.get(key);
+    const w = space_icons_v2_default.width;
+    const h = space_icons_v2_default.height;
+    const canvas = document.createElement("canvas");
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    const ctx = canvas.getContext("2d");
+    const transparent = space_icons_v2_default.transparent ?? 0;
+    for (let y = 0; y < h; y++) {
+      const row = icon.pixels[y] || [];
+      for (let x = 0; x < w; x++) {
+        const cell = row[x] ?? 0;
+        if (cell === transparent || cell < 1) continue;
+        const color = icon.palette[cell - 1];
+        if (!color) continue;
+        ctx.fillStyle = color;
+        ctx.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+    const url = canvas.toDataURL("image/png");
+    cache.set(key, url);
+    return url;
+  }
+  function spaceIconUrl(name, scale = 1) {
+    const icon = byName[name];
+    if (!icon) return "";
+    return paintIcon(icon, scale);
+  }
+  function gemIconUrl(mineralName) {
+    return spaceIconUrl(mineralName, GEM_SCALE);
+  }
+  function typeIconUrl(typeName) {
+    return spaceIconUrl(typeName, TYPE_SCALE);
+  }
+  function gemIconHtml(mineralName, extraClass = "") {
+    const src = gemIconUrl(mineralName);
+    if (!src) return "";
+    const cls = extraClass ? ` class="${extraClass}"` : "";
+    return `<img${cls} src="${src}" width="${space_icons_v2_default.width * GEM_SCALE}" height="${space_icons_v2_default.height * GEM_SCALE}" alt="" draggable="false">`;
+  }
+  function typeIconsHtml(types) {
+    const list = (types || []).filter((name) => byName[name]);
+    if (!list.length) return "";
+    const size = space_icons_v2_default.width * TYPE_SCALE;
+    return list.map((name) => {
+      const src = typeIconUrl(name);
+      return `<img src="${src}" width="${size}" height="${size}" alt="${name}" title="${name}" draggable="false">`;
+    }).join("");
+  }
+  function typeSlotsHtml(types) {
+    const list = (types || []).filter((name) => byName[name]);
+    if (!list.length) return "";
+    return list.map((name) => `<span class="dossier__type-slot" data-type="${name}"></span>`).join("");
+  }
+  var TYPE_ICON_PX = space_icons_v2_default.width * TYPE_SCALE;
 
   // pixel-stars.json
   var pixel_stars_default = {
@@ -35157,6 +35225,7 @@ void main() {
   var mapPointer = null;
   var mapTipSig = "";
   var mapTipHold = null;
+  var mapTipGhost = null;
   var openPile = null;
   var pileSig = "";
   var drag = null;
@@ -35579,16 +35648,14 @@ void main() {
   function oreShown(id) {
     return Math.max(0, (state.ore[id] || 0) - (oreInFlight[id] || 0));
   }
-  var ORE_MARKS = {
-    Amethyst: ["AME", "TYST"],
-    Emerald: ["EMR", "ALD"],
-    Quartz: ["QUA", "RTZ"],
-    Ruby: ["RU", "BY"],
-    Sapphire: ["SAP", "PHIR"],
-    Topaz: ["TO", "PAZ"]
-  };
-  function oreMark(name) {
-    return ORE_MARKS[name] || [name.slice(0, 3).toUpperCase(), name.slice(3, 7).toUpperCase()];
+  function oreIconMarkup(mineral) {
+    const icon = gemIconHtml(mineral.name, "store__gem");
+    return icon || `<span class="store__name">${esc(mineral.name)}</span>`;
+  }
+  function crewTypesLine(def) {
+    const types = def?.types || [];
+    if (!types.length) return "";
+    return `<p class="map-tip__types">${esc(types.join(" \xB7 "))}</p>`;
   }
   function digZoneDelay(anim, key) {
     const order = [];
@@ -36992,6 +37059,70 @@ void main() {
       y: screen.y + Math.sin(angle) * dist
     };
   }
+  function roundedHexPath(cx, cy, r, corner = 5.5) {
+    const pts = [];
+    for (let i = 0; i < 6; i += 1) {
+      const a = i * Math.PI / 3 - Math.PI / 6;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    const c = Math.min(corner, r * 0.26);
+    let d = "";
+    for (let i = 0; i < 6; i += 1) {
+      const prev = pts[(i + 5) % 6];
+      const curr = pts[i];
+      const next = pts[(i + 1) % 6];
+      const toPrev = [prev[0] - curr[0], prev[1] - curr[1]];
+      const toNext = [next[0] - curr[0], next[1] - curr[1]];
+      const lp = Math.hypot(toPrev[0], toPrev[1]) || 1;
+      const ln = Math.hypot(toNext[0], toNext[1]) || 1;
+      const p1 = [curr[0] + toPrev[0] / lp * c, curr[1] + toPrev[1] / lp * c];
+      const p2 = [curr[0] + toNext[0] / ln * c, curr[1] + toNext[1] / ln * c];
+      d += i === 0 ? `M${p1[0].toFixed(2)} ${p1[1].toFixed(2)}` : `L${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`;
+      d += `Q${curr[0].toFixed(2)} ${curr[1].toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+    }
+    return `${d}Z`;
+  }
+  function hpWedgePath(cx, cy, r, index, scale = 1, gap = 0) {
+    const step = Math.PI / 3;
+    const a0 = index * step - Math.PI / 6 + gap;
+    const a1 = (index + 1) * step - Math.PI / 6 - gap;
+    const rr = r * scale;
+    const hub = gap > 0 ? rr * 0.1 : 0;
+    const mid = (a0 + a1) / 2;
+    const x0 = cx + hub * Math.cos(mid);
+    const y0 = cy + hub * Math.sin(mid);
+    const x1 = cx + rr * Math.cos(a0);
+    const y1 = cy + rr * Math.sin(a0);
+    const x2 = cx + rr * Math.cos(a1);
+    const y2 = cy + rr * Math.sin(a1);
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}Z`;
+  }
+  function hpBadgeMarkup(hp, maxHp, strokeW) {
+    const cur = Math.max(0, Math.round(hp));
+    const max = Math.max(1, Math.round(maxHp));
+    const baseCount = Math.min(6, max);
+    const overCount = Math.max(0, max - 6);
+    const cx = 48;
+    const cy = 48;
+    const hexR = 40;
+    const triR = 31.5;
+    const parts = [
+      `<path class="hp-badge__hex" d="${roundedHexPath(cx, cy, hexR)}" stroke-width="${strokeW.toFixed(2)}"></path>`
+    ];
+    for (let i = 0; i < baseCount; i += 1) {
+      const live = i < Math.min(cur, 6);
+      parts.push(
+        `<path class="hp-badge__seg${live ? " is-live" : " is-spent"}" d="${hpWedgePath(cx, cy, triR, i)}"></path>`
+      );
+    }
+    for (let i = 0; i < overCount; i += 1) {
+      const live = cur > 6 + i;
+      parts.push(
+        `<path class="hp-badge__seg hp-badge__seg--over${live ? " is-live" : " is-spent"}" d="${hpWedgePath(cx, cy, triR, i, 0.58, 0.055)}"></path>`
+      );
+    }
+    return `<div class="hp-badge__body"><svg viewBox="0 0 96 96" role="img" aria-label="HP ${cur} of ${max}">${parts.join("")}</svg></div>`;
+  }
   function hpBadgeLayer() {
     let layer = document.getElementById("hpBadges");
     if (!layer) {
@@ -37018,6 +37149,7 @@ void main() {
         cx: spot.x,
         cy: spot.y,
         value,
+        maxHp: ch.maxHp || DEFS[ch.defId]?.hp || 1,
         mul,
         shake: showing && !!digAnim.heartShake
       });
@@ -37040,7 +37172,7 @@ void main() {
     while (layer.children.length < items.length) {
       const el = document.createElement("div");
       el.className = "hp-badge";
-      el.innerHTML = `<div class="hp-badge__body"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40"></circle></svg><span></span></div>`;
+      el.innerHTML = hpBadgeMarkup(0, 1, 5.2);
       layer.append(el);
     }
     for (let i = 0; i < layer.children.length; i += 1) {
@@ -37051,21 +37183,18 @@ void main() {
         continue;
       }
       el.hidden = false;
-      let circle = el.querySelector("circle");
-      if (!circle) {
-        el.innerHTML = `<div class="hp-badge__body"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40"></circle></svg><span></span></div>`;
-        circle = el.querySelector("circle");
-      }
       const zoom = Math.max(0, Math.min(1, item.mul - 1));
-      if (circle) circle.style.strokeWidth = String(5.2 + zoom * 1.82);
+      const strokeW = 5.2 + zoom * 1.82;
+      const sig = `${item.value}|${item.maxHp}|${strokeW.toFixed(2)}`;
+      if (el.dataset.hpSig !== sig) {
+        el.dataset.hpSig = sig;
+        el.innerHTML = hpBadgeMarkup(item.value, item.maxHp, strokeW);
+      }
       const width = hpBadgeWidth(item.mul);
       el.style.width = `${width}px`;
       el.style.height = `${width}px`;
       el.style.transform = `translate(${item.cx - width / 2}px, ${item.cy - width / 2}px)`;
       el.classList.toggle("is-shaking", !!item.shake);
-      const span = el.querySelector("span");
-      span.textContent = String(item.value);
-      span.style.fontSize = `${crewReadoutFont(item.mul)}px`;
     }
   }
   function digFace(rock, side) {
@@ -38457,43 +38586,110 @@ void main() {
     tip.style.left = `${left}px`;
     tip.style.top = `${top}px`;
   }
+  function mapTipHtml(hover) {
+    if (hover.kind === "crew") {
+      const def = DEFS[hover.crew.defId];
+      return `<p class="map-tip__name">${esc(def.name)}</p>${crewTypesLine(def)}<p>${esc(def.ability)}</p><p>Power ${mainAmount(hover.crew)}</p><p>HP ${hover.crew.hp}/${hover.crew.maxHp}</p>`;
+    }
+    if (hover.kind === "warning") {
+      return `<p class="map-tip__name">Incoming Enemy Detected!</p>`;
+    }
+    return `<p class="map-tip__name">${esc(compositionText(hover.rock))}</p><p>Dig ${digProgressText(hover.rock)}</p>`;
+  }
+  function mapTipId(hover) {
+    if (hover.kind === "crew") return `c:${hover.crew.uid}`;
+    if (hover.kind === "warning") return `w:${hover.warning.key}`;
+    return `r:${hover.rock.key}`;
+  }
+  function mapTipSignature(hover, id) {
+    if (hover.kind === "crew") {
+      const types = (DEFS[hover.crew.defId]?.types || []).join(",");
+      return `${id}:${mainAmount(hover.crew)}:${hover.crew.hp}:${hover.crew.maxHp}:${types}`;
+    }
+    if (hover.kind === "warning") return id;
+    return `${id}:${compositionText(hover.rock)}:${digProgressText(hover.rock)}`;
+  }
+  function clearMapTip(full) {
+    const tip = document.getElementById("mapTip");
+    if (tip) tip.hidden = true;
+    mapTipSig = "";
+    mapTipHold = null;
+    if (full) mapTipGhost = null;
+  }
   function syncMapTip() {
     const tip = document.getElementById("mapTip");
     if (!tip) return;
-    const hide = (resetHold) => {
+    const now = performance.now();
+    if (!state || state.mode !== "play" || drag || openPile || state.craftOpen || gameScreen.hidden) {
+      clearMapTip(true);
+      return;
+    }
+    const onOverlay = !!(mapPointer && document.elementFromPoint(mapPointer.x, mapPointer.y) === overlay);
+    let hover = null;
+    if (onOverlay) {
+      const point = localPoint({ clientX: mapPointer.x, clientY: mapPointer.y });
+      hover = mapHover(point.x, point.y);
+    }
+    if (!hover) {
+      if (!tip.hidden && !mapTipGhost) {
+        mapTipGhost = {
+          left: tip.style.left,
+          top: tip.style.top,
+          hideAt: now + 1e3,
+          expireAt: now + 2e3
+        };
+      }
+      if (mapTipGhost) {
+        if (now < mapTipGhost.hideAt) {
+          tip.hidden = false;
+          tip.style.left = mapTipGhost.left;
+          tip.style.top = mapTipGhost.top;
+          return;
+        }
+        if (now < mapTipGhost.expireAt) {
+          tip.hidden = true;
+          mapTipHold = null;
+          return;
+        }
+        clearMapTip(true);
+        return;
+      }
       tip.hidden = true;
       mapTipSig = "";
-      if (resetHold) mapTipHold = null;
-    };
-    if (!mapPointer || !state || state.mode !== "play" || drag || openPile || state.craftOpen || gameScreen.hidden) {
-      hide(true);
+      mapTipHold = null;
       return;
     }
-    if (document.elementFromPoint(mapPointer.x, mapPointer.y) !== overlay) {
-      hide(true);
+    const id = mapTipId(hover);
+    const graceReopen = mapTipGhost && tip.hidden && now < mapTipGhost.expireAt;
+    const persistLive = mapTipGhost && !tip.hidden && now < mapTipGhost.hideAt;
+    if (persistLive) mapTipGhost = null;
+    if (graceReopen) {
+      const remembered = { left: mapTipGhost.left, top: mapTipGhost.top };
+      mapTipGhost = null;
+      mapTipHold = { id, t0: now - 1e3 };
+      const sig2 = mapTipSignature(hover, id);
+      if (sig2 !== mapTipSig) {
+        mapTipSig = sig2;
+        tip.innerHTML = mapTipHtml(hover);
+      }
+      tip.hidden = false;
+      tip.style.left = remembered.left;
+      tip.style.top = remembered.top;
       return;
     }
-    const point = localPoint({ clientX: mapPointer.x, clientY: mapPointer.y });
-    const hover = mapHover(point.x, point.y);
-    if (!hover) {
-      hide(true);
-      return;
-    }
-    const id = hover.kind === "crew" ? `c:${hover.crew.uid}` : hover.kind === "warning" ? `w:${hover.warning.key}` : `r:${hover.rock.key}`;
-    const now = performance.now();
     if (!mapTipHold || mapTipHold.id !== id) {
       mapTipHold = { id, t0: now };
-      hide(false);
+      tip.hidden = true;
       return;
     }
     if (now - mapTipHold.t0 < 1e3) {
-      hide(false);
+      tip.hidden = true;
       return;
     }
-    const sig = hover.kind === "crew" ? `${id}:${mainAmount(hover.crew)}` : hover.kind === "warning" ? id : `${id}:${compositionText(hover.rock)}:${digProgressText(hover.rock)}`;
+    const sig = mapTipSignature(hover, id);
     if (sig !== mapTipSig) {
       mapTipSig = sig;
-      tip.innerHTML = hover.kind === "crew" ? `<p class="map-tip__name">${esc(DEFS[hover.crew.defId].name)}</p><p>${esc(DEFS[hover.crew.defId].ability)}</p><p>Power ${mainAmount(hover.crew)}</p>` : hover.kind === "warning" ? `<p class="map-tip__name">Incoming Enemy Detected!</p>` : `<p class="map-tip__name">${esc(compositionText(hover.rock))}</p><p>Dig ${digProgressText(hover.rock)}</p>`;
+      tip.innerHTML = mapTipHtml(hover);
     }
     tip.hidden = false;
     placeMapTip(tip, hover.box);
@@ -38588,10 +38784,7 @@ void main() {
       scrollDrawn = false;
       return;
     }
-    const oreTile = (mineral) => {
-      const [markA, markB] = oreMark(mineral.name);
-      return `<span class="store" data-ore style="--ink:${mineral.hex}" title="${esc(mineral.name)}"><span class="store__name"><span>${esc(markA)}</span><span>${esc(markB)}</span></span></span>`;
-    };
+    const oreTile = (mineral) => `<span class="store" data-ore style="--ink:${mineral.hex}" title="${esc(mineral.name)}">${oreIconMarkup(mineral)}</span>`;
     const scouted = rockScouted(rock);
     const openIds = [];
     if (sideOpen(rock, "top")) openIds.push(rock.topMineral);
@@ -39339,7 +39532,7 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
     if (SLOT_LABELS[def.pattern]) return SLOT_LABELS[def.pattern].slice(0, def.slots);
     return Array(def.slots).fill("X");
   }
-  function dossierHtml(card, retire) {
+  function dossierHtml(card, retire, { embedTypeIcons = false } = {}) {
     const def = DEFS[card.defId];
     const cost = energyCost(def);
     const broke = !DEBUG && cost > state.energy;
@@ -39347,13 +39540,19 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
     const nebula2 = nebulaBackground(ink.accent);
     const faces = slotMarks(def).map((mark) => /^[1-6]$/.test(mark) ? `<span class="dossier__die">${dieFaceHtml(Number(mark))}</span>` : `<span class="dossier__pip">${esc(mark)}</span>`).join("");
     const retireBtn = retire ? `<button type="button" class="dossier__retire" data-retire="${card.uid}">Retire \xB7 \u2726 ${amountText(def.cost)}</button>` : "";
+    const types = def.types || [];
+    const typeInner = embedTypeIcons ? typeIconsHtml(types) : typeSlotsHtml(types);
+    const typeCount = types.length;
     return `<article class="dossier ${broke ? "is-broke" : "is-playable"}" data-card="${card.uid}" style="--accent:${ink.accent};--light:${ink.light};--dark:${ink.dark}">
-      <header class="dossier__namebar"><h3 class="dossier__name">${esc(def.name)}</h3></header>
+      <header class="dossier__namebar">
+        <h3 class="dossier__name">${esc(def.name)}</h3>
+        <span class="dossier__suit" style="color:${ink.light}" aria-hidden="true">${crewMark(card.color)}</span>
+      </header>
       <div class="dossier__frame" style="${nebula2 ? `background-image:url('${nebula2}')` : ""}">
         <img src="${BODY_SRC[card.color]}" alt="" draggable="false">
         <img src="img/h0.png" alt="" draggable="false">
       </div>
-      <div class="dossier__banner" style="color:${ink.light}">${crewMark(card.color)}</div>
+      ${typeInner ? `<div class="dossier__banner" data-count="${typeCount}" aria-label="${esc(types.join(", "))}">${typeInner}</div>` : ""}
       <div class="dossier__cost" title="Requires ${cost} energy">${cost}</div>
       <div class="dossier__drag"></div>
       <p class="dossier__ability">${esc(def.ability)}</p>
@@ -39512,7 +39711,7 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
       <h2>${title} <span class="muted">${cards.length}</span></h2>
     </div>
     <div class="pile-pop__scroll">
-      ${cards.length ? cards.map((card) => `<div class="pile-pop__card">${dossierHtml(card, false)}</div>`).join("") : '<p class="muted pile-pop__empty">Empty</p>'}
+      ${cards.length ? cards.map((card) => `<div class="pile-pop__card">${dossierHtml(card, false, { embedTypeIcons: true })}</div>`).join("") : '<p class="muted pile-pop__empty">Empty</p>'}
     </div>
   `;
     const scroller = pop.querySelector(".pile-pop__scroll");
@@ -39612,10 +39811,7 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
     <span class="store" title="Ship shield and hull">Shield ${state.ship.shield}/${shieldMax()} \xB7 Hull ${state.ship.hp}</span>
     <span class="store" title="Amenity ${state.amenity.points}/${trackNeed(state.amenity.level)}">Amenity ${state.amenity.level}</span>
     <span class="store" title="CPU ${state.cpu.points}/${trackNeed(state.cpu.level)}">CPU ${state.cpu.level}</span>
-    <div class="ore-cards">${activeMinerals().slice().sort((a, b) => a.name.localeCompare(b.name)).map((mineral) => {
-      const [top, bottom] = oreMark(mineral.name);
-      return `<span class="store" data-ore="${mineral.id}" style="--ink:${mineral.hex}" title="${esc(mineral.name)} ore"><span class="store__name"><span>${esc(top)}</span><span>${esc(bottom)}</span></span><b>${amountText(oreShown(mineral.id))}</b></span>`;
-    }).join("")}</div>
+    <div class="ore-cards">${activeMinerals().slice().sort((a, b) => a.name.localeCompare(b.name)).map((mineral) => `<span class="store" data-ore="${mineral.id}" style="--ink:${mineral.hex}" title="${esc(mineral.name)} ore">${oreIconMarkup(mineral)}<b>${amountText(oreShown(mineral.id))}</b></span>`).join("")}</div>
   `;
     const retiring = state.mode === "astrium" && state.shop && !state.shop.retired;
     const previousHand = /* @__PURE__ */ new Map();
@@ -39624,6 +39820,7 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
     }
     const arrivals2 = drawArrivals.splice(0);
     handEl.innerHTML = state.hand.map((card) => dossierHtml(card, retiring)).join("") || '<p class="muted">No crew in hand.</p>';
+    if (energyEl) handEl.appendChild(energyEl);
     const cargoEl = document.getElementById("cargo");
     if (cargoEl) {
       const bearers = [...state.hand, ...state.discard, ...crewList()];
@@ -40058,6 +40255,65 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
       card.classList.toggle("is-raised", raised);
     });
     handEl.classList.toggle("is-dragging", !!handFan);
+    syncHandTypeIcons();
+  }
+  function syncHandTypeIcons() {
+    if (!handEl) return;
+    const prev = /* @__PURE__ */ new Map();
+    for (const img of handEl.querySelectorAll(":scope > .hand-type-icon")) {
+      prev.set(img.dataset.key, img);
+    }
+    if (gameScreen.hidden) {
+      for (const img of prev.values()) img.remove();
+      return;
+    }
+    const handRect = handEl.getBoundingClientRect();
+    const size = TYPE_ICON_PX;
+    const seen = /* @__PURE__ */ new Set();
+    for (const card of handCardEls()) {
+      const slots = card.querySelectorAll(".dossier__type-slot");
+      if (!slots.length) continue;
+      const hide = card.classList.contains("is-deploying");
+      const z = Number(card.style.zIndex) || 10;
+      slots.forEach((slot, index) => {
+        const key = `${card.dataset.card}:${index}`;
+        seen.add(key);
+        let img = prev.get(key);
+        if (!img) {
+          img = document.createElement("img");
+          img.className = "hand-type-icon";
+          img.dataset.key = key;
+          img.alt = "";
+          img.draggable = false;
+          handEl.appendChild(img);
+        }
+        const type = slot.dataset.type || "";
+        if (img.dataset.type !== type) {
+          img.dataset.type = type;
+          img.src = typeIconUrl(type);
+          img.title = type;
+        }
+        if (hide) {
+          img.hidden = true;
+          return;
+        }
+        const rect = slot.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) {
+          img.hidden = true;
+          return;
+        }
+        const x = Math.round(rect.left + rect.width / 2 - handRect.left - size / 2);
+        const y = Math.round(rect.top + rect.height / 2 - handRect.top - size / 2);
+        img.hidden = false;
+        img.width = size;
+        img.height = size;
+        img.style.zIndex = String(z + 1);
+        img.style.transform = `translate(${x}px, ${y}px)`;
+      });
+    }
+    for (const [key, img] of prev) {
+      if (!seen.has(key)) img.remove();
+    }
   }
   function deckOriginInHand() {
     const pile = document.getElementById("deckPile");
@@ -40861,6 +41117,7 @@ void main(){vec2 p=(uvv-.5)*vec2(aspect,1.)*4.;float q=fb(p+vec2(3.2,7.1));float
     syncDropLine();
     syncHoverPower();
     if (handFan?.pull || performance.now() < handCollapseUntil) layoutHandFan();
+    else syncHandTypeIcons();
     updateCrewSprites(now, delta);
     syncMapTip();
     stepDepart(now);

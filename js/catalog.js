@@ -288,36 +288,37 @@ function parseActive(active) {
 }
 
 const CREW_ROWS = [
-  ['Base', 'Driller', 3, 'Digs on deploy', 'X-X', 3, 5, { deployDig: true }],
-  ['Base', 'Supplier', 2, 'Adjacent allies +1 power', 'A..B', 2, 3, { aura: { kind: 'adjacent', amount: 1, stat: 'power' } }],
-  ['Base', 'Engineer', 1, 'On a satellite, draw a card', 'Odd-Odd', 2, 1, { onSatellite: true }],
-  ['Base', 'Scout', 1, 'Deploy - Scout within range 2.', 'Low-Low', 2, 1, { deployRange: 2 }],
-  ['Common', 'Laser Expert', 3, 'Digs a star line', 'High-High', 3, 5, { digMode: 'star' }],
-  ['Common', 'Depth Blaster', 3, 'First dig is doubled', 'X-X-X', 3, 5, { doubleFirst: true }],
-  ['Common', 'Star Scout', 2, 'Star scan on deploy', 'A..B', 2, 3, { deployStarScan: true }],
-  ['Common', 'Rush Coordinator', 3, 'Allies you play get +1 power', '(10)', 3, 5, { playPower: true }],
-  ['Common', 'Big Boomer', 2, 'Discard on activate', 'Low-High', 6, 3, { activateDiscard: true }],
-  ['Uncommon', 'Percutor', 2, 'x3 power', '(8)', 1, 3, { selfStat: { amount: 1, stat: 'x3' } }],
-  ['Uncommon', 'Finisher', 4, 'Digs when you Extract', 'X-X-X', 5, 8, { extractDig: true }],
-  ['Uncommon', 'Astrium Collector', 3, '+1 Astrium on activate', 'X-X-X', 2, 5, { activateAstrium: 1 }],
-  ['Rare', 'Star Commander', 4, 'Star allies +2 power', 'A..B..C', 3, 7, { aura: { kind: 'star', amount: 2, stat: 'power' } }],
-  ['Rare', 'Star Lieutenant', 4, 'Star allies dig', 'Low-Mid-High', 3, 7, { allyDig: true }],
-  ['Epic', 'Hero Digger', 4, '+1 power on activate', '5-6', 6, 7, { gainPower: true }],
-  ['Epic', 'Hero Fighter', 4, '+1 Shield on activate', 'Low-High', 5, 7, { activateShield: 1 }],
-  ['Epic', 'Hero Scout', 3, 'Asteroids stay scanned', '1-2', 4, 5, { alwaysScan: true }],
-  ['Epic', 'Hero Scanner', 3, 'Scans on deploy', '2-3', 4, 5, { deployScan: true }],
-  ['Legendary', 'Galactic Traveler', 3, 'Draw and +1 Astrium', '2-4', 3, 5, { activateDraw: true, activateAstrium: 1 }],
+  ['Base', 'Driller', 3, 'Digs on deploy', 'X-X', 3, 5, { deployDig: true, types: ['Blaster'] }],
+  ['Base', 'Supplier', 2, 'Adjacent allies +1 power', 'A..B', 2, 3, { aura: { kind: 'adjacent', amount: 1, stat: 'power' }, types: ['Med', 'Conn'] }],
+  ['Base', 'Engineer', 1, 'On a satellite, draw a card', 'Odd-Odd', 2, 1, { onSatellite: true, types: ['Tech'] }],
+  ['Base', 'Scout', 1, 'Deploy - Scout within range 2.', 'Low-Low', 2, 1, { deployRange: 2, types: ['Recon'] }],
+  ['Common', 'Laser Expert', 3, 'Digs a star line', 'High-High', 3, 5, { digMode: 'star', types: ['Blaster', 'Tech'] }],
+  ['Common', 'Depth Blaster', 3, 'First dig is doubled', 'X-X-X', 3, 5, { doubleFirst: true, types: ['Blaster'] }],
+  ['Common', 'Star Scout', 2, 'Star scan on deploy', 'A..B', 2, 3, { deployStarScan: true, types: ['Recon', 'Conn'] }],
+  ['Common', 'Rush Coordinator', 3, 'Allies you play get +1 power', '(10)', 3, 5, { playPower: true, types: ['Conn'] }],
+  ['Common', 'Big Boomer', 2, 'Discard on activate', 'Low-High', 6, 3, { activateDiscard: true, types: ['Blaster'] }],
+  ['Uncommon', 'Percutor', 2, 'x3 power', '(8)', 1, 3, { selfStat: { amount: 1, stat: 'x3' }, types: ['Blaster'] }],
+  ['Uncommon', 'Finisher', 4, 'Digs when you Extract', 'X-X-X', 5, 8, { extractDig: true, types: ['Blaster', 'Conn'] }],
+  ['Uncommon', 'Astrium Collector', 3, '+1 Astrium on activate', 'X-X-X', 2, 5, { activateAstrium: 1, types: ['Cargo'] }],
+  ['Rare', 'Star Commander', 4, 'Star allies +2 power', 'A..B..C', 3, 7, { aura: { kind: 'star', amount: 2, stat: 'power' }, types: ['Conn', 'Blaster'] }],
+  ['Rare', 'Star Lieutenant', 4, 'Star allies dig', 'Low-Mid-High', 3, 7, { allyDig: true, types: ['Conn', 'Recon'] }],
+  ['Epic', 'Hero Digger', 4, '+1 power on activate', '5-6', 6, 7, { gainPower: true, types: ['Blaster'] }],
+  ['Epic', 'Hero Fighter', 4, '+1 Shield on activate', 'Low-High', 5, 7, { activateShield: 1, types: ['Blaster', 'Med'] }],
+  ['Epic', 'Hero Scout', 3, 'Asteroids stay scanned', '1-2', 4, 5, { alwaysScan: true, types: ['Recon'] }],
+  ['Epic', 'Hero Scanner', 3, 'Scans on deploy', '2-3', 4, 5, { deployScan: true, types: ['Recon', 'Tech'] }],
+  ['Legendary', 'Galactic Traveler', 3, 'Draw and +1 Astrium', '2-4', 3, 5, { activateDraw: true, activateAstrium: 1, types: ['Cargo', 'Recon'] }],
 ];
 
 const ORE_ROWS = [
-  ['Common', 'Scout', 2, (ore) => `On ${ore}: +1 power this dig`, 'Low-Mid', 2, 3, { oreScout: true }],
-  ['Uncommon', 'Digger', 2, (ore) => `On ${ore}: +1 Drill`, '5-5', 5, 3, { oreDrill: true }],
-  ['Rare', 'Analyzer', 1, (ore) => `On ${ore}: double that ore this dig`, 'Mid-Mid', 3, 4, { oreAnalyzer: true }],
-  ['Legendary', 'Expert', 3, (ore) => `${ore} ore is doubled`, 'Low-High', 4, 5, { oreExpert: true }],
+  ['Common', 'Scout', 2, (ore) => `On ${ore}: +1 power this dig`, 'Low-Mid', 2, 3, { oreScout: true, types: ['Recon'] }],
+  ['Uncommon', 'Digger', 2, (ore) => `On ${ore}: +1 Drill`, '5-5', 5, 3, { oreDrill: true, types: ['Blaster'] }],
+  ['Rare', 'Analyzer', 1, (ore) => `On ${ore}: double that ore this dig`, 'Mid-Mid', 3, 4, { oreAnalyzer: true, types: ['Tech', 'Recon'] }],
+  ['Legendary', 'Expert', 3, (ore) => `${ore} ore is doubled`, 'Low-High', 4, 5, { oreExpert: true, types: ['Tech', 'Cargo'] }],
 ];
 
 function makeDef(rarity, name, cost, ability, active, base, hp, flags, ore) {
   const id = crewId(name);
+  const { types = [], ...rest } = flags || {};
   return [id, {
     id,
     rarity: rarity.toLowerCase(),
@@ -329,8 +330,9 @@ function makeDef(rarity, name, cost, ability, active, base, hp, flags, ore) {
     hp,
     ore: ore || null,
     glyph: glyphOf(name),
+    types: [...types],
     ...parseActive(active),
-    ...flags,
+    ...rest,
   }];
 }
 

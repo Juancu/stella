@@ -63,6 +63,7 @@ import {
   anyWeaponHasAmmo,
 } from './weapons.js';
 import { ensureShipIcons, missileIcon } from './ship-models.js';
+import { gemIconHtml, typeIconsHtml, typeSlotsHtml, typeIconUrl, TYPE_ICON_PX } from './space-icons.js';
 import starSheet from '../pixel-stars.json';
 import { createNebula } from './nebula.js';
 import { createStarField } from './stars.js';
@@ -267,6 +268,8 @@ let weaponDropAt = 0;
 let mapPointer = null;
 let mapTipSig = '';
 let mapTipHold = null;
+/** After leave: tip stays 1s, then 1s grace to reopen at remembered screen pos. */
+let mapTipGhost = null;
 let openPile = null;
 let pileSig = '';
 let drag = null;
@@ -736,17 +739,15 @@ function oreShown(id) {
   return Math.max(0, (state.ore[id] || 0) - (oreInFlight[id] || 0));
 }
 
-const ORE_MARKS = {
-  Amethyst: ['AME', 'TYST'],
-  Emerald: ['EMR', 'ALD'],
-  Quartz: ['QUA', 'RTZ'],
-  Ruby: ['RU', 'BY'],
-  Sapphire: ['SAP', 'PHIR'],
-  Topaz: ['TO', 'PAZ'],
-};
+function oreIconMarkup(mineral) {
+  const icon = gemIconHtml(mineral.name, 'store__gem');
+  return icon || `<span class="store__name">${esc(mineral.name)}</span>`;
+}
 
-function oreMark(name) {
-  return ORE_MARKS[name] || [name.slice(0, 3).toUpperCase(), name.slice(3, 7).toUpperCase()];
+function crewTypesLine(def) {
+  const types = def?.types || [];
+  if (!types.length) return '';
+  return `<p class="map-tip__types">${esc(types.join(' · '))}</p>`;
 }
 
 function digZoneDelay(anim, key) {
@@ -2433,6 +2434,75 @@ function hpAnchor(ch, mul) {
   };
 }
 
+function roundedHexPath(cx, cy, r, corner = 5.5) {
+  const pts = [];
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i * Math.PI) / 3 - Math.PI / 6;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  const c = Math.min(corner, r * 0.26);
+  let d = '';
+  for (let i = 0; i < 6; i += 1) {
+    const prev = pts[(i + 5) % 6];
+    const curr = pts[i];
+    const next = pts[(i + 1) % 6];
+    const toPrev = [prev[0] - curr[0], prev[1] - curr[1]];
+    const toNext = [next[0] - curr[0], next[1] - curr[1]];
+    const lp = Math.hypot(toPrev[0], toPrev[1]) || 1;
+    const ln = Math.hypot(toNext[0], toNext[1]) || 1;
+    const p1 = [curr[0] + (toPrev[0] / lp) * c, curr[1] + (toPrev[1] / lp) * c];
+    const p2 = [curr[0] + (toNext[0] / ln) * c, curr[1] + (toNext[1] / ln) * c];
+    d += i === 0
+      ? `M${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`
+      : `L${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`;
+    d += `Q${curr[0].toFixed(2)} ${curr[1].toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+  }
+  return `${d}Z`;
+}
+
+function hpWedgePath(cx, cy, r, index, scale = 1, gap = 0) {
+  const step = Math.PI / 3;
+  const a0 = index * step - Math.PI / 6 + gap;
+  const a1 = (index + 1) * step - Math.PI / 6 - gap;
+  const rr = r * scale;
+  const hub = gap > 0 ? rr * 0.1 : 0;
+  const mid = (a0 + a1) / 2;
+  const x0 = cx + hub * Math.cos(mid);
+  const y0 = cy + hub * Math.sin(mid);
+  const x1 = cx + rr * Math.cos(a0);
+  const y1 = cy + rr * Math.sin(a0);
+  const x2 = cx + rr * Math.cos(a1);
+  const y2 = cy + rr * Math.sin(a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}Z`;
+}
+
+function hpBadgeMarkup(hp, maxHp, strokeW) {
+  const cur = Math.max(0, Math.round(hp));
+  const max = Math.max(1, Math.round(maxHp));
+  const baseCount = Math.min(6, max);
+  const overCount = Math.max(0, max - 6);
+  const cx = 48;
+  const cy = 48;
+  const hexR = 40;
+  const triR = 31.5;
+  const parts = [
+    `<path class="hp-badge__hex" d="${roundedHexPath(cx, cy, hexR)}" stroke-width="${strokeW.toFixed(2)}"></path>`,
+  ];
+  for (let i = 0; i < baseCount; i += 1) {
+    const live = i < Math.min(cur, 6);
+    parts.push(
+      `<path class="hp-badge__seg${live ? ' is-live' : ' is-spent'}" d="${hpWedgePath(cx, cy, triR, i)}"></path>`,
+    );
+  }
+  for (let i = 0; i < overCount; i += 1) {
+    const live = cur > 6 + i;
+    parts.push(
+      `<path class="hp-badge__seg hp-badge__seg--over${live ? ' is-live' : ' is-spent'}" d="${hpWedgePath(cx, cy, triR, i, 0.58, 0.055)}"></path>`,
+    );
+  }
+  return `<div class="hp-badge__body"><svg viewBox="0 0 96 96" role="img" aria-label="HP ${cur} of ${max}">${parts.join('')}</svg></div>`;
+}
+
 function hpBadgeLayer() {
   let layer = document.getElementById('hpBadges');
   if (!layer) {
@@ -2461,6 +2531,7 @@ function queueHpBadges(mul, focusRock, first, last) {
       cx: spot.x,
       cy: spot.y,
       value,
+      maxHp: ch.maxHp || DEFS[ch.defId]?.hp || 1,
       mul,
       shake: showing && !!digAnim.heartShake,
     });
@@ -2484,7 +2555,7 @@ function syncHpBadges() {
   while (layer.children.length < items.length) {
     const el = document.createElement('div');
     el.className = 'hp-badge';
-    el.innerHTML = `<div class="hp-badge__body"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40"></circle></svg><span></span></div>`;
+    el.innerHTML = hpBadgeMarkup(0, 1, 5.2);
     layer.append(el);
   }
   for (let i = 0; i < layer.children.length; i += 1) {
@@ -2495,21 +2566,18 @@ function syncHpBadges() {
       continue;
     }
     el.hidden = false;
-    let circle = el.querySelector('circle');
-    if (!circle) {
-      el.innerHTML = `<div class="hp-badge__body"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40"></circle></svg><span></span></div>`;
-      circle = el.querySelector('circle');
-    }
     const zoom = Math.max(0, Math.min(1, item.mul - 1));
-    if (circle) circle.style.strokeWidth = String(5.2 + zoom * 1.82);
+    const strokeW = 5.2 + zoom * 1.82;
+    const sig = `${item.value}|${item.maxHp}|${strokeW.toFixed(2)}`;
+    if (el.dataset.hpSig !== sig) {
+      el.dataset.hpSig = sig;
+      el.innerHTML = hpBadgeMarkup(item.value, item.maxHp, strokeW);
+    }
     const width = hpBadgeWidth(item.mul);
     el.style.width = `${width}px`;
     el.style.height = `${width}px`;
     el.style.transform = `translate(${item.cx - width / 2}px, ${item.cy - width / 2}px)`;
     el.classList.toggle('is-shaking', !!item.shake);
-    const span = el.querySelector('span');
-    span.textContent = String(item.value);
-    span.style.fontSize = `${crewReadoutFont(item.mul)}px`;
   }
 }
 
@@ -4046,55 +4114,118 @@ function placeMapTip(tip, box) {
   tip.style.top = `${top}px`;
 }
 
+function mapTipHtml(hover) {
+  if (hover.kind === 'crew') {
+    const def = DEFS[hover.crew.defId];
+    return `<p class="map-tip__name">${esc(def.name)}</p>${crewTypesLine(def)}<p>${esc(def.ability)}</p><p>Power ${mainAmount(hover.crew)}</p><p>HP ${hover.crew.hp}/${hover.crew.maxHp}</p>`;
+  }
+  if (hover.kind === 'warning') {
+    return `<p class="map-tip__name">Incoming Enemy Detected!</p>`;
+  }
+  return `<p class="map-tip__name">${esc(compositionText(hover.rock))}</p><p>Dig ${digProgressText(hover.rock)}</p>`;
+}
+
+function mapTipId(hover) {
+  if (hover.kind === 'crew') return `c:${hover.crew.uid}`;
+  if (hover.kind === 'warning') return `w:${hover.warning.key}`;
+  return `r:${hover.rock.key}`;
+}
+
+function mapTipSignature(hover, id) {
+  if (hover.kind === 'crew') {
+    const types = (DEFS[hover.crew.defId]?.types || []).join(',');
+    return `${id}:${mainAmount(hover.crew)}:${hover.crew.hp}:${hover.crew.maxHp}:${types}`;
+  }
+  if (hover.kind === 'warning') return id;
+  return `${id}:${compositionText(hover.rock)}:${digProgressText(hover.rock)}`;
+}
+
+function clearMapTip(full) {
+  const tip = document.getElementById('mapTip');
+  if (tip) tip.hidden = true;
+  mapTipSig = '';
+  mapTipHold = null;
+  if (full) mapTipGhost = null;
+}
+
 function syncMapTip() {
   const tip = document.getElementById('mapTip');
   if (!tip) return;
-  const hide = (resetHold) => {
+  const now = performance.now();
+  if (!state || state.mode !== 'play' || drag || openPile || state.craftOpen || gameScreen.hidden) {
+    clearMapTip(true);
+    return;
+  }
+  const onOverlay = !!(mapPointer && document.elementFromPoint(mapPointer.x, mapPointer.y) === overlay);
+  let hover = null;
+  if (onOverlay) {
+    const point = localPoint({ clientX: mapPointer.x, clientY: mapPointer.y });
+    hover = mapHover(point.x, point.y);
+  }
+
+  if (!hover) {
+    if (!tip.hidden && !mapTipGhost) {
+      mapTipGhost = {
+        left: tip.style.left,
+        top: tip.style.top,
+        hideAt: now + 1000,
+        expireAt: now + 2000,
+      };
+    }
+    if (mapTipGhost) {
+      if (now < mapTipGhost.hideAt) {
+        tip.hidden = false;
+        tip.style.left = mapTipGhost.left;
+        tip.style.top = mapTipGhost.top;
+        return;
+      }
+      if (now < mapTipGhost.expireAt) {
+        tip.hidden = true;
+        mapTipHold = null;
+        return;
+      }
+      clearMapTip(true);
+      return;
+    }
     tip.hidden = true;
     mapTipSig = '';
-    if (resetHold) mapTipHold = null;
-  };
-  if (!mapPointer || !state || state.mode !== 'play' || drag || openPile || state.craftOpen || gameScreen.hidden) {
-    hide(true);
+    mapTipHold = null;
     return;
   }
-  if (document.elementFromPoint(mapPointer.x, mapPointer.y) !== overlay) {
-    hide(true);
+
+  const id = mapTipId(hover);
+  const graceReopen = mapTipGhost && tip.hidden && now < mapTipGhost.expireAt;
+  const persistLive = mapTipGhost && !tip.hidden && now < mapTipGhost.hideAt;
+  if (persistLive) mapTipGhost = null;
+
+  if (graceReopen) {
+    const remembered = { left: mapTipGhost.left, top: mapTipGhost.top };
+    mapTipGhost = null;
+    mapTipHold = { id, t0: now - 1000 };
+    const sig = mapTipSignature(hover, id);
+    if (sig !== mapTipSig) {
+      mapTipSig = sig;
+      tip.innerHTML = mapTipHtml(hover);
+    }
+    tip.hidden = false;
+    tip.style.left = remembered.left;
+    tip.style.top = remembered.top;
     return;
   }
-  const point = localPoint({ clientX: mapPointer.x, clientY: mapPointer.y });
-  const hover = mapHover(point.x, point.y);
-  if (!hover) {
-    hide(true);
-    return;
-  }
-  const id = hover.kind === 'crew'
-    ? `c:${hover.crew.uid}`
-    : hover.kind === 'warning'
-      ? `w:${hover.warning.key}`
-      : `r:${hover.rock.key}`;
-  const now = performance.now();
+
   if (!mapTipHold || mapTipHold.id !== id) {
     mapTipHold = { id, t0: now };
-    hide(false);
+    tip.hidden = true;
     return;
   }
   if (now - mapTipHold.t0 < 1000) {
-    hide(false);
+    tip.hidden = true;
     return;
   }
-  const sig = hover.kind === 'crew'
-    ? `${id}:${mainAmount(hover.crew)}`
-    : hover.kind === 'warning'
-      ? id
-      : `${id}:${compositionText(hover.rock)}:${digProgressText(hover.rock)}`;
+  const sig = mapTipSignature(hover, id);
   if (sig !== mapTipSig) {
     mapTipSig = sig;
-    tip.innerHTML = hover.kind === 'crew'
-      ? `<p class="map-tip__name">${esc(DEFS[hover.crew.defId].name)}</p><p>${esc(DEFS[hover.crew.defId].ability)}</p><p>Power ${mainAmount(hover.crew)}</p>`
-      : hover.kind === 'warning'
-        ? `<p class="map-tip__name">Incoming Enemy Detected!</p>`
-        : `<p class="map-tip__name">${esc(compositionText(hover.rock))}</p><p>Dig ${digProgressText(hover.rock)}</p>`;
+    tip.innerHTML = mapTipHtml(hover);
   }
   tip.hidden = false;
   placeMapTip(tip, hover.box);
@@ -4198,10 +4329,9 @@ function renderFocus() {
     scrollDrawn = false;
     return;
   }
-  const oreTile = (mineral) => {
-    const [markA, markB] = oreMark(mineral.name);
-    return `<span class="store" data-ore style="--ink:${mineral.hex}" title="${esc(mineral.name)}"><span class="store__name"><span>${esc(markA)}</span><span>${esc(markB)}</span></span></span>`;
-  };
+  const oreTile = (mineral) => (
+    `<span class="store" data-ore style="--ink:${mineral.hex}" title="${esc(mineral.name)}">${oreIconMarkup(mineral)}</span>`
+  );
   const scouted = rockScouted(rock);
   const openIds = [];
   if (sideOpen(rock, 'top')) openIds.push(rock.topMineral);
@@ -5013,7 +5143,7 @@ function slotMarks(def) {
   return Array(def.slots).fill('X');
 }
 
-function dossierHtml(card, retire) {
+function dossierHtml(card, retire, { embedTypeIcons = false } = {}) {
   const def = DEFS[card.defId];
   const cost = energyCost(def);
   const broke = !DEBUG && cost > state.energy;
@@ -5027,13 +5157,19 @@ function dossierHtml(card, retire) {
   const retireBtn = retire
     ? `<button type="button" class="dossier__retire" data-retire="${card.uid}">Retire · ✦ ${amountText(def.cost)}</button>`
     : '';
+  const types = def.types || [];
+  const typeInner = embedTypeIcons ? typeIconsHtml(types) : typeSlotsHtml(types);
+  const typeCount = types.length;
   return `<article class="dossier ${broke ? 'is-broke' : 'is-playable'}" data-card="${card.uid}" style="--accent:${ink.accent};--light:${ink.light};--dark:${ink.dark}">
-      <header class="dossier__namebar"><h3 class="dossier__name">${esc(def.name)}</h3></header>
+      <header class="dossier__namebar">
+        <h3 class="dossier__name">${esc(def.name)}</h3>
+        <span class="dossier__suit" style="color:${ink.light}" aria-hidden="true">${crewMark(card.color)}</span>
+      </header>
       <div class="dossier__frame" style="${nebula ? `background-image:url('${nebula}')` : ''}">
         <img src="${BODY_SRC[card.color]}" alt="" draggable="false">
         <img src="img/h0.png" alt="" draggable="false">
       </div>
-      <div class="dossier__banner" style="color:${ink.light}">${crewMark(card.color)}</div>
+      ${typeInner ? `<div class="dossier__banner" data-count="${typeCount}" aria-label="${esc(types.join(', '))}">${typeInner}</div>` : ''}
       <div class="dossier__cost" title="Requires ${cost} energy">${cost}</div>
       <div class="dossier__drag"></div>
       <p class="dossier__ability">${esc(def.ability)}</p>
@@ -5209,7 +5345,7 @@ function renderPilePop() {
     </div>
     <div class="pile-pop__scroll">
       ${cards.length
-        ? cards.map((card) => `<div class="pile-pop__card">${dossierHtml(card, false)}</div>`).join('')
+        ? cards.map((card) => `<div class="pile-pop__card">${dossierHtml(card, false, { embedTypeIcons: true })}</div>`).join('')
         : '<p class="muted pile-pop__empty">Empty</p>'}
     </div>
   `;
@@ -5317,10 +5453,9 @@ function renderDom() {
     <span class="store" title="Ship shield and hull">Shield ${state.ship.shield}/${shieldMax()} · Hull ${state.ship.hp}</span>
     <span class="store" title="Amenity ${state.amenity.points}/${trackNeed(state.amenity.level)}">Amenity ${state.amenity.level}</span>
     <span class="store" title="CPU ${state.cpu.points}/${trackNeed(state.cpu.level)}">CPU ${state.cpu.level}</span>
-    <div class="ore-cards">${activeMinerals().slice().sort((a, b) => a.name.localeCompare(b.name)).map((mineral) => {
-      const [top, bottom] = oreMark(mineral.name);
-      return `<span class="store" data-ore="${mineral.id}" style="--ink:${mineral.hex}" title="${esc(mineral.name)} ore"><span class="store__name"><span>${esc(top)}</span><span>${esc(bottom)}</span></span><b>${amountText(oreShown(mineral.id))}</b></span>`;
-    }).join('')}</div>
+    <div class="ore-cards">${activeMinerals().slice().sort((a, b) => a.name.localeCompare(b.name)).map((mineral) => (
+      `<span class="store" data-ore="${mineral.id}" style="--ink:${mineral.hex}" title="${esc(mineral.name)} ore">${oreIconMarkup(mineral)}<b>${amountText(oreShown(mineral.id))}</b></span>`
+    )).join('')}</div>
   `;
   const retiring = state.mode === 'astrium' && state.shop && !state.shop.retired;
   const previousHand = new Map();
@@ -5329,6 +5464,7 @@ function renderDom() {
   }
   const arrivals = drawArrivals.splice(0);
   handEl.innerHTML = state.hand.map((card) => dossierHtml(card, retiring)).join('') || '<p class="muted">No crew in hand.</p>';
+  if (energyEl) handEl.appendChild(energyEl);
   const cargoEl = document.getElementById('cargo');
   if (cargoEl) {
     const bearers = [...state.hand, ...state.discard, ...crewList()];
@@ -5796,6 +5932,70 @@ function layoutHandFan(instant) {
     card.classList.toggle('is-raised', raised);
   });
   handEl.classList.toggle('is-dragging', !!handFan);
+  syncHandTypeIcons();
+}
+
+/**
+ * Type icons live as siblings of rotated cards (not descendants), so pixels stay
+ * axis-aligned. Slots inside the banner only mark screen centers.
+ */
+function syncHandTypeIcons() {
+  if (!handEl) return;
+  const prev = new Map();
+  for (const img of handEl.querySelectorAll(':scope > .hand-type-icon')) {
+    prev.set(img.dataset.key, img);
+  }
+  if (gameScreen.hidden) {
+    for (const img of prev.values()) img.remove();
+    return;
+  }
+  const handRect = handEl.getBoundingClientRect();
+  const size = TYPE_ICON_PX;
+  const seen = new Set();
+  for (const card of handCardEls()) {
+    const slots = card.querySelectorAll('.dossier__type-slot');
+    if (!slots.length) continue;
+    const hide = card.classList.contains('is-deploying');
+    const z = Number(card.style.zIndex) || 10;
+    slots.forEach((slot, index) => {
+      const key = `${card.dataset.card}:${index}`;
+      seen.add(key);
+      let img = prev.get(key);
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'hand-type-icon';
+        img.dataset.key = key;
+        img.alt = '';
+        img.draggable = false;
+        handEl.appendChild(img);
+      }
+      const type = slot.dataset.type || '';
+      if (img.dataset.type !== type) {
+        img.dataset.type = type;
+        img.src = typeIconUrl(type);
+        img.title = type;
+      }
+      if (hide) {
+        img.hidden = true;
+        return;
+      }
+      const rect = slot.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) {
+        img.hidden = true;
+        return;
+      }
+      const x = Math.round(rect.left + rect.width / 2 - handRect.left - size / 2);
+      const y = Math.round(rect.top + rect.height / 2 - handRect.top - size / 2);
+      img.hidden = false;
+      img.width = size;
+      img.height = size;
+      img.style.zIndex = String(z + 1);
+      img.style.transform = `translate(${x}px, ${y}px)`;
+    });
+  }
+  for (const [key, img] of prev) {
+    if (!seen.has(key)) img.remove();
+  }
 }
 
 function deckOriginInHand() {
@@ -6640,6 +6840,7 @@ function frame(now) {
   syncDropLine();
   syncHoverPower();
   if (handFan?.pull || performance.now() < handCollapseUntil) layoutHandFan();
+  else syncHandTypeIcons();
   updateCrewSprites(now, delta);
   syncMapTip();
   stepDepart(now);

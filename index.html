@@ -61,15 +61,16 @@
               <span class="pile__name">Deck</span>
               <span class="pile__count" id="deckCount">0</span>
             </button>
+            <button type="button" id="discardPile" class="pile pile--discard" aria-label="Discard, 0 cards">
+              <span class="pile__name">Discard</span>
+              <span class="pile__count" id="discardCount">0</span>
+            </button>
+          </div>
+          <div id="hand" class="hand" aria-label="Crew cards">
             <div id="energy" class="energy" title="Energy">
               <span class="energy__orb" id="energyNum">0</span><span class="energy__max" id="energyMax">/5</span>
             </div>
           </div>
-          <div id="hand" class="hand" aria-label="Crew cards"></div>
-          <button type="button" id="discardPile" class="pile pile--discard" aria-label="Discard, 0 cards">
-            <span class="pile__name">Discard</span>
-            <span class="pile__count" id="discardCount">0</span>
-          </button>
           <div id="pilePop" class="pile-pop" hidden></div>
           <div id="craftPop" class="craft-pop" hidden></div>
         </div>
